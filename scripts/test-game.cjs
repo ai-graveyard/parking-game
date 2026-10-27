@@ -2,17 +2,18 @@ const assert = require('node:assert/strict');
 const harness = require('./game-harness.cjs');
 const t=harness();
 const snapshot=l=>JSON.stringify({spawn:l.spawn,target:l.target,obstacles:l.obstacles,parked:l.parkedCars});
-assert.equal(t.levels.length,16);
+assert.equal(t.levels.length,12);
 function checkBays(layout, label) {
- assert.equal(layout.decorBays.length,layout.parkedCars.length+1,label+' all parking bays marked');
+ const bayCars=layout.parkedCars.filter(car=>!car.noBay);
+ assert.equal(layout.decorBays.length,bayCars.length+1,label+' marked bays exclude the loading vehicle');
  layout.decorBays.forEach(function (bay,index) {
   const b=t.makeObb(bay.cx,bay.cy,bay.halfLength*2,bay.halfWidth*2,bay.angle);
   b.points.forEach(function (point) {
    assert(point.x>=layout.bounds.left-.01&&point.x<=layout.bounds.right+.01&&point.y>=layout.bounds.top-.01&&point.y<=layout.bounds.bottom+.01,label+' bay stays within scene');
   });
   if(index===0)return;
-  const car=layout.parkedCars[index-1];
-  assert.equal(car.vehicle,t.game.vehicle,label+' neighboring vehicles match zone');
+  const car=bayCars[index-1];
+  if (!layout.street) assert.equal(car.vehicle,t.game.vehicle,label+' neighboring vehicles match zone');
   assert(bay.halfLength*2>=car.length&&bay.halfWidth*2>=car.width,label+' vehicle fits marked bay');
   const carBox=t.makeObb(car.x,car.y,car.length*.97,car.width*.95,car.angle);
   layout.obstacles.forEach(function (obstacle) {
@@ -62,7 +63,9 @@ let truckMarginCases=0;
 function checkTruckMargins(label) {
  const l=truckMargins.game.layout,goal=l.parkingTarget,s=l.scale;
  truckMargins.game.stage='park';l.target=goal;
- for(const degrees of [-9.99,0,9.99])for(const along of [-2,0,2])for(const across of [-2,0,2]){
+ const tolerance = truckMargins.parkingRules().alignDegrees - .01;
+ const margin=truckMargins.parkingRules().failOnContact ? 0.5 : 2;
+ for(const degrees of [-tolerance,0,tolerance])for(const along of [-margin,0,margin])for(const across of [-margin,0,margin]){
   const x=goal.cx+(goal.fx*along+goal.sx*across)*s;
   const y=goal.cy+(goal.fy*along+goal.sy*across)*s;
   const angle=goal.angle+degrees*Math.PI/180;
@@ -75,7 +78,7 @@ function checkTruckMargins(label) {
 }
 for(const size of [[390,844],[320,568],[430,932]]){
  truckMargins.setSize(...size);
- for(const id of [13,14,15,16]){
+ for(const id of [10,11,12]){
   truckMargins.game.journey='campaign';truckMargins.applyLevel(id);truckMargins.resetGame(false);
   checkTruckMargins('mission '+id+' @ '+size);
  }
@@ -85,21 +88,15 @@ for(const size of [[390,844],[320,568],[430,932]]){
   checkTruckMargins(`${mode}/${difficulty}/${seed} @ ${size}`);
  }
 }
-console.log(`PASS truck bay margins: ${truckMarginCases} poses, +/-9.99 degrees and +/-2 world units, all truck missions, free difficulties and viewports`);
+console.log(`PASS truck bay margins: ${truckMarginCases} poses, tier-specific angle tolerance, +/-2 world units (hell +/-0.5), all truck missions, free difficulties and viewports`);
 
-// Advanced lessons require tighter placement; the alley cannot be won by holding reverse.
+// The selected obstacle lesson keeps its more precise parking requirement.
 const advanced=harness();advanced.markIntroSeen();advanced.applyLevel(1);advanced.resetGame(false);
 const introArea=advanced.game.layout.target.halfLength*advanced.game.layout.target.halfWidth;
-for(const id of [5,6,7,8]){
- advanced.applyLevel(id);advanced.resetGame(false);
- const goal=advanced.game.layout.target;
- assert(goal.halfLength*goal.halfWidth<introArea*.75,'advanced bay tighter than introductory bay '+id);
-}
-advanced.applyLevel(7);advanced.resetGame(true);advanced.input.brake=true;
-for(let i=0;i<900;i++)advanced.update(1/60,0);
-assert.equal(advanced.game.state,'playing','alley requires steering, holding reverse is insufficient');
-assert.equal(advanced.game.stableTime,0,'straight reversing cannot accumulate alley completion');
-console.log('PASS advanced training: tighter bays and nontrivial alley entry');
+advanced.applyLevel(4);advanced.resetGame(false);
+assert(advanced.game.layout.target.halfLength*advanced.game.layout.target.halfWidth<introArea*.75);
+assert(advanced.game.layout.obstacles.some(item=>item.label==='借道护栏'),'obstacle lesson preserves its original geometry');
+console.log('PASS street introduction: tighter garden bay and borrowing-space obstacle');
 
 // Boundary crossing validates the actual entry direction, not merely being in a bay.
 t.game.journey='campaign';t.applyLevel(1);t.resetGame(false);
@@ -113,18 +110,17 @@ assert(cross(-20,target.angle),'rear-first entry accepted');
 assert(!cross(20,target.angle),'forward entry rejected');
 assert(!cross(-20,target.angle+Math.PI),'wrong heading rejected');
 // Two-stage levels cannot finish at the first destination.
-t.applyLevel(8);t.resetGame(true);t.game.guide.active=false;t.game.stage='park';t.game.reverseEntered=true;t.game.lastParkingOverlap=true;
+t.applyLevel(6);t.resetGame(true);t.game.guide.active=false;t.game.stage='park';t.game.reverseEntered=true;t.game.lastParkingOverlap=true;
 Object.assign(t.game.car,{x:t.game.layout.target.cx,y:t.game.layout.target.cy,angle:t.game.layout.target.angle,speed:0});
 for(let i=0;i<45;i++)t.updatePlaying(1/60);
 assert.equal(t.game.stage,'exit');assert.equal(t.game.state,'playing');
 Object.assign(t.game.car,{x:t.game.layout.exitTarget.cx,y:t.game.layout.exitTarget.cy,angle:0,speed:0});
 for(let i=0;i<45;i++)t.updatePlaying(1/60);
 assert.equal(t.game.state,'success');
-t.applyLevel(16);t.resetGame(true);t.game.guide.active=false;
-Object.assign(t.game.car,{x:t.game.layout.target.cx,y:t.game.layout.target.cy,angle:t.game.layout.target.angle,speed:0});
+t.applyLevel(12);t.resetGame(true);t.game.guide.active=false;
+Object.assign(t.game.car,{x:t.game.layout.exitTarget.cx,y:t.game.layout.exitTarget.cy,angle:0,speed:0});
 for(let i=0;i<60;i++)t.updatePlaying(1/60);
-assert.equal(t.game.state,'playing');assert.equal(t.game.stage,'checkpoint');
-Object.assign(t.game.car,{x:t.game.layout.checkpoint.cx,y:t.game.layout.checkpoint.cy});t.updateMissionStage(1/60);assert.equal(t.game.stage,'park');
+assert.equal(t.game.state,'playing');assert.equal(t.game.stage,'park','final exam requires unloading before departure');
 assert.equal(t.rateRun(10,0,0,30),3);assert.equal(t.rateRun(40,0,0,30),2);assert.equal(t.rateRun(10,0,1,30),1);
 t.setProgress({});assert.equal(t.unlockedLevel(),1);
 t.commitRun({levelId:1,success:true,netTime:30,stars:1});assert.equal(t.unlockedLevel(),2);
@@ -134,6 +130,7 @@ t.commitRun({levelId:2,success:false,netTime:100,stars:0});assert.equal(t.unlock
 const heading=harness();heading.markIntroSeen();
 for(const mission of heading.levels){
  heading.applyLevel(mission.id);heading.resetGame(true);
+ if(heading.game.layout.street && heading.game.layout.street.crossing) heading.game.layout.street.crossing.phase='clear';
  if(heading.game.stage==='checkpoint')heading.game.stage='park';
  heading.game.reverseEntered=true;heading.game.lastParkingOverlap=true;
  const goal=heading.game.layout.target;
@@ -152,10 +149,10 @@ for(const mission of heading.levels){
  assert(!heading.game.park.wrongDirection&&!heading.game.wrongDirectionWarned,'correct heading clears warning');
  assert(heading.getToastTime()<=0,'correct heading dismisses direction toast');
  for(let i=0;i<45;i++)heading.updatePlaying(1/60);
- assert.equal(heading.game.state,mission.id===8?'playing':'success','correct heading completes mission '+mission.id);
- if(mission.id===8)assert.equal(heading.game.stage,'exit','first valid park advances to exit');
+ assert.equal(heading.game.state,heading.game.layout.exitTarget?'playing':'success','correct heading completes mission '+mission.id);
+ if(mission.id===6)assert.equal(heading.game.stage,'exit','first valid park advances to exit');
 }
-heading.applyLevel(8);heading.resetGame(true);heading.game.stage='exit';
+heading.applyLevel(6);heading.resetGame(true);heading.game.stage='exit';
 heading.game.layout.target=heading.game.layout.exitTarget;
 const exitGoal=heading.game.layout.target;
 Object.assign(heading.game.car,{x:exitGoal.cx,y:exitGoal.cy,angle:exitGoal.angle+Math.PI,speed:0});
@@ -166,11 +163,11 @@ assert.match(heading.elements.get('#missionText').textContent,/方向反了.*朝
 heading.game.car.angle=exitGoal.angle+2*Math.PI;
 for(let i=0;i<45;i++)heading.updatePlaying(1/60);
 assert.equal(heading.game.state,'success','correct heading at green exit finishes');
-console.log('PASS parking heading: all 16 missions, wrong/correct heading, hold reset, non-spam warning and green exit');
+console.log('PASS parking heading: all 12 missions, wrong/correct heading, hold reset, non-spam warning and green exit');
 
 // Measure distinct turning radius, acceleration and coasting under identical controls.
 const handling=[];
-for(const id of [1,9,13]){
+for(const id of [1,7,10]){
  t.game.journey='campaign';t.applyLevel(id);t.resetGame(true);t.game.guide.active=false;
  Object.assign(t.game.car,{x:t.game.layout.ox+195*t.game.layout.scale,y:t.game.layout.oy+240*t.game.layout.scale,angle:0,speed:0});
  t.input.gas=true;t.input.brake=false;t.input.steer=0;
@@ -185,7 +182,7 @@ for(const id of [1,9,13]){
 assert(handling[0].speed>handling[1].speed&&handling[1].speed>handling[2].speed);
 assert(handling[0].coast<handling[1].coast&&handling[1].coast<handling[2].coast);
 assert(handling[2].radius>handling[0].radius*2.5);
-console.log('PASS 16 missions × 3 viewports, 720 random layouts, reverse entry, two-stage tasks, stars, unlocks, records');
+console.log('PASS 12 missions × 3 viewports, 720 random layouts, reverse entry, two-stage tasks, stars, unlocks, records');
 console.table(handling);
 
 const reloaded=harness(t.data);
@@ -196,19 +193,19 @@ assert.equal(harness({'parking-game.sound.v1':'0'}).readSoundPref(),false,'legac
 console.log('PASS reload: progress, intro and both legacy / new sound preferences');
 for (const hostname of ['127.0.0.1', 'localhost', '[::1]', '192.168.1.10', 'example.com']) {
  const preview = harness({}, hostname);
- for (let id = 1; id <= 16; id++) assert(preview.canPlayLevel(id), 'local mission available');
+ for (let id = 1; id <= 12; id++) assert(preview.canPlayLevel(id), 'local mission available');
  assert.equal(Object.keys(preview.getProgress()).length, 0, 'preview does not fabricate records');
 }
-console.log('PASS design review: 16 missions available on all hosts, no fabricated records');
+console.log('PASS design review: 12 missions available on all hosts, no fabricated records');
 
-assert(harness({}, '', 'file:').canPlayLevel(16), 'file preview keeps all levels available');
+assert(harness({}, '', 'file:').canPlayLevel(12), 'file preview keeps all levels available');
 assert(t.vehicles.van.length / t.vehicles.car.length > 1.7, 'van size progression');
 assert(t.vehicles.truck.length / t.vehicles.car.length > 2.7, 'long truck keeps a clear progression from the car');
 assert(t.vehicles.truck.length / t.vehicles.van.length >= 1.6, 'truck is substantially longer than the delivery van');
 console.log('PASS larger vehicle dimensions and direct-file preview unlocks');
 
 // Exercise the hint through actual driving, coasting, pause and restart transitions.
-for (const id of [1,9,13]) {
+for (const id of [1,7,10]) {
  const hint=harness();hint.markIntroSeen();hint.applyLevel(id);hint.resetGame(true);
  const tick=frames=>{for(let i=0;i<frames;i++)hint.update(1/60,0);};
  assert(hint.shouldShowPlayerMarker(),'opening marker is visible');
@@ -334,13 +331,13 @@ Object.assign(help.game.car,{x:bay.cx+bay.fx*(bay.halfLength+help.game.layout.ca
 pastHalf();assert.match(help.elements.get('#missionText').textContent,/车尾已对准/);
 help.resetGame(true);Object.assign(help.game.car,{x:bay.cx+bay.fx*(bay.halfLength+help.game.layout.carLength*.6),y:bay.cy+bay.fy*(bay.halfLength+help.game.layout.carLength*.6),angle:bay.angle+Math.PI/2,speed:0});
 pastHalf();assert.match(help.elements.get('#missionText').textContent,/先摆正车身.*车头应朝/);
-help.applyLevel(16);help.resetGame(true);pastHalf();help.game.stage='park';help.update(0,0);
+help.applyLevel(12);help.resetGame(true);pastHalf();help.game.stage='exit';help.update(0,0);
 assert(!helpActive()&&help.game.parkingHelp.highlightLeft===0,'stage transition clears stale advice without repeating it');
 help.applyLevel(1);help.resetGame(true);
 const occupied=help.game.layout.parkingTarget;Object.assign(help.game.car,{x:occupied.cx,y:occupied.cy,angle:occupied.angle,speed:0});
 pastHalf();assert(!helpActive()&&!help.game.parkingHelp.shown,'car already in bay does not consume automatic reminder');
 Object.assign(help.game.car,help.game.layout.spawn);help.update(0,0);assert(helpActive(),'first eligible moment after leaving bay triggers reminder');
-console.log('PASS automatic parking help: 16 missions × 3 viewports, strict half-time/penalties, short advice and highlight expiry, once per run, retry/contact/pause/stages and free challenges');
+console.log('PASS automatic parking help: 12 parking missions × 3 viewports, strict half-time/penalties, short advice and highlight expiry, once per run, retry/contact/pause/stages and free challenges');
 
 // Exercise the actual reminder transition, audio envelope, mute bus and cleanup.
 for(const muted of [false,true]){

@@ -1,0 +1,64 @@
+Browser tab: 6, Title: "会停车吗你", URL: "http://127.0.0.1:4173/".
+1 AXWebArea 会停车吗你, URL: 127.0.0.1:4173/
+	2 container Description: 会停车吗你，倒车入库小游戏, ID: game
+		3 container
+			4 container 游戏与当前关卡
+				5 text 会停车吗你
+				84 text 大卡车 · 侧方停车 · 地狱
+			7 button Description: 暂停并选择关卡, Help: 选择关卡, ID: levelSelectButton
+			8 checkbox Description: 关闭声音, Help: 声音开, Value: 1, ID: soundToggle
+			9 container Description: 考核剩余时间, ID: timerBox
+				85 text 考核剩余
+				86 text 18.5
+		87 text 停车完成 · 考核通过
+		13 container Description: 驾驶控制区, ID: controls
+			14 container
+				15 text 左手 · 方向
+				16 slider Description: 方向盘, Value: 14, ID: wheelPad
+			17 container
+				18 text 右手 · 速度
+				19 level indicator Description: 当前时速, Value: 0, ID: speedMeter
+				20 button Description: 前进，按住向前行驶, ID: gas
+					21 text ↑
+					22 text 前进
+				23 button Description: 后退，按住向后行驶, ID: brake
+					24 text ↓
+					25 text 后退
+		88 text 稳稳入库！
+		89 container 库神, ID: resultOverlay
+			90 container resultCard
+				91 button Description: 收起结算，查看停车现场, Help: 查看停车现场, ID: resultCloseButton
+				92 text 大卡车 · 侧方停车 · 地狱 · 通关
+				93 heading 库神, Value: 2, ID: resultTitle
+					94 text 库神
+				95 text 教练点评：地狱三星。建议直接去驾校当教练。
+				96 text 已达三星目标，试试其他关卡或车型。
+				97 container Description: 本局评价, ID: resultStars
+					98 text ★ ★ ★
+				99 text 三星：零撞击、零剐蹭且 15 秒内
+				100 text 净用时
+				101 text 13.5 秒
+				102 text 罚时 
+				103 text 0.0
+				104 text  秒 撞击 
+				105 text 0
+				106 text  次 剐蹭 
+				107 text 0
+				108 text  次
+				109 text 最佳 12.6 秒 · 这把慢了 0.9 秒
+				110 container challengeResult
+					111 text 本局挑战分
+					112 text 91.59 分
+					113 text 当前暂不支持排行榜，个人纪录已保留。
+					114 button 查看个人纪录, ID: resultLeaderboard
+						115 text 查看个人纪录
+				116 button 同一场地再挑战 ↻, ID: restartButton
+					117 text 同一场地再挑战
+					118 text ↻
+				119 button 分享战绩, ID: shareXhsButton
+					120 text 分享战绩
+				121 button 换一张新场地, ID: hellNewMapButton
+				122 button 返回关卡选择, ID: changeDifficultyButton
+	41 button 开启本地模拟, ID: toggle
+
+The focused UI element is 1 AXWebArea 会停车吗你, URL: 127.0.0.1:4173/

@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const harness = require('./game-harness.cjs');
 
 let cases = 0;
-for (const level of Array.from({length:16}, (_, i) => i + 1)) {
+for (const level of Array.from({length:12}, (_, i) => i + 1)) {
  for (const size of [[320,568],[390,844],[430,932]]) {
   const t = harness(); t.setSize(...size); t.markIntroSeen(); t.applyLevel(level); t.resetGame(true);
   const pose = {...t.game.car};

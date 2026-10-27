@@ -1,0 +1,44 @@
+Browser tab: 9, Title: "会停车吗你", URL: "http://127.0.0.1:4173/".
+0 AXWebArea 会停车吗你, URL: 127.0.0.1:4173/
+	1 container Description: 会停车吗你，倒车入库小游戏, ID: game
+		2 container
+			3 container 游戏与当前关卡
+				4 text 会停车吗你
+				63 text 小轿车 · 倒车入库 · 地狱
+			6 button Description: 暂停并选择关卡, Help: 选择关卡, ID: levelSelectButton
+			7 checkbox Description: 关闭声音, Help: 声音开, Value: 1, ID: soundToggle
+			8 container Description: 考核剩余时间, ID: timerBox
+				64 text 考核剩余
+				65 text 17.7
+		66 text 游戏已暂停
+		12 container Description: 驾驶控制区, ID: controls
+			13 container
+				14 text 左手 · 方向
+				15 slider Description: 方向盘, Value: 0, ID: wheelPad
+			16 container
+				17 text 右手 · 速度
+				18 level indicator Description: 当前时速, Value: 0, ID: speedMeter
+				19 button Description: 前进，按住向前行驶, ID: gas
+					20 text ↑
+					21 text 前进
+				22 button Description: 后退，按住向后行驶, ID: brake
+					23 text ↓
+					24 text 后退
+		67 container 先停一下, ID: pauseOverlay
+			68 container
+				69 button Description: 关闭暂停弹框，继续游戏, Help: 继续游戏, ID: pauseCloseButton
+				70 text 游戏已暂停
+				71 heading 先停一下, Value: 2, ID: pauseTitle
+					72 text 先停一下
+				73 text 小轿车 · 倒车入库 · 地狱 · 剩余 17.7 秒
+				74 button 继续停车 →, ID: continueButton
+					75 text 继续停车
+					76 text →
+				77 button 同一场地重新挑战 ↻, ID: pauseRestartButton
+					78 text 同一场地重新挑战
+					79 text ↻
+				80 button 从头重练操作 · 本局重置, Help: 重置本局位置和计时，在原场地重新练习操作, ID: relearnButton
+				81 button 选择其他关卡, ID: pauseExitButton
+	62 button 开启本地模拟, ID: toggle
+
+The focused UI element is 0 AXWebArea 会停车吗你, URL: 127.0.0.1:4173/

@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const harness = require('./game-harness.cjs');
 
-const campaignKey = 'parking-game.campaign.v2';
+const campaignKey = 'parking-game.campaign.v3';
 const freeKey = 'parking-game.free.v2';
 const growthKey = 'parking-game.growth.v1';
 const saved = { clears: 5, plays: 7, bestStars: 3, bestTime: 20 };
@@ -33,15 +33,15 @@ async function ticks() { for (let i = 0; i < 20; i++) await Promise.resolve(); }
 async function flush(t) { await t.persistGrowth(); }
 
 (async () => {
-  const isolated = fixture({ initial: { [campaignKey]: JSON.stringify({ 16: saved }) }, failing: [growthKey] });
+  const isolated = fixture({ initial: { [campaignKey]: JSON.stringify({ 12: saved }) }, failing: [growthKey] });
   await isolated.initializeStorage();
-  assert.equal(isolated.getProgress()[16].bestStars, 3, 'one failed key does not skip other native records');
+  assert.equal(isolated.getProgress()[12].bestStars, 3, 'one failed key does not skip other native records');
   isolated.commitRun(success(1));
   await flush(isolated);
-  assert.deepEqual(JSON.parse(isolated.native[campaignKey])[16], saved, 'unrelated read failure preserves earned records');
+  assert.deepEqual(JSON.parse(isolated.native[campaignKey])[12], saved, 'unrelated read failure preserves earned records');
   assert.equal(JSON.parse(isolated.native[campaignKey])[1].clears, 1);
 
-  const retry = fixture({ initial: { [campaignKey]: JSON.stringify({ 16: saved }) }, failing: [campaignKey] });
+  const retry = fixture({ initial: { [campaignKey]: JSON.stringify({ 12: saved }) }, failing: [campaignKey] });
   const original = retry.native[campaignKey];
   await retry.initializeStorage();
   await flush(retry);
@@ -53,7 +53,7 @@ async function flush(t) { await t.persistGrowth(); }
   retry.commitRun(success(2));
   await flush(retry);
   const recovered = JSON.parse(retry.native[campaignKey]);
-  assert.deepEqual(recovered[16], saved, 'retry merges native data before saving');
+  assert.deepEqual(recovered[12], saved, 'retry merges native data before saving');
   assert.equal(recovered[1].clears, 1, 'unsaved session records survive until the retry');
   assert.equal(recovered[2].clears, 1);
 
@@ -63,7 +63,7 @@ async function flush(t) { await t.persistGrowth(); }
   await flush(corrupt);
   assert.equal(corrupt.native[campaignKey], '{invalid JSON', 'unparseable native data is preserved for recovery');
 
-  const delayed = fixture({ initial: { [campaignKey]: JSON.stringify({ 16: saved }) }, heldKey: campaignKey });
+  const delayed = fixture({ initial: { [campaignKey]: JSON.stringify({ 12: saved }) }, heldKey: campaignKey });
   const initializing = delayed.initializeStorage();
   await ticks();
   assert.equal(delayed.held.length, 1);
@@ -75,7 +75,7 @@ async function flush(t) { await t.persistGrowth(); }
   await flush(delayed);
   const merged = JSON.parse(delayed.native[campaignKey]);
   assert.equal(merged[1].clears, 1);
-  assert.deepEqual(merged[16], saved, 'finishing a run during native loading preserves both record sets');
+  assert.deepEqual(merged[12], saved, 'finishing a run during native loading preserves both record sets');
 
   const combo = 'car:reverse:easy';
   const stale = { clears: 1, plays: 2, bestStars: 1, bestTime: 50 };
@@ -88,6 +88,23 @@ async function flush(t) { await t.persistGrowth(); }
   await flush(migrated);
   assert.equal(JSON.parse(migrated.native[freeKey])[combo].bestStars, 3);
   assert.equal(JSON.parse(migrated.native[freeKey])[combo].plays, 8);
+
+  const setupKey = 'parking-game.challenge-setup.v1';
+  const choice = { vehicle: 'truck', mode: 'parallel', difficulty: 'hell' };
+  const preferences = fixture({ initial: { [setupKey]: JSON.stringify(choice) } });
+  await preferences.initializeStorage(); preferences.game.journey = 'free'; preferences.applyChallengePreference();
+  for (const key of Object.keys(choice)) assert.equal(preferences.game[key], choice[key], 'native preference restored: ' + key);
+  Object.assign(preferences.game, {vehicle:'van',mode:'reverse',difficulty:'hard'}); preferences.rememberChallengePreference(); await flush(preferences);
+  const savedChoice = JSON.parse(preferences.native[setupKey]); assert.equal(savedChoice.vehicle,'van'); assert.equal(savedChoice.difficulty,'hard');
+  const restoredChoice = harness({[setupKey]: JSON.stringify(savedChoice)}); restoredChoice.applyChallengePreference(); assert.equal(restoredChoice.game.vehicle,'van'); assert.equal(restoredChoice.game.mode,'reverse');
+  const delayedPreference = fixture({initial:{[setupKey]:JSON.stringify(choice)},heldKey:setupKey});
+  const initializingPreference = delayedPreference.initializeStorage(); for (let i=0; i<5 && !delayedPreference.held.length; i++) await ticks();
+  assert.equal(delayedPreference.held.length,1);
+  delayedPreference.game.journey='free'; Object.assign(delayedPreference.game,{vehicle:'car',mode:'reverse',difficulty:'easy'}); delayedPreference.rememberChallengePreference();
+  delayedPreference.held[0].success({data:JSON.stringify(choice)}); await initializingPreference; await flush(delayedPreference);
+  assert.equal(delayedPreference.game.vehicle,'car','late native read never replaces a new user selection'); assert.equal(JSON.parse(delayedPreference.native[setupKey]).vehicle,'car');
+  const invalidChoice=harness({[setupKey]:JSON.stringify({vehicle:'unknown',mode:'unknown',difficulty:'unknown'})}); invalidChoice.applyChallengePreference(); assert.equal(invalidChoice.game.vehicle,'car'); assert.equal(invalidChoice.game.mode,'reverse'); assert.equal(invalidChoice.game.difficulty,'easy');
+  console.log('PASS challenge preferences: native/browser reload, new selections win over late native reads, malformed preference fallback');
 
   console.log('PASS storage: isolated read failures, no unread/corrupt overwrite, retry recovery, concurrent initialization and save, stale browser/native free-record merge');
 })().catch(error => { console.error(error); process.exitCode = 1; });

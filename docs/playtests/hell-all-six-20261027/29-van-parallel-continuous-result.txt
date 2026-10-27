@@ -1,0 +1,27 @@
+Browser tab: 5, Title: "会停车吗你", URL: "http://127.0.0.1:4173/".
+The following is a diff from the previous accessibility tree with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+Removed element IDs: 63-64, 80-82, 86, 88-90, 92-93, 95, 97, 99, 101, 103, 106-107, 109, 111, 114
++				117 text 小货车 · 侧方停车 · 地狱
++				118 text 考核剩余
++				119 text 6.6
++		120 text 停车完成 · 考核通过
++		121 text 稳稳入库！
+~		83 container 稳如老司机, ID: resultOverlay
++				122 text 小货车 · 侧方停车 · 地狱 · 通关
+~				87 heading 稳如老司机, Value: 2, ID: resultTitle
++					123 text 稳如老司机
++				124 text 教练点评：干干净净，就是再快一点就三星了。
++				125 text 下次目标：保持零碰撞，把用时缩短到 12 秒内。
++					126 text ★ ★ ☆
++				127 text 三星：零撞击、零剐蹭且 12 秒内
++				128 text 17.4 秒
++				129 text 0.0
++				130 text 0
++				131 text 0
++				132 text 新纪录！比之前快了 5.9 秒
++					133 text 85.48 分
++					134 text 当前暂不支持排行榜，个人纪录已保留。
++						135 text 查看个人纪录
++					136 text 同一场地再挑战
++					137 text 分享战绩
+The focused UI element is 0 AXWebArea 会停车吗你, URL: 127.0.0.1:4173/

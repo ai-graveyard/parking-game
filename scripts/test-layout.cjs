@@ -13,7 +13,7 @@ for (const [width, height] of [[320,568],[375,667],[360,800],[390,844],[412,915]
     t.elements.get('#controls').offsetHeight = controlsHeight;
     t.elements.get('#mission').getBoundingClientRect = () => ({bottom:basePlayTop-8});
     t.setSize(width,height);
-    for (let id=1;id<=16;id++) {
+    for (let id=1;id<=t.levels.length;id++) {
       t.applyLevel(id);
       const map=t.makeMap(), layout=t.projectMap(map);
       const outerSpace=parseFloat(properties['--game-edge-space']);
@@ -28,7 +28,7 @@ for (const [width, height] of [[320,568],[375,667],[360,800],[390,844],[412,915]
     }
   }
 }
-console.log('PASS packed layout: 6 sizes × 3 safe areas × 16 courses, compact middle gaps, balanced outer space, proportional/stable scene');
+console.log('PASS packed layout: 6 sizes × 3 safe areas × 12 courses, compact middle gaps, balanced outer space, proportional/stable scene');
 
 for (const [titleRight, subtitleTop, expectedShift] of [[124,60,0],[124,48,6],[150,48,40]]) {
   const t=harness(), properties={};

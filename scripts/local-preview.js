@@ -19,7 +19,7 @@
     '.dialog{position:fixed;top:0;right:0;bottom:0;left:0;background:#071b1bbd;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}.dialog-card{width:340px;max-width:100%;max-height:90vh;overflow-y:auto;background:#fffdf5;border-radius:14px;padding:18px;box-shadow:0 5px 30px #0005}.dialog-card h3{font-size:20px}.dialog-card img{display:block;width:auto;height:auto;max-width:100%;max-height:32vh;margin:10px auto;object-fit:contain}.dialog-card textarea{width:100%;min-height:76px;resize:vertical;font:12px/1.5 inherit;padding:8px;border:1px solid #bacac3;border-radius:6px}.confirm{background:#1f7468;color:white}.dialog-card .actions{margin-top:12px}' +
     '.panel,.dialog-card{position:relative}.panel h3,.dialog-card>small,.dialog-card h3{padding-right:38px}.close{position:absolute;top:6px;right:6px;width:44px;height:44px;padding:0;font-size:25px;line-height:1;background:transparent;border-color:transparent}' +
     '</style>' +
-    '<section class="panel" id="panel" hidden><h3>本地模拟 · 不会实际关注或发布</h3><p id="summary">正在准备…</p><div class="actions"><button id="unfollowed">预览未关注</button><button id="followed">预览已关注</button><button id="timeout">立即超时</button><button id="resetDay">重置今日额度</button><button id="crushReplay">重播秤砣</button><button id="crushImpact">秤砣落地定格</button><button id="crushSettled">压扁车辆定格</button></div><p class="notice" id="notice">先看第 04 关的关注锁，再开始一关点“立即超时”。</p><small>模拟存档独立保存；“预览未关注”会重置模拟福利权益。刷新保留模拟状态。</small><p><a id="normal">退出模拟模式</a></p></section>' +
+    '<section class="panel" id="panel" hidden><h3>本地模拟 · 不会实际关注或发布</h3><p id="summary">正在准备…</p><div class="actions"><button id="unfollowed">预览未关注</button><button id="followed">预览已关注</button><button id="timeout">立即超时</button><button id="resetDay">重置今日额度</button><button id="crushReplay">重播秤砣</button><button id="crushImpact">秤砣落地定格</button><button id="crushSettled">压扁车辆定格</button></div><p class="notice" id="notice">12 关课程全部开放；开始一关后可点“立即超时”体验救场。</p><small>模拟存档独立保存；关注状态不会限制课程。刷新保留模拟状态。</small><p><a id="normal">退出模拟模式</a></p></section>' +
     '<button class="badge" id="toggle">本地模拟</button>' +
     '<section class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" hidden><div class="dialog-card"><small>本地模拟 · 不会执行真实平台操作</small><h3 id="dialogTitle"></h3><p id="dialogCopy"></p><img id="noteImage" alt="本次分享图片预览" hidden><textarea id="noteText" aria-label="模拟笔记正文" hidden></textarea><div class="actions"><button class="confirm" id="confirm">模拟成功</button><button id="cancel">取消</button><button id="fail">模拟失败</button></div></div></section>';
   var $ = function (id) { return shadow.getElementById(id); };
@@ -66,7 +66,7 @@
     pending = { name: name, options: options, returnFocus: shadow.activeElement || document.activeElement };
     $("panel").hidden = true;
     $("dialogTitle").textContent = name === "followAuthor" ? "模拟关注作者" : "模拟笔记发布";
-    $("dialogCopy").textContent = name === "followAuthor" ? "确认后走游戏真实的关注成功流程，一次解锁四个福利关。" : (options.title || "分享战绩") + " · 点击模拟发布成功后，再手动使用续时。";
+    $("dialogCopy").textContent = name === "followAuthor" ? "确认后更新模拟关注状态，课程均可直接游玩。" : (options.title || "分享战绩") + " · 点击模拟发布成功后，再手动使用续时。";
     $("confirm").textContent = name === "followAuthor" ? "模拟关注成功" : "模拟发布成功";
     var media = options.mediaInfo && options.mediaInfo.image_resources;
     $("noteImage").hidden = !media;
@@ -105,14 +105,56 @@
       else if (!event.shiftKey && index === buttons.length - 1) { event.preventDefault(); buttons[0].focus(); }
     }
   });
+  // Fictional players live only in this loopback preview; never submit to a service.
+  var rankNames = ["倒车一把过", "车位收藏家", "奶茶不加冰", "今天也没压线", "阿橘的方向盘", "晚风慢慢开", "停车场显眼包", "小熊打转向", "你（模拟）", "杭州老司机", "周末练车中", "一只会倒车的猫", "芝士小土豆", "方向盘有自己的想法", "稳稳停进去", "路边的阿白", "倒库练习生", "柠檬气泡水", "早八不迟到", "车尾刚刚好", "松弛感司机", "停好就下班", "月亮也靠边", "小王不蹭墙", "慢半拍选手", "今天第七把", "橘子汽水", "努力拿驾照", "山路十八弯", "让让我先停", "饭团出发啦", "人菜但爱玩", "车位有点窄", "新手请多关照", "再来亿次", "终于停进去了"];
+  var rankBoards = {};
+  function previewRanks(board, period) {
+    var key = board + ":" + period;
+    if (!rankBoards[key]) {
+      if (Number(board) === 4) {
+        var sources = [1, 2, 3].map(function (source) { return previewRanks(source, "all"); });
+        rankBoards[key] = rankNames.map(function (name) {
+          var cents = sources.reduce(function (sum, rows) {
+            var entry = rows.filter(function (row) { return row.nickname === name; })[0];
+            return sum + Math.round(entry.score * 100);
+          }, 0);
+          return {nickname:name, score:cents / 100, avatar:null};
+        }).sort(function (a, b) { return b.score - a.score; });
+      } else {
+      var offset = (Number(board) - 1) * 3 + Math.max(0, ["all", "month", "week", "day"].indexOf(period));
+      rankBoards[key] = rankNames.map(function (_, i) {
+        return { nickname: rankNames[(i + offset) % rankNames.length], score: Number((98.76 - offset * .31 - i * 1.27).toFixed(2)), avatar: null };
+      });
+      }
+    }
+    return rankBoards[key].map(function (entry, i) {
+      return { rank: i + 1, nickname: entry.nickname, score: entry.score, avatar: null };
+    });
+  }
   window.xhs = { launchOptions: { miniToolEnv: { buildVersion: 9510000 } }, miniTool: {
     getStorage: function (o) { return deliver(o,"getStorage",{data:storage.getItem(o.key)}); },
     setStorage: function (o) { storage.setItem(o.key,o.data); return deliver(o,"setStorage",{}); },
     getFollowStatus: function (o) { return deliver(o,"getFollowStatus",{follow_status:following ? 1 : 0}); },
     followAuthor: function (o) { dialog("followAuthor",o); },
     writeTempFile: function (o) { return deliver(o,"writeTempFile",{filePath:o.data}); },
-    postNote: function (o) { dialog("postNote",o); }
+    postNote: function (o) { dialog("postNote",o); },
+    getRankList: function (o) { return deliver(o, "getRankList", {data:previewRanks(o.board, o.period)}); },
+    getMyRank: function (o) {
+      var mine = previewRanks(o.board, o.period).filter(function (entry) { return entry.nickname === "你（模拟）"; })[0];
+      return deliver(o, "getMyRank", {status:"EXACT", rank:mine.rank, score:mine.score});
+    },
+    submitScore: function (o) {
+      ["all", "month", "week", "day"].forEach(function (period) {
+        previewRanks(o.board, period);
+        var rows = rankBoards[o.board + ":" + period];
+        rows.forEach(function (entry) { if (entry.nickname === "你（模拟）") entry.score = Math.max(entry.score, o.score); });
+        rows.sort(function (a, b) { return b.score - a.score; });
+      });
+      var best = previewRanks(o.board, "all").filter(function (entry) { return entry.nickname === "你（模拟）"; })[0].score;
+      return deliver(o, "submitScore", {score:best});
+    }
   }};
+  document.querySelector("#leaderboardOverlay .pause-kicker").textContent = "效果预览 · 全部为模拟用户";
   window.ParkingLocalPreview = { storage: storage, setFollowing: setFollowing,
     screenShare: function (levelId, success) { return embedded && controller ? controller.screenShare(levelId, success) : null; },
     screenScene: function (levelId, scene) { return embedded && controller ? controller.screenScene(levelId, scene) : false; },
@@ -142,6 +184,9 @@
     var busy = !state || !state.ready || Boolean(pending);
     ["unfollowed","followed","resetDay","timeout","crushReplay","crushImpact","crushSettled"].forEach(function (id) { $(id).disabled = busy; });
     if (!state) return;
+    if (state.ready && previewParams.get("scene") === "leaderboard") {
+      if (controller.screenScene(1, "leaderboard")) previewParams.delete("scene");
+    }
     var labels = { ready:"选关中",playing:"驾驶中",paused:"已暂停",rescue:"等待救场",resuming:"准备继续",assessment:"秤砣重砸中",tank:"坦克碾压中",success:"已通关",failed:"挑战失败" };
     $("summary").textContent = (following ? "已关注" : "未关注") + " · " + (state.used ? "今日续时已使用" : state.earned ? "今日续时待使用" : "今日尚未分享") + " · " + (labels[state.state] || state.state);
     $("toggle").textContent = "模拟 · " + (following ? "已关注" : "未关注") + ( $("panel").hidden ? " ▴" : " ▾");

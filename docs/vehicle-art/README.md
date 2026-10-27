@@ -1,6 +1,6 @@
 # 当前车辆素材
 
-游戏当前使用13张车辆PNG（小轿车5款、小货车4款、大卡车4款）。入口为 `src/app.js`；首页预加载与入口一致。
+游戏当前使用14张车辆PNG（小轿车6款、小货车4款、大卡车4款）。入口为 `src/app.js`；首页预加载与入口一致。新增奶油熊猫为可领取的小轿车皮肤，见 [皮肤说明](skins/README.md)。
 
 ## 运行素材
 
@@ -9,6 +9,7 @@
 - [mirror-car-lavender.png](../../src/assets/vehicles/mirror-car-lavender.png)
 - [mirror-car-sage.png](../../src/assets/vehicles/mirror-car-sage.png)
 - [mirror-car.png](../../src/assets/vehicles/mirror-car.png)
+- [panda-car-cream.png](../../src/assets/vehicles/panda-car-cream.png)
 - [mirror-truck-coral.png](../../src/assets/vehicles/mirror-truck-coral.png)
 - [mirror-truck-ochre.png](../../src/assets/vehicles/mirror-truck-ochre.png)
 - [mirror-truck-sage.png](../../src/assets/vehicles/mirror-truck-sage.png)
@@ -18,15 +19,16 @@
 - [seam-van-sage.png](../../src/assets/vehicles/seam-van-sage.png)
 - [seam-van.png](../../src/assets/vehicles/seam-van.png)
 
-## 保留的确认稿与验收截图
+## 当前素材预览与验收截图
 
-- [小货车确认稿](van-seam-review.png)
+- [货箱顶修复后的素材预览](opaque-roofs-preview.png)
 - [小货车 390×844](van-seams-van-390.png)
 - [小货车 320×568](van-seams-van-320.png)
 - [原版大卡车 390×844](van-seams-truck-390.png)
 - [原版大卡车 320×568](van-seams-truck-320.png)
 - [当前小轿车素材截图](mirrors-car-in-game.png)
 - [小货车素材、生成提示词与验证记录](van-seams.md)
+- [货箱顶透明修复记录](opaque-roofs.md)
 
 ## 历史图片清理
 
@@ -39,3 +41,5 @@
 ## 发布前素材整理（2026-10-26）
 
 当前运行车辆、上面六张确认稿与截图继续保留。其他历史截图与录屏已完整归档后清理；提示词和 JSON 来源记录保留，旧图片路径仅作历史记录。本次清理详情与完整备份位置见[素材清理记录](../ASSET_CLEANUP.md)。
+
+货箱顶修复后，橙色和紫色小货车已原位替换为不透明车顶素材；两张小货车手机验收截图同步替换为修复后的画面。旧的 `van-seam-review.png` 已删除，当前使用 `opaque-roofs-preview.png` 展示修复效果。历史说明中的原图路径仅用于记录来源。

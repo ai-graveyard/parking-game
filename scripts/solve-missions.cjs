@@ -27,7 +27,7 @@ function solve(start,target,requireReverse=true,limit=260000){
  let visits=0;
  while(heap.a.length&&visits<limit){
   const n=heap.pop();if(n.g>(best.get(key(n))??Infinity))continue;visits++;
-  if(Math.hypot(n.x-target.cx,n.y-target.cy)<7*scale&&angleDiff(n.angle,target.angle)<.16&&fitsTarget(n,target)&&(!requireReverse||(n.d<0&&n.entered))){
+  if(Math.hypot(n.x-target.cx,n.y-target.cy)<7*scale&&angleDiff(n.angle,target.angle)<Math.min(.16,t.parkingRules().alignDegrees*Math.PI/180)&&fitsTarget(n,target)&&(!requireReverse||(n.d<0&&n.entered))){
    const path=[];let cur=n;while(cur.parent){path.push({x:cur.x,y:cur.y,angle:cur.angle,d:cur.d,s:cur.s});cur=cur.parent;}return {path:path.reverse(),visits,length:n.g};
   }
   for(const d of [-1,1])for(const s of [-1,-.5,0,.5,1]){
@@ -66,7 +66,12 @@ if(require.main===module){
     Object.assign(t.game.car,t.game.layout.spawn);
     for(let segment=0;segment<segments.length;segment++) {
       for(const pose of segments[segment].path) {
-        Object.assign(t.game.car,pose,{speed:pose.d*20*t.game.layout.scale});t.updateMissionStage(1/60);
+        // Check the same substeps used during search, including bay entry
+        // between waypoints. Coarse endpoint jumps can miss a brief boundary exit.
+        for(let sub=0;sub<3;sub++) {
+          const next=t.advance(t.game.car,pose.d*7*t.game.layout.scale/3,pose.s,t.vehicles[t.game.vehicle],t.game.layout.scale);
+          Object.assign(t.game.car,next,{speed:pose.d*20*t.game.layout.scale});t.updateMissionStage(1/60);
+        }
       }
       if((!t.game.layout.checkpoint || segment>0) && segment===(t.game.layout.checkpoint?1:0) && !t.game.reverseEntered) {
         console.log('  rear-first entry check failed');passed=false;

@@ -25,7 +25,7 @@ for (const size of [[390,844], [320,568], [430,932]]) {
         }
       }
     }
-    if ([7,12,16].includes(mission.id)) {
+    if (['alley','dock','final'].includes(mission.layout)) {
       const enclosing=groups.find(g => g.walls.length>=3);
       assert(enclosing, `level ${mission.id}: continuous U-shaped enclosure`);
       assert.equal(enclosing.loops.length,1);
@@ -51,7 +51,7 @@ for (const size of [[390,844], [320,568], [430,932]]) {
         });
       }
     }
-    if (mission.id===7) {
+    if (mission.layout==='alley') {
       const connector=layout.obstacles.find(w => w.label==='巷墙转角');
       assert(connector, 'stepped alley has a solid connecting elbow');
       assert(!t.carFits(connector.x,connector.y,0), 'elbow has matching collision');
@@ -63,4 +63,4 @@ for (const size of [[390,844], [320,568], [430,932]]) {
 const wall=(x,y,w,h)=>({x,y,w,h,type:'wall'});
 assert.equal(t.buildBrickWallGroups([wall(0,0,10,10),wall(10,10,10,10)],1).length,2);
 assert.equal(t.buildBrickWallGroups([wall(0,0,30,10),wall(40,0,30,10)],1).length,2);
-console.log('PASS continuous masonry: 16 missions × 3 viewports, exterior-only outlines, bonded corner mortar grids, U enclosures, solid elbow and open entrances');
+console.log('PASS continuous masonry: 12 missions × 3 viewports, exterior-only outlines, bonded corner mortar grids and open entrances');

@@ -22,8 +22,8 @@ const base=process.env.GAME_URL || 'http://127.0.0.1:4173';
   const first=page.frames()[1],second=page.frames()[2];
   await first.locator('#pauseButton').click();assert(await first.locator('#pauseOverlay').evaluate(el=>el.classList.contains('is-visible')));
   assert.equal(await second.locator('#pauseOverlay').evaluate(el=>el.classList.contains('is-visible')),false,'independent game state');
-  await page.locator('#level').selectOption('16');await ready();
-  for(const frame of page.frames().slice(1))assert.match(await frame.locator('#difficultyBadge').innerText(),/16 物流园终考/);
+  await page.locator('#level').selectOption('12');await ready();
+  for(const frame of page.frames().slice(1))assert.match(await frame.locator('#difficultyBadge').innerText(),/12 卸货再出发/);
   await page.locator('#scene').selectOption('pause');await ready();
   for(const frame of page.frames().slice(1))assert(await frame.locator('#pauseOverlay').evaluate(el=>el.classList.contains('is-visible')));
   await page.locator('#scene').selectOption('select');await ready();
@@ -53,8 +53,8 @@ const base=process.env.GAME_URL || 'http://127.0.0.1:4173';
   }
   await page.locator('#scene').selectOption('select');await ready();
   for(const frame of page.frames().slice(1)){
-   const geometry=await frame.evaluate(()=>({button:document.querySelector('#startButton').getBoundingClientRect().bottom,height:innerHeight}));
-   assert(geometry.button<=geometry.height-34,'campaign start button is visible above bottom safe area');
+   const geometry=await frame.evaluate(()=>({button:document.querySelector('#startButton').getBoundingClientRect().bottom,width:innerWidth,height:innerHeight}));
+   assert(geometry.button<=geometry.height-34,'campaign start button is visible above bottom safe area: '+JSON.stringify(geometry));
   }
   assert.equal(await page.locator('#screens').evaluate(el=>el.scrollWidth>el.clientWidth),false,'six devices wrap without clipping the last one');
   for(const scene of ['share-success','share-failed']){
@@ -82,6 +82,6 @@ const base=process.env.GAME_URL || 'http://127.0.0.1:4173';
   const simulated=await browser.newPage();await simulated.goto(base+'/?simulate=1');assert(await simulated.locator('#localPreview').isVisible());
   const source=fs.readFileSync(path.join(__dirname,'../src/index.html'),'utf8');assert(!source.includes('iframe'));assert(!source.includes('__device_preview'));
   assert.deepEqual(errors,[]);
-  console.log('PASS multi-screen preview: 4/6 real viewport sizes, independent play, 16th course, scenes, 18 safe-area layouts, non-overlapping controls, visible start buttons, zoom, refresh, mobile layout, ordinary preview and package isolation');
+  console.log('PASS multi-screen preview: 4/6 real viewport sizes, independent play, 12th course, scenes, 18 safe-area layouts, non-overlapping controls, visible start buttons, zoom, refresh, mobile layout, ordinary preview and package isolation');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

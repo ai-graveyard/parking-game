@@ -35,7 +35,7 @@ for (const vehicle of ['car','van','truck']) for (const size of [[390,844],[320,
     const t = setup(vehicle,size); wallHit(t,angle,direction);
     assert.equal(t.game.hits,1,'head-on hit, including reverse and axis-aligned walls');
     assert.equal(t.game.scrapes,0);
-    assert.equal(t.game.penalty,2);
+    assert.equal(t.game.penalty,t.parkingRules().impactPenalty);
     assert(t.game.car.speed*direction<0,'longitudinal bounce reverses speed');
     const fx = t.game.contactFx, s=t.game.layout.scale;
     assert(fx.nx*Math.cos(angle)*direction+fx.ny*Math.sin(angle)*direction<-.99,'recoil points away from contact');

@@ -1,0 +1,130 @@
+{
+  "date": "2026-10-27",
+  "surface": "Codex in-app browser, local preview http://127.0.0.1:4173/",
+  "method": "真实 UI 方向键组合、按住时长，以及正常暂停/重试/回看。未注入游戏状态，未改时钟、车辆位置或规则，未使用求解器路线。仅查阅正常转向公式以核对操控含义，未运行求解器。",
+  "scope": "小轿车；同一侧方场地 7 局，同一倒库场地 3 局。",
+  "counts": {
+    "attempts": 10,
+    "success": 0,
+    "contactFailures": 9,
+    "timeouts": 1,
+    "continuousToFailure": 3
+  },
+  "limitations": [
+    "第 7、9、10 局从开始到失败连续操作，其余含正常暂停观察或微调。",
+    "第 4 局超时包含观察开销，不据此判断 18 秒是否不足。",
+    "桌面按键与工具节奏不等于真人触屏；未覆盖货车、卡车或大量随机场地，不估计真人胜率。"
+  ],
+  "attempts": [
+    {
+      "attempt": 1,
+      "vehicle": "car",
+      "mode": "侧方",
+      "style": "暂停观察",
+      "outcome": "接触失败",
+      "remainingSeconds": 15.4,
+      "note": "车尾 · 借位隔离带",
+      "evidence": "03-parallel-correct.png"
+    },
+    {
+      "attempt": 2,
+      "vehicle": "car",
+      "mode": "侧方",
+      "style": "暂停观察",
+      "outcome": "接触失败",
+      "remainingSeconds": 15.5,
+      "note": "车尾 · 右侧邻车",
+      "evidence": "05-retry-countersteer.png"
+    },
+    {
+      "attempt": 3,
+      "vehicle": "car",
+      "mode": "侧方",
+      "style": "暂停观察",
+      "outcome": "接触失败",
+      "remainingSeconds": 14.8,
+      "note": "车尾 · 左侧邻车",
+      "evidence": "08-third-fine-adjust.png"
+    },
+    {
+      "attempt": 4,
+      "vehicle": "car",
+      "mode": "侧方",
+      "style": "暂停观察",
+      "outcome": "未入框超时",
+      "remainingSeconds": 0,
+      "note": "无接触；最后观察含工具间隔，不据此判断限时",
+      "evidence": "17-fourth-final.png"
+    },
+    {
+      "attempt": 5,
+      "vehicle": "car",
+      "mode": "侧方",
+      "style": "连续入位后暂停微调",
+      "outcome": "接触失败",
+      "remainingSeconds": 6.1,
+      "note": "曾调至右偏 0.5°；再次入位时车头接触右侧邻车",
+      "evidence": "23-fifth-close-result.png"
+    },
+    {
+      "attempt": 6,
+      "vehicle": "car",
+      "mode": "侧方",
+      "style": "连续入位后暂停微调",
+      "outcome": "接触失败",
+      "remainingSeconds": 10.6,
+      "note": "曾调至左偏 0.2°、部分进框；末段修正时车尾接触左侧邻车",
+      "evidence": "26-sixth-tight-correction.png"
+    },
+    {
+      "attempt": 7,
+      "vehicle": "car",
+      "mode": "侧方",
+      "style": "连续按键至失败",
+      "outcome": "接触失败",
+      "remainingSeconds": 14.8,
+      "note": "车尾 · 右侧邻车；回看确认",
+      "evidence": "28-seventh-contact-review.png"
+    },
+    {
+      "attempt": 8,
+      "vehicle": "car",
+      "mode": "倒库",
+      "style": "暂停观察",
+      "outcome": "接触失败",
+      "remainingSeconds": 15.7,
+      "note": "车身左侧 · 借位隔离带",
+      "evidence": "30-reverse-borrow-space.png"
+    },
+    {
+      "attempt": 9,
+      "vehicle": "car",
+      "mode": "倒库",
+      "style": "连续按键至失败",
+      "outcome": "接触失败",
+      "remainingSeconds": 16.1,
+      "note": "车头 · 雪糕桶",
+      "evidence": "31-reverse-retry-clearance.png"
+    },
+    {
+      "attempt": 10,
+      "vehicle": "car",
+      "mode": "倒库",
+      "style": "连续按键至失败",
+      "outcome": "接触失败",
+      "remainingSeconds": 16,
+      "note": "车身左侧 · 借位隔离带；结算 0 撞击、1 剐蹭",
+      "evidence": "32-tenth-reverse-approach.png"
+    }
+  ],
+  "feedbackFindings": [
+    "偏角提示帮助第 5 局从右偏 6.6°逐步收至 0.5°，第 6 局从 12.5°收至左偏 0.2°；达标变绿并提示整车进框，未把角度达标误判为通关。",
+    "首次接触点区分车尾撞隔离带、车尾扫邻车、车头扫邻车和雪糕桶；结算回看保留完整车身，便于修正下一次路线。",
+    "同场地重试保留目标、邻车和障碍的可见布局，能够累计学习；本轮没有反复换场地寻找更容易的布局。",
+    "第 6 局部分进框、0.2°达标后，末段挪动仍失败，且剩 10.6 秒；多次接触失败时仍剩较多时间。",
+    "失败后需等完整砸车和结算动画，密集练习会被打断；建议提供立即重试或跳过动画。"
+  ],
+  "verdict": "提示有效，失败原因和未完成条件比优化前清楚。仍未实际通关，不能证明不可通关，也不足以称为难但合理。主观体验仍偏苛刻；下一轮应优先检验末段修正空间，而非继续加难或直接延长限时。",
+  "proposedNextStep": "保留零接触和严格小于 2°；先少量试调车位侧向余量或邻车间距，并让失败动画可跳过。通过正常操作可重复通关及熟练真人测试后，再决定最终参数。此轮未实施这些改动。",
+  "changes": "仅保存试玩证据和报告；未改游戏源码、难度参数、版本号，未运行打包。"
+}

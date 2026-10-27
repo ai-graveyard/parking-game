@@ -1,5 +1,7 @@
 # 已确认的小货车接缝过渡 — 2026-10-25
 
+> 2026-10-26：橙色和紫色小货车已替换为货箱顶完全不透明的版本，见[修复记录](opaque-roofs.md)。旧确认图 `van-seam-review.png` 已删除，下文源图路径仅作历史记录；当前验收截图已更新。
+
 用户确认 `van-seam-review.png` 后，将该原图等比缩小作为橙色小货车；蓝、绿、紫三款使用内置 ImageGen 基于同一确认稿生成，仅改变驾驶室和小后视镜配色。
 
 运行素材：`src/assets/vehicles/seam-van.png`、`seam-van-blue.png`、`seam-van-sage.png`、`seam-van-lavender.png`。玩家、目标预览及邻车均接入对应素材。

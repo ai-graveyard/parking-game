@@ -1,0 +1,17 @@
+{
+  "name": "奶油熊猫",
+  "status": "integrated",
+  "file": "cream-panda.png",
+  "width": 768,
+  "height": 413,
+  "body": {
+    "x": 1,
+    "y": 22,
+    "width": 766,
+    "height": 369
+  },
+  "generator": "built-in ImageGen",
+  "source": "/Users/ailln/.codex/generated_images/01a179d2-da29-7893-87e7-1055d805b1ae/exec-cea1a1ba-7177-4745-999f-52817349a7dc.png",
+  "prompt": "cream-panda-prompt.txt",
+  "runtimeFile": "src/assets/vehicles/panda-car-cream.png"
+}

@@ -238,6 +238,23 @@ button {
   color: var(--ink);
 }
 
+.mission.is-entry-warning {
+  border-color: #9d241c;
+  background: #b62820;
+  color: #fff;
+  font-weight: 800;
+}
+
+.mission.is-entry-warning .mission-dot { background: #fff; }
+
+.mission.is-aligning { visibility: hidden; }
+.alignment-feedback { border-color: #c35c34; background: #fff0df; color: #87391e; }
+.alignment-feedback strong { font-size: 12px; font-variant-numeric: tabular-nums; }
+.alignment-feedback span { font-size: 10px; }
+.alignment-feedback.is-aligned { border-color: #39734c; background: #dcefe0; color: #245637; }
+.result-card > p.contact-summary { margin: 0 0 5px; color: #8b361e; font-size: 12px; }
+.contact-review-button { display: block; margin: 0 0 12px; min-height: 32px; color: #8b361e; font-weight: 800; }
+
 .mission-bulb {
   display: none;
   width: 14px;
@@ -371,8 +388,8 @@ button {
   background: linear-gradient(90deg, #c94325 0 22%, var(--orange) 22% 78%, #ff8f69 78% 100%);
   transform: rotate(0deg);
 }
-.wheel-spoke-b { transform: rotate(120deg); }
-.wheel-spoke-c { transform: rotate(240deg); }
+.wheel-spoke-b { transform: rotate(90deg); }
+.wheel-spoke-c { transform: rotate(270deg); }
 
 .wheel-hub {
   position: absolute;
@@ -472,14 +489,13 @@ button {
   box-shadow: 0 5px 0 var(--ink);
   cursor: pointer;
   touch-action: none;
-  transition: transform 0.05s ease, box-shadow 0.05s ease, filter 0.15s ease;
+  transition: transform 0.05s ease, box-shadow 0.05s ease, background-color 0.08s ease;
 }
 
 .pedal.is-pressed,
 .pedal:active {
   box-shadow: 0 1px 0 var(--ink);
   transform: translateY(4px);
-  filter: saturate(1.3);
 }
 
 .pedal-gas {
@@ -489,6 +505,16 @@ button {
 .pedal-brake {
   background: var(--orange);
   color: white;
+}
+
+.pedal-gas.is-pressed,
+.pedal-gas:active {
+  background: #6fbd83;
+}
+
+.pedal-brake.is-pressed,
+.pedal-brake:active {
+  background: #cc4422;
 }
 
 .pedal-icon {
@@ -976,7 +1002,7 @@ button {
   padding: 8px 5px 7px;
   border: 2px solid var(--ink);
   border-radius: 3px;
-  background: white;
+  background: var(--paper);
   color: var(--ink);
   box-shadow: 0 3px 0 var(--ink);
   text-align: left;
@@ -1001,7 +1027,7 @@ button {
 
 .difficulty-option b {
   margin-top: 4px;
-  color: var(--orange);
+  color: var(--ink);
   font-size: 11px;
 }
 
@@ -1018,13 +1044,12 @@ button {
   box-shadow: 0 3px 0 var(--ink), inset 0 0 0 2px white;
 }
 
-.difficulty-option[data-difficulty="hell"].is-selected {
-  background: var(--orange);
-  color: white;
+.difficulty-option[data-difficulty="easy"].is-selected {
+  background: var(--mint);
 }
 
-.difficulty-option[data-difficulty="hell"].is-selected b {
-  color: var(--yellow);
+.difficulty-option[data-difficulty="hell"].is-selected {
+  background: var(--orange);
 }
 
 .how-to {
@@ -1569,7 +1594,8 @@ button {
   cursor: default;
 }
 
-.scene-return {
+.scene-return,
+.failure-actions {
   position: absolute;
   z-index: 30;
   bottom: 28px;
@@ -1583,6 +1609,8 @@ button {
 
 .scene-return[hidden] { display: none; }
 .is-viewing-scene .controls { visibility: hidden; }
+.is-reviewing-failure .controls { visibility: hidden; }
+.failure-actions .primary-button { width: 100%; min-height: 48px; }
 .scene-return p {
   display: inline-block;
   margin: 0 0 12px;
@@ -1733,6 +1761,45 @@ button {
 
 /* Campaign and free-play selectors share the original paper / ink palette. */
 [hidden] { display: none !important; }
+.leaderboard-entry { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 43px; margin: 0 0 12px; padding: 10px 12px; border: 2px solid var(--ink); background: var(--yellow); color: var(--ink); font-size: 13px; font-weight: 900; cursor: pointer; text-align: left; box-shadow: 3px 3px 0 var(--ink); }
+.leaderboard-icon { flex: 0 0 21px; width: 21px; height: 21px; }
+.leaderboard-entry-label { flex: 1; min-width: 0; margin-left: 9px; margin-right: 9px; }
+.leaderboard-entry:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.challenge-intro { margin: 2px 0 14px; padding: 12px; border-left: 5px solid var(--ink); background: #f5e59e; }
+.challenge-intro strong { font-size: 16px; }
+.challenge-intro p, .challenge-score-rule { font-family: "PingFang SC", sans-serif; font-size: 10px; line-height: 1.7; color: #55594e; }
+.challenge-intro p { margin: 5px 0 0; }
+.challenge-score-rule { margin: 12px 0 0; }
+.challenge-result { margin: 14px 0; padding: 14px 12px; border: 3px solid var(--ink); background: var(--yellow); }
+.challenge-result > span { display: block; font-size: 11px; font-weight: 900; }
+.challenge-result > strong { display: block; margin-top: 6px; font-size: 32px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.challenge-result p { margin: 9px 0 12px; font-size: 11px; line-height: 1.6; }
+.challenge-result .leaderboard-entry { margin-bottom: 0; background: var(--paper); }
+.leaderboard-overlay { z-index: 48; padding: 28px 14px; padding: calc(var(--game-top-inset) + 28px) 14px calc(var(--game-safe-bottom) + 24px); }
+.leaderboard-card { position: relative; width: 372px; max-width: 100%; min-width: 0; padding: 24px 16px 18px; border: 4px solid var(--ink); background: var(--paper); box-shadow: 7px 7px 0 var(--ink); }
+.leaderboard-card h2 { margin: 5px 34px 19px 0; font-size: 29px; line-height: 1.2; letter-spacing: -1px; }
+.leaderboard-card .dialog-close { font-size: 27px; line-height: 1; }
+.rank-picker { display: flex; width: 100%; border: 2px solid var(--ink); margin: 0 0 10px; }
+.rank-picker button { flex: 1; min-width: 0; min-height: 42px; padding: 8px 2px; border: 0; background: white; color: var(--ink); font-size: 12px; font-weight: 900; cursor: pointer; }
+.rank-picker button + button { border-left: 2px solid var(--ink); }
+.rank-picker button[aria-pressed="true"] { background: var(--yellow); }
+.rank-periods button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.rank-mine { margin: 15px 0 10px; padding: 12px 10px; border: 2px dashed var(--ink); background: #f5e59e; font-size: 12px; line-height: 1.7; font-weight: 900; overflow-wrap: break-word; }
+.rank-status { margin: 12px 0; font-size: 11px; line-height: 1.7; color: #55594e; }
+.rank-overall-rule { margin: 12px 0 0; font-size: 11px; line-height: 1.7; font-weight: 800; }
+.rank-breakdown { display: flex; margin: 0 0 12px; border: 1px solid #b9b9a9; background: #fffdf4; }
+.rank-breakdown > div { flex: 1; min-width: 0; padding: 9px 3px; text-align: center; }
+.rank-breakdown > div + div { border-left: 1px solid #b9b9a9; }
+.rank-breakdown span { display: block; font-size: 10px; color: #55594e; }
+.rank-breakdown strong { display: block; margin-top: 5px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.rank-list { list-style: none; padding: 0; margin: 0 0 14px; }
+.rank-row { display: flex; align-items: center; min-height: 48px; padding: 9px 5px; border-bottom: 1px solid #b9b9a9; font-size: 12px; }
+.rank-position { flex: 0 0 30px; font-size: 16px; }
+.rank-row:nth-child(-n+3) .rank-position { color: #a84720; }
+.rank-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 10px; }
+.rank-row strong { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+.leaderboard-card button:focus { outline: 3px solid #9d4cdd; outline-offset: 3px; }
+.leaderboard-card button:disabled { opacity: .6; cursor: wait; }
 #startOverlay { padding: 30px 14px 24px; padding: calc(var(--game-top-inset) + 30px) 14px calc(var(--game-safe-bottom) + 24px); }
 #startOverlay .poster-card { width: 372px; max-width: 100%; padding: 24px 18px 18px; transform: none; }
 #startOverlay .poster-card h1, #startOverlay .poster-card.has-played h1 { font-size: 38px; line-height: .96; letter-spacing: -.07em; }
@@ -1748,6 +1815,7 @@ button {
 .campaign-progress { margin-bottom: 10px; color: #5e6457; font-size: 11px; font-weight: 900; text-align: right; }
 .chapter-picker { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); grid-gap: 6px; margin-bottom: 10px; }
 .chapter-option { padding: 8px 3px; border: 2px solid #b9b9a9; color: #55594e; background: transparent; text-align: center; font-size: 10px; font-weight: 900; cursor: pointer; }
+.chapter-option:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .chapter-option.is-selected { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .level-list { display: grid; grid-gap: 6px; }
 .level-option { display: flex; align-items: center; min-height: 42px; padding: 7px 10px; border: 2px solid #b9b9a9; background: #fffdf4; color: var(--ink); text-align: left; cursor: pointer; }
@@ -1784,19 +1852,84 @@ button {
   #startOverlay .poster-card { padding: 20px 14px 13px; }
   #startOverlay .poster-eyebrow { display: none; }
   #startOverlay .poster-card h1, #startOverlay .poster-card.has-played h1 { font-size: 29px; }
-  .journey-picker { margin: 11px 0 8px; }
+  .journey-picker { margin: 9px 0 8px; }
   .journey-option { padding: 8px 2px; font-size: 12px; }
-  .campaign-progress { margin-bottom: 7px; font-size: 10px; }
+  .campaign-progress { margin-bottom: 5px; font-size: 10px; }
   .chapter-picker { grid-gap: 4px; margin-bottom: 8px; }
-  .chapter-option { padding: 6px 2px; font-size: 9px; }
-  .level-list { grid-template-columns: repeat(2,minmax(0,1fr)); grid-gap: 5px; }
-  .level-option { display: grid; grid-template-columns: 22px 1fr; min-height: 50px; padding: 6px; }
-  .level-option b { min-width: 0; font-size: 13px; }
+  .chapter-option { padding: 5px 2px; font-size: 9px; }
+  .level-list { grid-template-columns: 1fr; grid-gap: 5px; }
+  .level-option { min-height: 36px; padding: 6px 8px; }
+  .level-option b { min-width: 22px; font-size: 13px; }
   .level-option span { font-size: 11px; }
-  .level-option small { grid-column: 2; font-size: 9px; }
-  .level-detail { margin-top: 9px; font-size: 10px; line-height: 1.5; }
+  .level-option small { font-size: 9px; }
+  .level-detail { margin-top: 7px; font-size: 10px; line-height: 1.5; }
   .vehicle-note { margin-bottom: 7px; font-size: 9px; }
   #startOverlay .primary-button { min-height: 44px; margin-top: 9px; font-size: 13px; }
+}
+
+/* Compact challenge setup: only the middle section scrolls. */
+#startOverlay.is-challenge { overflow: hidden; }
+#startOverlay .poster-card.is-challenge {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 680px;
+  max-height: calc(var(--app-height, 100vh) - var(--game-top-inset) - var(--game-safe-bottom) - 60px);
+  padding: 22px 14px 18px;
+  overflow: visible;
+}
+#startOverlay .poster-card.is-challenge .sound-note { display: block; }
+#startOverlay .poster-card.is-challenge > .poster-copy { display: block !important; flex: 0 0 auto; margin: 10px 0 0; font-size: 11px; line-height: 1.6; }
+#startOverlay .poster-card.is-challenge > .poster-eyebrow { display: block; flex: 0 0 auto; margin: 4px 42px 7px 0; font-size: 10px; letter-spacing: .08em; }
+#startOverlay .poster-card.is-challenge > h1 { flex: 0 0 auto; }
+.poster-card.is-challenge > .dialog-close { top: 12px; right: 12px; }
+.poster-card.is-challenge .journey-picker { flex: 0 0 auto; margin: 14px 0 14px; }
+.poster-card.is-challenge .journey-option { min-height: 38px; padding: 8px 4px; font-size: 12px; }
+.poster-card.is-challenge .journey-option small { display: inline-block; }
+#freePanel { min-height: 0; }
+.poster-card.is-challenge #freePanel { display: flex; flex: 1 1 auto; flex-direction: column; }
+.challenge-header { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.challenge-header .challenge-best { flex: 1 1 auto; min-width: 0; margin: 0 10px 0 0; padding: 7px 10px; font-size: 10px; line-height: 1.5; overflow-wrap: break-word; }
+.challenge-header .leaderboard-entry { flex: 0 0 auto; width: auto; min-height: 36px; margin: 0 3px 0 auto; padding: 7px 8px; font-size: 11px; }
+.challenge-header .leaderboard-icon { flex-basis: 17px; width: 17px; height: 17px; }
+.challenge-header .leaderboard-entry-label { margin: 0 7px; }
+.challenge-body { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; overflow-y: auto; padding: 2px 3px 0 0; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
+.challenge-body > * { flex-shrink: 0; }
+.poster-card .setup-actions { display: flex; align-items: stretch; margin-top: 12px; }
+.poster-card.is-challenge .setup-actions { margin-top: 0; }
+.challenge-rules-button { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 112px; min-height: 46px; margin: 0 8px 0 0; padding: 0 8px; border: 2px solid var(--ink); border-radius: 3px; background: var(--paper); box-shadow: 0 3px 0 var(--ink); color: var(--ink); font-size: 11px; font-weight: 800; text-align: center; cursor: pointer; }
+.rules-button-icon { flex: 0 0 17px; width: 17px; height: 17px; margin-right: 6px; }
+.challenge-rules-button span { white-space: nowrap; }
+.challenge-rules-button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.challenge-rules-button:focus { outline: 3px solid var(--orange); outline-offset: 2px; }
+.challenge-body .picker-label { margin-bottom: 6px; font-size: 10px; letter-spacing: .06em; }
+.challenge-body .vehicle-picker { margin-bottom: 13px; }
+.challenge-body .vehicle-option { min-height: 54px; padding: 8px 2px; }
+.challenge-body .vehicle-option small { display: block; font-size: 9px; line-height: 1.4; }
+.challenge-body .mode-picker { margin-bottom: 13px; }
+.challenge-body .mode-option { min-height: 52px; text-align: center; }
+.challenge-body .mode-option small { display: block; font-size: 9px; line-height: 1.4; }
+.challenge-body .difficulty-option { min-height: 66px; }
+.challenge-body .difficulty-option small { display: block; font-size: 10px; }
+.challenge-body .challenge-detail { margin: 2px 0 9px; }
+.poster-card.is-challenge .setup-footer { flex: 0 0 auto; margin-top: 0; padding-top: 0; background: var(--paper); }
+#startOverlay .poster-card.is-challenge .setup-footer .primary-button { margin-top: 0; min-height: 46px; font-size: 14px; }
+#startOverlay .poster-card .setup-actions .primary-button { flex: 1 1 0; justify-content: center; width: auto; min-width: 0; min-height: 46px; margin-top: 0; padding: 0 12px; }
+#startOverlay .poster-card .setup-actions .primary-button b { flex-shrink: 0; margin-left: 10px; }
+#startOverlay .poster-card:not(.is-challenge) .setup-actions .primary-button span { min-width: 0; font-size: 14px; line-height: 1.3; text-align: center; }
+.rank-views button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+#rankPersonalPanel .record-cell { display: flex; align-items: center; justify-content: center; min-height: 34px; cursor: default; }
+@media (max-height: 720px) {
+  #startOverlay .poster-card.is-challenge { padding: 20px 12px 14px; }
+  #startOverlay .poster-card.is-challenge > .poster-eyebrow { margin-top: 0; margin-bottom: 6px; font-size: 9px; }
+  .poster-card.is-challenge .journey-picker { margin-bottom: 10px; }
+  .poster-card.is-challenge .journey-option { min-height: 34px; padding: 7px 2px; font-size: 11px; }
+  .challenge-header { margin-bottom: 9px; }
+  .challenge-header .leaderboard-entry { min-height: 32px; padding: 5px 7px; }
+  .challenge-body .picker-label { margin-bottom: 4px; }
+  .challenge-body .vehicle-picker, .challenge-body .mode-picker { margin-bottom: 10px; }
+  .challenge-body .vehicle-option, .challenge-body .mode-option { min-height: 48px; }
+  .challenge-body .difficulty-option { min-height: 61px; }
 }
 
 /* Optional follower courses and paused daily rescue. */
@@ -1812,3 +1945,106 @@ button:disabled { cursor: default; }
 .result-rescue { margin-top: 10px; width: 100%; }
 .result-rescue[hidden] { display: none; }
 .rescue-card button:disabled { opacity: .65; }
+.result-card > p.share-status { margin: 12px 0 0; font-size: 12px; line-height: 1.6; text-align: center; }
+.rescue-card .primary-button.is-loading { justify-content: center; }
+.rescue-status[data-state="timeout"],
+.rescue-status[data-state="failed"] { color: #9b4628; }
+.is-loading::before {
+  content: ""; display: inline-block; width: 14px; height: 14px;
+  margin-right: 8px; border: 2px solid currentColor; border-right-color: transparent;
+  border-radius: 50%; vertical-align: -2px; flex-shrink: 0;
+  animation: publish-spin .8s linear infinite;
+}
+@keyframes publish-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .is-loading::before { animation: none; }
+}
+
+.challenge-rules-overlay { z-index: 49; padding: 24px 14px; padding: calc(var(--game-top-inset) + 24px) 14px calc(var(--game-safe-bottom) + 24px); }
+.rules-card { position: relative; display: flex; flex-direction: column; width: 372px; max-width: 100%; min-height: 0; max-height: calc(var(--app-height, 100vh) - var(--game-top-inset) - var(--game-safe-bottom) - 56px); padding: 22px 16px 16px; border: 4px solid var(--ink); background: var(--paper); box-shadow: 7px 7px 0 var(--ink); }
+.rules-card > .pause-kicker, .rules-card h2, .rules-context { flex: 0 0 auto; }
+.rules-card h2 { margin: 5px 36px 10px 0; font-size: 27px; line-height: 1.2; letter-spacing: -.04em; }
+.rules-card .dialog-close { top: 12px; right: 12px; font-size: 27px; line-height: 1; }
+.rules-context { margin: 0 0 15px; padding-right: 4px; color: #626858; font-size: 11px; line-height: 1.6; }
+.rules-body { min-height: 0; overflow-y: auto; padding-right: 4px; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
+.rules-section + .rules-section { margin-top: 20px; }
+.rules-section h3 { margin: 0 0 9px; font-size: 14px; }
+.rules-section p { margin: 8px 0; font-family: "PingFang SC", sans-serif; font-size: 11px; line-height: 1.75; }
+.course-rules-text { white-space: pre-line; }
+.rules-section .rules-muted { color: #626858; font-size: 10px; }
+.rules-caps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-gap: 7px; }
+.rules-caps > div { padding: 10px 5px; border: 2px solid var(--ink); background: #fffdf4; text-align: center; }
+.rules-caps span { display: block; font-size: 10px; }
+.rules-caps strong { display: block; margin-top: 4px; font-size: 22px; }
+.rules-caps small { font-size: 10px; }
+.rules-formula { padding: 9px 10px; border-left: 4px solid var(--ink); background: #f5e59e; font-weight: 800; }
+.rules-deductions { margin: 10px 0; font-family: "PingFang SC", sans-serif; font-size: 11px; line-height: 1.7; }
+.rules-deductions > div { display: flex; padding: 7px 0; border-bottom: 1px solid #c9c6b6; }
+.rules-deductions dt { flex: 0 0 34px; margin-right: 8px; font-weight: 800; }
+.rules-deductions dd { flex: 1; min-width: 0; margin: 0; }
+.rules-return { flex: 0 0 auto; min-height: 44px; margin-top: 16px; font-size: 14px; }
+.rules-card button:focus, .rules-body:focus { outline: 3px solid var(--orange); outline-offset: 2px; }
+@media (max-width: 350px) {
+  .challenge-rules-button { width: 104px; padding: 0 6px; }
+}
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* The title's car character becomes a small, interactive skin badge. */
+.skin-entry { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 1.15em; height: 1.15em; min-width: 44px; min-height: 44px; margin: 0 .06em; padding: 0; border: 0; background: transparent; color: var(--ink); font: inherit; letter-spacing: normal; vertical-align: middle; cursor: pointer; transition: transform .12s ease; }
+.skin-entry img { display: block; width: 1.05em; height: .57em; object-fit: contain; transform: rotate(-45deg); }
+.skin-entry:active { transform: scale(.9); }
+.skin-first-hint { position: absolute; top: 100%; left: 50%; display: flex; align-items: center; margin-top: 3px; color: #a44827; font: 600 10px/1.4 "PingFang SC", sans-serif; letter-spacing: 0; white-space: nowrap; pointer-events: none; transform: translateX(-8px); }
+.skin-first-hint svg { flex: 0 0 16px; width: 16px; height: 20px; margin-right: 2px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+#startOverlay .poster-card.has-skin-hint h1 { margin-bottom: 24px; }
+@media (prefers-reduced-motion: reduce) { .skin-entry { transition: none; } }
+.skin-entry:focus, .skin-card button:focus { outline: 3px solid var(--orange); outline-offset: 3px; }
+.skin-gift-overlay { z-index: 50; padding: 26px 14px; padding: calc(var(--game-top-inset) + 26px) 14px calc(var(--game-safe-bottom) + 24px); }
+.skin-gift-card { position: relative; width: 352px; max-width: 100%; padding: 24px 18px 18px; border: 4px solid var(--ink); border-radius: 5px; background: var(--paper); box-shadow: 7px 7px 0 var(--ink); }
+.skin-gift-card .dialog-close { top: 12px; right: 10px; }
+.skin-gift-card h2 { margin: 12px 32px 10px 0; font-size: 26px; line-height: 1.3; letter-spacing: -.04em; }
+.skin-gift-copy { margin: 0 0 16px; color: #565d4d; font-size: 12px; line-height: 1.6; }
+.skin-gift-art { display: flex; flex-direction: column; align-items: center; padding: 12px 10px; border: 2px dashed #aaa995; background: #ece5d1; }
+.skin-gift-art span { padding: 3px 9px; border: 1px solid #b6b8a7; background: #fffdf4; font-size: 10px; font-weight: 800; }
+.skin-gift-art img { display: block; width: 208px; max-width: 92%; height: 116px; margin: 5px 0; object-fit: contain; transform: rotate(-8deg); }
+.skin-gift-status { min-height: 32px; margin: 12px 0 8px; color: #565d4d; font-size: 11px; line-height: 1.6; }
+.skin-gift-claim { min-height: 46px; margin-top: 0; font-size: 15px; }
+.skin-gift-card button:focus { outline: 3px solid var(--orange); outline-offset: 3px; }
+@media (max-height: 670px) {
+  .skin-gift-card { padding: 20px 14px 14px; }
+  .skin-gift-card h2 { font-size: 23px; }
+  .skin-gift-art img { width: 180px; height: 100px; }
+  .skin-gift-copy { margin-bottom: 12px; }
+}
+.skin-overlay { z-index: 49; padding: 26px 14px; padding: calc(var(--game-top-inset) + 26px) 14px calc(var(--game-safe-bottom) + 24px); }
+.skin-card { position: relative; width: 372px; max-width: 100%; padding: 22px 16px 16px; border: 4px solid var(--ink); border-radius: 5px; background: var(--paper); box-shadow: 7px 7px 0 var(--ink); }
+.skin-card .dialog-close { top: 12px; right: 10px; }
+.skin-card h2 { margin: 7px 36px 10px 0; font-size: 28px; letter-spacing: -.04em; }
+.skin-description { margin: 0 0 16px; color: #626858; font-size: 11px; line-height: 1.65; }
+.skin-option { display: flex; align-items: center; min-width: 0; padding: 12px 10px; border: 2px solid #b9b9a9; background: #fffdf4; cursor: pointer; }
+.skin-option + .skin-option { margin-top: 12px; }
+.skin-option.is-equipped { border-color: var(--ink); background: #f7edb7; box-shadow: 3px 3px 0 var(--ink); }
+.skin-art { display: flex; flex: 1 1 0; flex-direction: column; align-items: center; justify-content: center; align-self: stretch; min-width: 0; margin-right: 12px; padding: 7px 0; border-radius: 3px; background: #e6e7da; }
+.skin-art span { margin-bottom: 10px; padding: 3px 6px; border: 1px solid #b6b8a7; background: #fffdf4; font-size: 9px; font-weight: 800; }
+.skin-art img { display: block; width: 118px; height: 64px; max-width: 94%; object-fit: contain; }
+.panda-skin-art { background: #ece5d1; }
+.skin-info { flex: 1 1 0; min-width: 0; }
+.skin-info h3 { margin: 0 0 6px; font-size: 16px; }
+.skin-info p { min-height: 18px; margin: 0 0 9px; color: #626858; font-size: 10px; line-height: 1.5; }
+.skin-action { width: 100%; min-height: 44px; padding: 7px 4px; border: 2px solid var(--ink); border-radius: 3px; background: var(--yellow); color: var(--ink); font-size: 12px; font-weight: 900; cursor: pointer; }
+.skin-action[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.skin-action:disabled { cursor: default; }
+.skin-action:disabled:not([aria-pressed="true"]) { background: #e2e0d4; color: #65685c; border-color: #a5a798; }
+.skin-status { min-height: 34px; margin: 15px 0 8px; color: #565d4d; font-size: 11px; line-height: 1.6; }
+@media (max-height: 720px) {
+  .skin-card { padding: 18px 12px 12px; }
+  .skin-card h2 { font-size: 25px; }
+  .skin-description { margin-bottom: 10px; }
+  .skin-option { padding: 9px 8px; }
+  .skin-option + .skin-option { margin-top: 9px; }
+  .skin-status { margin-top: 10px; }
+}
+@media (max-width: 350px) {
+  .skin-art { margin-right: 9px; }
+  .skin-info h3 { font-size: 14px; }
+}

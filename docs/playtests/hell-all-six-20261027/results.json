@@ -1,0 +1,126 @@
+{
+  "date": "2026-10-27",
+  "mode": "真实浏览器普通按键试玩",
+  "sourceVersion": "1.9.12",
+  "scope": "三种车型 × 倒车入库/侧方停车，共六组地狱模式；抽样场地，不代表全部随机种子。",
+  "method": "只使用页面按钮、方向键和游戏正常暂停。未注入车辆状态、未修改计时或碰撞规则、未使用求解器。多数探索局分段暂停观察；单独标明连续复跑。",
+  "completedRuns": 16,
+  "interruptedRuns": 1,
+  "wins": 3,
+  "groups": [
+    {
+      "id": "car-reverse",
+      "name": "小轿车 · 倒车入库",
+      "completed": 3,
+      "wins": 0,
+      "contactFailures": 2,
+      "timeouts": 1,
+      "interrupted": 0,
+      "observation": "两次绕隔离带时车身右侧接触；第三次零接触抵达车位附近，最后仍右偏 7.6°，超时。暂停辅助探索。",
+      "evidence": [
+        "03-car-reverse-1-correction",
+        "05-car-reverse-2-align",
+        "09-car-reverse-3-final",
+        "10-car-reverse-timeout-result"
+      ]
+    },
+    {
+      "id": "car-parallel",
+      "name": "小轿车 · 侧方停车",
+      "completed": 2,
+      "wins": 1,
+      "contactFailures": 0,
+      "timeouts": 1,
+      "interrupted": 0,
+      "bestSeconds": 9.8,
+      "observation": "第一局开始前暂停看场地，恢复后连续驾驶通关，9.8 秒、零撞击零剐蹭。第二局从头连续复跑，停在车位上缘，后加暂停微调，虽显示偏角 0.9° 仍未满足进框条件，最终超时。对很小的操作差异仍敏感。",
+      "evidence": [
+        "43-car-parallel-1-result",
+        "44-car-parallel-continuous-result",
+        "45-car-parallel-2-correction",
+        "46-car-parallel-2-timeout"
+      ]
+    },
+    {
+      "id": "van-reverse",
+      "name": "小货车 · 倒车入库",
+      "completed": 3,
+      "wins": 0,
+      "contactFailures": 3,
+      "timeouts": 0,
+      "interrupted": 1,
+      "observation": "第一局车头碰邻车；第二局车头碰下方路锥；第三局转身后暂停，预览中断，不能算失败或通关。恢复预览后另开一局，车尾碰邻车。共 4 次开始、3 次完整结果，覆盖前后两个随机场地。",
+      "evidence": [
+        "14-van-reverse-1-turn-result",
+        "15-van-reverse-2",
+        "16-van-reverse-3",
+        "19-van-reverse-4-arc"
+      ]
+    },
+    {
+      "id": "van-parallel",
+      "name": "小货车 · 侧方停车",
+      "completed": 3,
+      "wins": 2,
+      "contactFailures": 1,
+      "timeouts": 0,
+      "interrupted": 0,
+      "bestSeconds": 17.4,
+      "observation": "第一局倒车切入方向选错，车尾碰隔离带。第二局暂停辅助，通过偏角提示分次修正，23.3 秒通关。第三局同场地从头无暂停连续复跑，17.4 秒，85.48 分，零撞击零剐蹭。",
+      "evidence": [
+        "21-van-parallel-1-arc",
+        "23-van-parallel-2-counter",
+        "24-van-parallel-2-micro-forward",
+        "26-van-parallel-2-success",
+        "28-van-parallel-success-proof",
+        "30-van-parallel-continuous-proof"
+      ]
+    },
+    {
+      "id": "truck-reverse",
+      "name": "大卡车 · 倒车入库",
+      "completed": 3,
+      "wins": 0,
+      "contactFailures": 3,
+      "timeouts": 0,
+      "interrupted": 0,
+      "observation": "直接倒转时车身左侧碰隔离带；改为向下借位后，第二局车头碰右侧场地边界；第三局缩短前挪再回转，仍是车身左侧碰隔离带。未验证出成功路线。",
+      "evidence": [
+        "37-truck-reverse-1-turn",
+        "38-truck-reverse-2-low-shunt",
+        "39-truck-reverse-2-turn-position",
+        "40-truck-reverse-3-turn-position",
+        "41-truck-reverse-3-main-turn"
+      ]
+    },
+    {
+      "id": "truck-parallel",
+      "name": "大卡车 · 侧方停车",
+      "completed": 2,
+      "wins": 0,
+      "contactFailures": 2,
+      "timeouts": 0,
+      "interrupted": 0,
+      "observation": "第一局回轮时车尾碰邻车。第二局浅角度倒车后能保持平行，改用前进横移继续靠近车位时，车头碰右侧护栏。未验证出成功路线。",
+      "evidence": [
+        "32-truck-parallel-1-arc",
+        "33-truck-parallel-1-counter",
+        "34-truck-parallel-2-shallow",
+        "35-truck-parallel-2-forward-shift"
+      ]
+    }
+  ],
+  "assessment": [
+    "新增微调空间在小货车侧方得到实际验证：14.2° → 5.2° → 2.9° → 1.4°，再小幅倒车满足整车进框，能完成挑战。",
+    "偏角提示和接触点反馈能帮助有针对性地修改操作；同场地重试能复练；跳过失败动画在超时结算中也已使用。",
+    "六组难度尚不能认定都合理：四组尚未通关，大卡车尤其受回转通道、邻车和护栏限制。建议优先复核长车转弯通道与初始位置，再考虑调整最终车位大小。",
+    "小轿车侧方第二局偏角已达标却仍未通过，说明还需要更明确地区分角度达标与整车进框提示。现有绿色提示不应被理解为完整停车判定已经满足。",
+    "这些次数不能用来估计玩家成功率，也不能证明未通过的场地无解；未做手机触屏、平台容器或所有随机种子的验收。"
+  ],
+  "noSourceChanges": true,
+  "noPackage": true,
+  "sourceHashesAtReport": {
+    "app": "3ddbc1f25bc6d6a19b83a8b3bfb19d1820b74770c615c11fb39d760f9eeb0d8d",
+    "challenges": "6de81a74c6fdcbc72d9ef83bb6fadbe011a60ca065f73972935313de1e876949"
+  }
+}

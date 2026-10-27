@@ -37,6 +37,29 @@ const base = process.env.GAME_URL || 'http://127.0.0.1:4173';
       });
       const wheel = await page.locator('#wheelPad').boundingBox();
       const gas = await page.locator('#gas').boundingBox();
+      const centerX = wheel.x + wheel.width/2, centerY = wheel.y + wheel.height/2;
+      const radius = Math.min(wheel.width,wheel.height)*.35;
+      async function dragWheel(start, degrees) {
+        await page.evaluate(start => {
+          const input=window.__inputQA.input; input.steer=start; input.steerTarget=start; input.steerReturnRate=0;
+        },start);
+        await page.mouse.move(centerX+radius,centerY);await page.mouse.down();
+        for(let i=1;i<=12;i++) {
+          const angle=degrees*i/12*Math.PI/180;
+          await page.mouse.move(centerX+Math.cos(angle)*radius,centerY+Math.sin(angle)*radius);
+        }
+        const value=await page.evaluate(()=>window.__inputQA.input.steer);
+        await page.mouse.up();return value;
+      }
+      for(const sign of [-1,1]) {
+        const nearCenter=Math.abs(await dragWheel(0,sign*30));
+        const middle=Math.abs(await dragWheel(sign*.5,sign*30))-.5;
+        const outer=Math.abs(await dragWheel(sign*.85,sign*30))-.85;
+        assert(nearCenter>30/360*.99 && middle<nearCenter && outer<middle*.9,'real drag has progressively stronger resistance');
+        const inward=await dragWheel(sign*.8,-sign*30);
+        assert(Math.abs(inward-sign*(.8-30/360))<.002,'real inward drag stays direct');
+      }
+      await page.evaluate(()=>{const input=window.__inputQA.input;input.steer=0;input.steerTarget=0;});
       const x = wheel.x + wheel.width * .8, y = wheel.y + wheel.height / 2;
       await page.mouse.move(x, y);
       await page.mouse.down();
@@ -76,7 +99,7 @@ const base = process.env.GAME_URL || 'http://127.0.0.1:4173';
       await touch('touchCancel', []);
       assert.equal(await page.evaluate(() => window.__inputQA.input.gas), false);
       assert.deepEqual(errors, []);
-      console.log(`PASS browser input ${width}x${height}: real capture loss, auto-centering, extra fingers, independent wheel/pedal and touch cancellation`);
+      console.log(`PASS browser input ${width}x${height}: progressive left/right drag resistance, direct inward motion, real capture loss, auto-centering, extra fingers, independent wheel/pedal and touch cancellation`);
       await context.close();
     }
   } finally { await browser.close(); }

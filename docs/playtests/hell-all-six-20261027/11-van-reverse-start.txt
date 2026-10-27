@@ -1,0 +1,40 @@
+Browser tab: 9, Title: "会停车吗你", URL: "http://127.0.0.1:4173/".
+The following is a diff from the previous accessibility tree with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+Removed element IDs: 5, 9-11, 27, 34, 40, 65-66, 69-70, 73-75, 78
++				81 text 小货车 · 倒车入库 · 地狱
++				82 text 考核剩余
++				83 text 23.9
++		84 text 游戏已暂停
++			85 text 停车挑战 · 冲击车型榜
++			86 text 选辆车，挑战随机倒库或侧方车位。停得越快、碰撞越少，得分越高；三种车型各自排名。
++					87 text 排行榜
+~						44 radio button 小轿车 灵活好上手, Value: 0
+~						47 radio button 小货车 长车身慢慢挪, Value: 1
+~						63 radio button 简单 135 秒 宽位练手, Value: 0
++							88 text 135 秒
++							89 text 宽位练手
+~						67 radio button 困难 81 秒 借位绕障, Value: 0
++							90 text 81 秒
++							91 text 借位绕障
+~						71 radio button 地狱 24 秒 一碰即败, Value: 1
++							92 text 24 秒
++							93 text 一碰即败
++					94 text 小货车 · 倒车入库 · 24 秒
+极窄夹位 · 一碰即败 · 最高 100 分
++				95 text 开始挑战
++		96 container 先停一下, ID: pauseOverlay
++			97 container
++				98 button Description: 关闭暂停弹框，继续游戏, Help: 继续游戏, ID: pauseCloseButton
++				99 text 游戏已暂停
++				100 heading 先停一下, Value: 2, ID: pauseTitle
++					101 text 先停一下
++				102 text 小货车 · 倒车入库 · 地狱 · 剩余 23.9 秒
++				103 button 继续停车 →, ID: continueButton
++					104 text 继续停车
++					105 text →
++				106 button 同一场地重新挑战 ↻, ID: pauseRestartButton
++					107 text 同一场地重新挑战
++					108 text ↻
++				109 button 从头重练操作 · 本局重置, Help: 重置本局位置和计时，在原场地重新练习操作, ID: relearnButton
++				110 button 选择其他关卡, ID: pauseExitButton
+The focused UI element is 77 button 开始挑战, ID: startButton

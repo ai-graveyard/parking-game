@@ -1,0 +1,123 @@
+{
+  "date": "2026-10-27",
+  "scope": "地狱模式末段微调余量与跳过失败动画",
+  "geometry": [
+    {
+      "vehicle": "car",
+      "mode": "reverse",
+      "before": [
+        54,
+        30
+      ],
+      "after": [
+        56,
+        34
+      ],
+      "units": "world"
+    },
+    {
+      "vehicle": "car",
+      "mode": "parallel",
+      "before": [
+        58,
+        30
+      ],
+      "after": [
+        62,
+        34
+      ],
+      "units": "world"
+    },
+    {
+      "vehicle": "van",
+      "mode": "reverse",
+      "before": [
+        88,
+        40
+      ],
+      "after": [
+        90,
+        44
+      ],
+      "units": "world"
+    },
+    {
+      "vehicle": "van",
+      "mode": "parallel",
+      "before": [
+        92,
+        40
+      ],
+      "after": [
+        96,
+        44
+      ],
+      "units": "world"
+    },
+    {
+      "vehicle": "truck",
+      "mode": "reverse",
+      "before": [
+        136,
+        48
+      ],
+      "after": [
+        138,
+        52
+      ],
+      "units": "world"
+    },
+    {
+      "vehicle": "truck",
+      "mode": "parallel",
+      "before": [
+        140,
+        48
+      ],
+      "after": [
+        144,
+        52
+      ],
+      "units": "world"
+    }
+  ],
+  "preserved": {
+    "contact": "immediate failure",
+    "heading": "strictly < 2 degrees",
+    "stableSeconds": 1.5,
+    "timeLimits": {
+      "car": 18,
+      "van": 24,
+      "truck": 32
+    }
+  },
+  "verification": {
+    "baseline": "1476 easy/hard/lesson layouts identical; 720 hell layouts preserve spawn and object counts",
+    "newUnitCases": "90 geometry cases and 96 skip lifecycle cases passed",
+    "browser": "320x568, 390x844, 430x932; 430 includes simulated 44px top / 34px bottom safe area",
+    "regression": [
+      "check",
+      "hell",
+      "hell feedback",
+      "difficulty",
+      "assessment",
+      "collision",
+      "dialogs",
+      "sharing",
+      "game",
+      "layout",
+      "walls",
+      "input"
+    ]
+  },
+  "actualUi": {
+    "method": "normal arrow keys on local preview, followed by visible Skip button; no state injection",
+    "failure": "left side touching divider; remaining 16.2 seconds",
+    "skippedToResult": true,
+    "reviewPreserved": true,
+    "sameMapRetry": true,
+    "evidence": "actual-before-skip.png"
+  },
+  "limitations": "Only UI/logic/geometry checks; no successful hell run or new human pass-rate claim. No platform/device validation in this task.",
+  "packaging": "not run"
+}

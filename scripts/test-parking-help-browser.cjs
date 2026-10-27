@@ -58,15 +58,15 @@ const base = process.env.GAME_URL || 'file://' + path.join(root, 'src/index.html
    await page.locator('#continueButton').click();await page.evaluate(()=>window.__helpQA.update(0,0));
    assert.equal(await page.evaluate(()=>window.__helpQA.game.parkingHelp.timeLeft),0,'pause/resume does not repeat advice');
    // Verify every course's short advice fits the same single line on this viewport.
-   for(let id=1;id<=16;id++){
-    await page.evaluate(id=>{const q=window.__helpQA;q.applyLevel(id);q.resetGame(true);q.game.guide.active=false;q.game.elapsed=q.game.timeLimit*.6;q.update(0,0);},id);
+   for(let id=1;id<=12;id++){
+    await page.evaluate(id=>{const q=window.__helpQA;q.applyLevel(id);q.resetGame(true);q.game.guide.active=false;if(q.game.layout.street&&q.game.layout.street.crossing)q.game.layout.street.crossing.phase='clear';q.game.elapsed=q.game.timeLimit*.6;q.update(0,0);},id);
     assert.equal(await page.evaluate(()=>window.__helpQA.game.parkingHelp.timeLeft),5,'course '+id+' automatically shows advice');
     const line=await page.locator('#mission').boundingBox();
     assert.equal(line.height,geometry.missionHeight,'course '+id+' keeps advice on one line');
    }
    assert.deepEqual(errors,[]);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-   console.log(`PASS automatic help ${width}x${height}, reduced=${reduced}: automatic top line, visible bay highlight, expiry/no repeat, pause/resume, 16 courses, no button/card/reflow/errors`);
+   console.log(`PASS automatic help ${width}x${height}, reduced=${reduced}: automatic top line, visible bay highlight, expiry/no repeat, pause/resume, 12 courses, no button/card/reflow/errors`);
    await context.close();
   }
  } finally { await browser.close(); }

@@ -39,15 +39,30 @@ SIMULATION_HOOK = r'''
     },
     screenScene: function (levelId, scene) {
       if (!growthReady || shareBusy || rescueBusy || followBusy) return false;
+      dismissSkinGift();
+      if (scene === "leaderboard") {
+        closeLeaderboard();
+        startOverlay.classList.add("is-visible");
+        document.querySelector('[data-journey="free"]').click();
+        document.querySelector('#openLeaderboard').click();
+        return true;
+      }
+      if (leaderboardOverlay.classList.contains("is-visible")) closeLeaderboard();
       growth.unlocked = true;
       soundEnabled = false; syncSoundToggle();
       game.journey = "campaign"; applyLevel(levelId);
-      selectedChapter = Math.floor((game.levelId - 1) / 4);
+      selectedChapter = currentLevel().chapter;
       suspendedRun = null;
       switchLevelOverlay.classList.remove("is-visible");
-      resetGame(scene !== "select");
+      resetGame(scene !== "select" && scene !== "gift");
       if (game.guide.active) finishGuide();
-      startOverlay.classList.toggle("is-visible", scene === "select");
+      startOverlay.classList.toggle("is-visible", scene === "select" || scene === "gift");
+      if (scene === "gift") {
+        window.ParkingLocalPreview.setFollowing(false);
+        followStatus = 0;
+        entryGiftDismissed = false; entryGiftPending = true;
+        maybeShowSkinGift();
+      }
       if (scene === "pause") pauseGame();
       updateHud(); draw(); return true;
     },
@@ -61,7 +76,7 @@ SIMULATION_HOOK = r'''
       saveData(PROGRESS_KEY, progress);
       await persistGrowth();
       await refreshFollowStatus();
-      game.journey = "campaign"; applyLevel(4); selectedChapter = 0;
+      game.journey = "campaign"; applyLevel(1); selectedChapter = currentLevel().chapter;
       resetGame(false); startOverlay.classList.add("is-visible");
       return true;
     },
@@ -104,12 +119,16 @@ SIMULATION_HOOK = r'''
 '''
 
 class PreviewHandler(SimpleHTTPRequestHandler):
+    def end_headers(self):
+        # All development assets must refresh together, including challenges.js.
+        self.send_header('Cache-Control', 'no-store')
+        super().end_headers()
+
     def send_content(self, text, content_type):
         body = text.encode('utf-8')
         self.send_response(200)
         self.send_header('Content-Type', content_type + '; charset=utf-8')
         self.send_header('Content-Length', str(len(body)))
-        self.send_header('Cache-Control', 'no-store')
         self.end_headers()
         if self.command != 'HEAD':
             self.wfile.write(body)
@@ -144,7 +163,7 @@ class PreviewHandler(SimpleHTTPRequestHandler):
                 return
             source = source.replace('window.localStorage', '(window.ParkingLocalPreview ? window.ParkingLocalPreview.storage : window.localStorage)')
             source = source.replace('  function updateAssessment(dt) {', '  function updateAssessment(dt) {\n    if (window.ParkingLocalPreview.holdAssessment) return;')
-            source = source.replace('  function resetGame(autostart = true, reuseMap = false) {', '  function resetGame(autostart = true, reuseMap = false) {\n    window.ParkingLocalPreview.holdAssessment = false;')
+            source = re.sub(r'(  function resetGame\([^\n]+\) \{)', r'\1\n    window.ParkingLocalPreview.holdAssessment = false;', source, count=1)
             self.send_content(source.replace(BOOT_MARKER, SIMULATION_HOOK + BOOT_MARKER), 'text/javascript')
             return
         super().do_GET()

@@ -1,0 +1,64 @@
+Browser tab: 6, Title: "会停车吗你", URL: "http://127.0.0.1:4173/".
+1 AXWebArea 会停车吗你, URL: 127.0.0.1:4173/
+	2 container Description: 会停车吗你，倒车入库小游戏, ID: game
+		3 container
+			4 container 游戏与当前关卡
+				5 text 会停车吗你
+				6 text 大卡车 · 侧方停车 · 地狱
+			7 button Description: 暂停并选择关卡, Help: 选择关卡, ID: levelSelectButton
+			8 checkbox Description: 关闭声音, Help: 声音开, Value: 1, ID: soundToggle
+			9 container Description: 考核剩余时间, ID: timerBox
+				10 text 考核剩余
+				42 text 18.5
+		43 text 停车完成 · 考核通过
+		13 container Description: 驾驶控制区, ID: controls
+			14 container
+				15 text 左手 · 方向
+				16 slider Description: 方向盘, Value: 12, ID: wheelPad
+			17 container
+				18 text 右手 · 速度
+				19 level indicator Description: 当前时速, Value: 0, ID: speedMeter
+				20 button Description: 前进，按住向前行驶, ID: gas
+					21 text ↑
+					22 text 前进
+				23 button Description: 后退，按住向后行驶, ID: brake
+					24 text ↓
+					25 text 后退
+		44 text 稳稳入库！
+		45 container 库神, ID: resultOverlay
+			46 container resultCard
+				47 button Description: 收起结算，查看停车现场, Help: 查看停车现场, ID: resultCloseButton
+				48 text 大卡车 · 侧方停车 · 地狱 · 通关
+				49 heading 库神, Value: 2, ID: resultTitle
+					50 text 库神
+				51 text 教练点评：地狱三星。建议直接去驾校当教练。
+				52 text 已达三星目标，试试其他关卡或车型。
+				53 container Description: 本局评价, ID: resultStars
+					54 text ★ ★ ★
+				55 text 三星：零撞击、零剐蹭且 15 秒内
+				56 text 净用时
+				57 text 13.5 秒
+				58 text 罚时 
+				59 text 0.0
+				60 text  秒 撞击 
+				61 text 0
+				62 text  次 剐蹭 
+				63 text 0
+				64 text  次
+				65 text 首次通关，新纪录 13.5 秒
+				66 container challengeResult
+					67 text 本局挑战分
+					68 text 91.57 分
+					69 text 当前暂不支持排行榜，个人纪录已保留。
+					70 button 查看个人纪录, ID: resultLeaderboard
+						71 text 查看个人纪录
+				72 button 同一场地再挑战 ↻, ID: restartButton
+					73 text 同一场地再挑战
+					74 text ↻
+				75 button 分享战绩, ID: shareXhsButton
+					76 text 分享战绩
+				77 button 换一张新场地, ID: hellNewMapButton
+				78 button 返回关卡选择, ID: changeDifficultyButton
+	41 button 开启本地模拟, ID: toggle
+
+The focused UI element is 1 AXWebArea 会停车吗你, URL: 127.0.0.1:4173/

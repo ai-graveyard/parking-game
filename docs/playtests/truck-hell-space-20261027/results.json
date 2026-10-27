@@ -1,0 +1,254 @@
+{
+  "date": "2026-10-27",
+  "scope": "仅优化大卡车地狱倒库与侧方的绕行、回转空间",
+  "runtimeVersion": "1.9.12",
+  "packaged": false,
+  "changes": {
+    "lotWorldSize": [
+      520,
+      390
+    ],
+    "previousLotWorldSize": [
+      390,
+      350
+    ],
+    "reverseBay": [
+      138,
+      52
+    ],
+    "parallelBay": [
+      144,
+      52
+    ],
+    "truck": [
+      128,
+      40
+    ],
+    "timeLimit": 32,
+    "headingRequirement": "strictly < 2 degrees",
+    "stableTime": 1.5,
+    "failOnContact": true,
+    "details": [
+      "大卡车地狱单独等比投影场地；车辆物理尺寸和转弯半径不变",
+      "倒库隔离带移至回转区侧面",
+      "侧方隔离带下移、尽头护栏外移到整车扫掠范围之外",
+      "保留全尺寸邻车、边缘路锥、左右镜像、小幅随机起点偏移与同场地重试"
+    ]
+  },
+  "method": "在独立本地预览标签页用普通方向键、踏板键、暂停和重试实际驾驶。未注入车辆状态、未修改游戏时钟、未用求解器路线。熟悉布局并根据画面调整按键时长；不代表普通玩家首玩样本。",
+  "runs": [
+    {
+      "id": "R1",
+      "mode": "reverse",
+      "layout": "最终倒库布局 A（右侧起步）",
+      "result": "success",
+      "seconds": 15.2,
+      "control": "分段暂停观察",
+      "hits": 0,
+      "scrapes": 0,
+      "evidence": [
+        "01-reverse-field",
+        "02-reverse-1-turn",
+        "03-reverse-1-finish",
+        "04-reverse-assisted-proof"
+      ]
+    },
+    {
+      "id": "R2",
+      "mode": "reverse",
+      "layout": "最终倒库布局 A，同场地重试",
+      "result": "success",
+      "seconds": 13.8,
+      "control": "从开始到通关无暂停",
+      "hits": 0,
+      "scrapes": 0,
+      "evidence": [
+        "05-reverse-continuous-result",
+        "06-reverse-continuous-proof"
+      ]
+    },
+    {
+      "id": "R3",
+      "mode": "reverse",
+      "layout": "最终倒库布局 B（左侧起步，镜像）",
+      "result": "success",
+      "seconds": 14.6,
+      "control": "起步前暂停看场地，恢复后连续驾驶",
+      "hits": 0,
+      "scrapes": 0,
+      "evidence": [
+        "07-reverse-new-field",
+        "08-reverse-mirrored-result",
+        "09-reverse-mirrored-proof"
+      ]
+    },
+    {
+      "id": "P0",
+      "mode": "parallel",
+      "layout": "中间稿，非最终侧方布局",
+      "result": "contact_failure",
+      "control": "分段暂停观察",
+      "failure": "车身左侧接触护栏",
+      "remaining": 21.7,
+      "evidence": [
+        "10-parallel-field",
+        "11-parallel-1-turn",
+        "12-parallel-1-counter"
+      ],
+      "fix": "护栏由目标中心前方 112 世界单位移到 164，重新加载并重测。"
+    },
+    {
+      "id": "P1",
+      "mode": "parallel",
+      "layout": "最终侧方布局 A（右侧起步）",
+      "result": "success",
+      "seconds": 13.5,
+      "control": "起步前暂停看场地，恢复后连续驾驶",
+      "hits": 0,
+      "scrapes": 0,
+      "evidence": [
+        "13-parallel-final-field",
+        "14-parallel-final-1-result"
+      ]
+    },
+    {
+      "id": "P2",
+      "mode": "parallel",
+      "layout": "最终侧方布局 A，同场地重试",
+      "result": "success",
+      "seconds": 12.6,
+      "control": "从开始到通关无暂停",
+      "hits": 0,
+      "scrapes": 0,
+      "evidence": [
+        "15-parallel-continuous-result"
+      ]
+    },
+    {
+      "id": "P3",
+      "mode": "parallel",
+      "layout": "最终侧方布局 B（不同起点）",
+      "result": "success",
+      "seconds": 13.5,
+      "control": "起步前暂停观察，按新起点调整两段倒车时长，恢复后连续驾驶",
+      "hits": 0,
+      "scrapes": 0,
+      "evidence": [
+        "16-parallel-new-field",
+        "17-parallel-new-field-result"
+      ]
+    },
+    {
+      "id": "P4",
+      "mode": "parallel",
+      "layout": "最终侧方布局 C（左侧起步，镜像）",
+      "result": "success",
+      "seconds": 13.5,
+      "control": "起步前暂停看场地，恢复后连续驾驶",
+      "hits": 0,
+      "scrapes": 0,
+      "evidence": [
+        "18-parallel-third-field",
+        "19-parallel-mirrored-result",
+        "20-parallel-mirrored-parked-scene"
+      ]
+    }
+  ],
+  "continuousInputs": {
+    "reverse": [
+      [
+        "Left",
+        1000
+      ],
+      [
+        "Left+Down",
+        4700
+      ],
+      [
+        "Left+Up",
+        800
+      ],
+      [
+        "Left",
+        700
+      ],
+      [
+        "Shift",
+        1250
+      ],
+      [
+        "Down",
+        2500
+      ],
+      [
+        "Up",
+        800
+      ],
+      [
+        "Shift",
+        2400
+      ]
+    ],
+    "parallel": [
+      [
+        "Left",
+        1000
+      ],
+      [
+        "Left+Down",
+        2800
+      ],
+      [
+        "Left+Up",
+        800
+      ],
+      [
+        "Left",
+        650
+      ],
+      [
+        "Shift",
+        600
+      ],
+      [
+        "Right",
+        1100
+      ],
+      [
+        "Right+Down",
+        2800
+      ],
+      [
+        "Right+Up",
+        800
+      ],
+      [
+        "Right",
+        650
+      ],
+      [
+        "Shift",
+        2400
+      ]
+    ],
+    "note": "单位毫秒，Shift 为松脚滑行/停止；普通 UI 输入记录，按键及工具调度存在误差，不是固定求解器路径。镜像场地左右键对换。"
+  },
+  "checks": [
+    "npm run check",
+    "test-hell-tuning.cjs：90 车位余量布局、240 完整车身转弯采样路径、96 跳过失败动画用例",
+    "test-hell.cjs：严格零接触、原时限、无救场",
+    "test-hell-feedback.cjs：偏角、接触点与重试",
+    "test-difficulty.cjs：2160 布局与严格角度/停稳判定",
+    "test-layout.cjs：课程、HUD 与安全区投影",
+    "test-collisions.cjs：低速接触、边界与邻车",
+    "test-game.cjs：19683 大卡车停车姿态、课程及720随机布局",
+    "临时基线对比：180份其余挑战与全部课程投影逐字节一致"
+  ],
+  "assessment": [
+    "倒库和侧方均验证出可在原32秒时限内、零接触、小于2°并停稳的实际操作；两科目都完成一次从开局到通关无暂停复跑。",
+    "最终倒库布局完成3局，最终侧方布局完成4局，均通关。另有1局中间稿侧方碰护栏，已修正并与最终结果单独记录。",
+    "回转通道不再直接拦住长车身；难点保留在转向时机、窄位与严格角度上。",
+    "这轮由熟悉车辆与布局的同一测试者重复操作，不能据此估算玩家成功率，或宣称所有随机种子、触屏与平台环境均已验收。"
+  ],
+  "sourceHashAtReport": "4156de828b4218b4e24826518dc240682337bba4bb8a5e2d179fce1d5f3dcc88"
+}

@@ -1,0 +1,208 @@
+{
+  "date": "2026-10-27",
+  "surface": "Codex in-app browser; http://127.0.0.1:4173/",
+  "scope": "调整后的小轿车侧方地狱模式；同一张随机场地的10次开始，使用正常原场地重试",
+  "method": "通过UI方向键按住时长和组合键驾驶，使用正常暂停、结算和同场地重试。后两局将前面实际试玩学到的按键顺序连续操作复现。未改车辆位置、游戏时钟、规则或调用求解器；无页面状态注入、测试钩子或自动求解路线。",
+  "counts": {
+    "starts": 10,
+    "successes": 4,
+    "contactFailures": 3,
+    "practiceResets": 3,
+    "completedAttempts": 7,
+    "continuousSuccesses": 2
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "outcome": "contact_failure",
+      "remaining": 13.7,
+      "style": "开局暂停观察后连续输入",
+      "note": "入位时车身右侧接触左侧邻车",
+      "evidence": "02-first-entry.png"
+    },
+    {
+      "attempt": 2,
+      "outcome": "contact_failure",
+      "remaining": 13.8,
+      "style": "暂停观察",
+      "note": "到达上方车位时车身右侧接触邻车",
+      "evidence": "04-second-countersteer.png"
+    },
+    {
+      "attempt": 3,
+      "outcome": "practice_reset",
+      "remaining": 14.2,
+      "style": "连续入位后暂停",
+      "note": "无接触到达黄框入口，偏角20.9°；主动原场地重开，不计作完整失败局",
+      "evidence": "05-third-entry.png"
+    },
+    {
+      "attempt": 4,
+      "outcome": "practice_reset",
+      "remaining": 12.5,
+      "style": "连续入位后暂停",
+      "note": "无接触到达黄框下沿，偏角2.5°但未整车进框；主动重开",
+      "evidence": "06-fourth-deeper-entry.png"
+    },
+    {
+      "attempt": 5,
+      "outcome": "contact_failure",
+      "remaining": 13.9,
+      "style": "连续输入至接触",
+      "note": "深入车位时车头接触左侧邻车",
+      "evidence": "07-fifth-park-attempt.png"
+    },
+    {
+      "attempt": 6,
+      "outcome": "success",
+      "remaining": 8.5,
+      "netSeconds": 9.5,
+      "score": 89.41,
+      "stars": 2,
+      "hits": 0,
+      "scrapes": 0,
+      "style": "暂停观察与微调",
+      "note": "从左偏27.8°低速倒车调至13.5°，再前进摆正，松脚停稳通关",
+      "evidence": "11-first-success-result.png"
+    },
+    {
+      "attempt": 7,
+      "outcome": "practice_reset",
+      "remaining": 7.9,
+      "style": "连续操作后暂停",
+      "note": "偏角1.6°已变绿，但整车尚未进框；主动重开，不计作完整失败局",
+      "evidence": "12-seventh-continuous-replay.png"
+    },
+    {
+      "attempt": 8,
+      "outcome": "success",
+      "remaining": 5.2,
+      "netSeconds": 12.8,
+      "score": 85.79,
+      "stars": 2,
+      "hits": 0,
+      "scrapes": 0,
+      "style": "连续入位后暂停微调",
+      "note": "偏角2.3°时一次轻点前进修正，随后停稳通关",
+      "evidence": "14-eighth-final-angle-tap.png"
+    },
+    {
+      "attempt": 9,
+      "outcome": "success",
+      "remaining": 9.2,
+      "netSeconds": 8.8,
+      "score": 90.21,
+      "stars": 3,
+      "hits": 0,
+      "scrapes": 0,
+      "style": "全程连续输入，无暂停",
+      "note": "用前面实际按键练出的路线连续复现；正常游戏结算为地狱三星",
+      "evidence": "15-ninth-continuous-final.png"
+    },
+    {
+      "attempt": 10,
+      "outcome": "success",
+      "remaining": 9.1,
+      "netSeconds": 8.9,
+      "score": 90.16,
+      "stars": 3,
+      "hits": 0,
+      "scrapes": 0,
+      "style": "全程连续输入，无暂停",
+      "note": "第二次连续复现，地狱三星",
+      "evidence": "17-repeat-success-proof.png"
+    }
+  ],
+  "observations": [
+    "实际末段修正成功：第6次在车位附近先低速倒退，再前进摆正，未接触邻车，最终9.5秒通关。",
+    "第8次偏角2.3°时，按提示做小幅前进修正后成功；第7次1.6°变绿但仍提示整车进框，没有把朝向达标误认为通关。",
+    "最后两次不暂停连续操作，分别8.8秒与8.9秒通关，均零撞击零剐蹭、地狱三星。",
+    "入位路线依然有要求：前期3次接触失败都还剩13秒以上；余量增加并未免除扫碰风险。"
+  ],
+  "verdict": "这张小轿车侧方场地已体现出很难但能够练会的特点，末段可以进行有效修正并重复通关。建议保持当前参数，不再继续放宽或加难；不能据此认定所有车型、科目、随机场地均合理。",
+  "limitations": [
+    "这是桌面方向键与工具输入节奏的实际试玩，不是触屏真人胜率评估。",
+    "同场地重复学习，包含3次主动重开，不能把4次成功/10次开始当独立通关概率。",
+    "前两次成功含正常暂停观察；后两次连续通关没有暂停。",
+    "与上轮试玩不是同一随机种子，操控熟练度也提高，不能把进步完全归因于增加的几何余量。",
+    "本轮未覆盖倒车入库、小货车、大卡车、大量随机场地或小红书容器/真机。"
+  ],
+  "changes": "仅保存试玩证据与报告，游戏源码、难度参数、版本号未由本轮修改；没有打包。",
+  "continuousInputTrace": {
+    "note": "普通UI按键轨迹，仅适用于这次可见场地；Shift不映射驾驶动作，用于松脚等待。游戏判定成功后，后续驾驶键由游戏正常忽略。不是求解器输出或通用路线。",
+    "keys": [
+      [
+        "Up",
+        140
+      ],
+      [
+        "Shift",
+        500
+      ],
+      [
+        "Right+Down",
+        700
+      ],
+      [
+        "Down",
+        1230
+      ],
+      [
+        "Left+Down",
+        450
+      ],
+      [
+        "Up",
+        300
+      ],
+      [
+        "Shift",
+        700
+      ],
+      [
+        "Left",
+        500
+      ],
+      [
+        "Left+Down",
+        360
+      ],
+      [
+        "Left",
+        750
+      ],
+      [
+        "Right",
+        550
+      ],
+      [
+        "Right+Up",
+        300
+      ],
+      [
+        "Right",
+        550
+      ],
+      [
+        "Shift",
+        2600
+      ],
+      [
+        "Right",
+        400
+      ],
+      [
+        "Right+Up",
+        120
+      ],
+      [
+        "Right",
+        200
+      ],
+      [
+        "Shift",
+        2600
+      ]
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+Browser tab: 5, Title: "会停车吗你", URL: "http://127.0.0.1:4173/".
+0 AXWebArea 会停车吗你, URL: 127.0.0.1:4173/
+	1 container Description: 会停车吗你，倒车入库小游戏, ID: game
+		2 container
+			3 container 游戏与当前关卡
+				4 text 会停车吗你
+				122 text 大卡车 · 倒车入库 · 地狱
+			6 button Description: 暂停并选择关卡, Help: 选择关卡, ID: levelSelectButton
+			7 checkbox Description: 关闭声音, Help: 声音开, Value: 1, ID: soundToggle
+			8 container Description: 考核剩余时间, ID: timerBox
+				123 text 接触时剩余
+				124 text 17.4
+		125 text 地狱模式 · 碰撞或剐蹭，挑战失败
+		121 text 稳稳入库！
+		126 button 跳过失败动画, ID: skipFailureButton
+	62 button 开启本地模拟, ID: toggle
+
+The focused UI element is 0 AXWebArea 会停车吗你, URL: 127.0.0.1:4173/

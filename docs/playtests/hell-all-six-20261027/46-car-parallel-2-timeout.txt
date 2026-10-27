@@ -1,0 +1,35 @@
+Browser tab: 5, Title: "会停车吗你", URL: "http://127.0.0.1:4173/".
+0 AXWebArea 会停车吗你, URL: 127.0.0.1:4173/
+	1 container 过分谨慎型学员, ID: resultOverlay
+		2 container resultCard
+			3 button Description: 收起结算，查看停车现场, Help: 查看停车现场, ID: resultCloseButton
+			4 text 小轿车 · 侧方停车 · 地狱 · 考核不通过
+			5 heading 过分谨慎型学员, Value: 2, ID: resultTitle
+				6 text 过分谨慎型学员
+			7 text 教练点评：一下都没撞，就是也没停进去。
+			8 text 下次试试：两端空间较窄，先对准车位再分次前后微调。
+			9 text 净用时
+			10 text 没停进去
+			11 text 罚时 
+			12 text 0.0
+			13 text  秒 撞击 
+			14 text 0
+			15 text  次 剐蹭 
+			16 text 0
+			17 text  次
+			18 text 这一科最佳成绩 8.8 秒
+			19 container challengeResult
+				20 text 本局挑战分
+				21 text 未通关
+				22 text 这次未通关，再挑战一次！
+				23 button 查看个人纪录, ID: resultLeaderboard
+					24 text 查看个人纪录
+			25 button 同一场地再挑战 ↻, ID: restartButton
+				26 text 同一场地再挑战
+				27 text ↻
+			28 button 分享战绩, ID: shareXhsButton
+				29 text 分享战绩
+			30 button 换一张新场地, ID: hellNewMapButton
+			31 button 返回关卡选择, ID: changeDifficultyButton
+
+The focused UI element is 25 button 同一场地再挑战 ↻, ID: restartButton

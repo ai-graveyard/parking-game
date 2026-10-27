@@ -1,5 +1,7 @@
 # 小货车接缝过渡：已确认稿
 
+> 2026-10-26：旧确认图已删除，运行素材已替换为货箱顶修复版本；当前预览见[修复后的素材](opaque-roofs-preview.png)，修复说明见[货箱顶透明修复记录](opaque-roofs.md)。下文仅保留历史提示词与来源。
+
 > Release cleanup (2026-10-26): historical screenshots and previews were archived. Old image paths below record provenance only; see [cleanup record](../ASSET_CLEANUP.md).
 
 > 图片清理说明（2026-10-25）：本文保留历史方案与提示词；已淘汰的车辆图片和旧对比图已删除，文内旧路径仅作历史记录。当前资源见[车辆素材索引](README.md)。

@@ -1,0 +1,24 @@
+{
+  "date": "2026-10-27",
+  "scope": "地狱模式偏角提示、接触点反馈与同场地重试",
+  "actualKeyboardSmoke": {
+    "environment": "in-app browser, local preview",
+    "vehicle": "car",
+    "mode": "reverse",
+    "input": "normal Left+Up and Escape keys; no game-state injection",
+    "outcome": "scrape failure",
+    "contact": "车身左侧 · 借位隔离带",
+    "remainingSeconds": 16.0,
+    "review": "原车身姿态与首次接触红圈可见；结算回看与返回正常",
+    "retry": "从结算重试后回到原场地出生点，计时恢复；随后暂停",
+    "screenshot": "actual-contact-review.png"
+  },
+  "fixtureBrowserChecks": {
+    "viewports": [[320, 568], [390, 844], [430, 932]],
+    "passed": ["车身偏角独立于方向盘输入", "达标颜色及严格阈值", "接触短暂停格", "接触点与实际场地障碍相符", "现场回看", "同场地布局保持且计数清零", "单独换场地入口", "无页面错误"]
+  },
+  "checks": ["npm run check", "npm test", "node scripts/test-hell-feedback.cjs", "node scripts/test-hell-feedback-browser.cjs", "node scripts/test-difficulty-browser.cjs", "git diff --check"],
+  "difficultyParameters": "unchanged by this task",
+  "packaging": "not run in this task",
+  "limits": "功能验证不代表真人通关率或小红书容器、真机验收；本轮无地狱模式通关记录。"
+}

@@ -1,0 +1,64 @@
+Browser tab: 5, Title: "会停车吗你", URL: "http://127.0.0.1:4173/".
+0 AXWebArea 会停车吗你, URL: 127.0.0.1:4173/
+	1 container Description: 会停车吗你，倒车入库小游戏, ID: game
+		2 container
+			3 container 游戏与当前关卡
+				4 text 会停车吗你
+				122 text 小轿车 · 侧方停车 · 地狱
+			6 button Description: 暂停并选择关卡, Help: 选择关卡, ID: levelSelectButton
+			7 checkbox Description: 关闭声音, Help: 声音开, Value: 1, ID: soundToggle
+			8 container Description: 考核剩余时间, ID: timerBox
+				123 text 考核剩余
+				139 text 8.2
+		140 text 停车完成 · 考核通过
+		126 container Description: 驾驶控制区, ID: controls
+			127 container
+				128 text 左手 · 方向
+				129 slider Description: 方向盘, Value: 0, ID: wheelPad
+			130 container
+				131 text 右手 · 速度
+				132 level indicator Description: 当前时速, Value: 0, ID: speedMeter
+				133 button Description: 前进，按住向前行驶, ID: gas
+					134 text ↑
+					135 text 前进
+				136 button Description: 后退，按住向后行驶, ID: brake
+					137 text ↓
+					138 text 后退
+		141 text 稳稳入库！
+		142 container 稳如老司机, ID: resultOverlay
+			143 container resultCard
+				144 button Description: 收起结算，查看停车现场, Help: 查看停车现场, ID: resultCloseButton
+				145 text 小轿车 · 侧方停车 · 地狱 · 通关
+				146 heading 稳如老司机, Value: 2, ID: resultTitle
+					147 text 稳如老司机
+				148 text 教练点评：干干净净，就是再快一点就三星了。
+				149 text 下次目标：保持零碰撞，把用时缩短到 9 秒内。
+				150 container Description: 本局评价, ID: resultStars
+					151 text ★ ★ ☆
+				152 text 三星：零撞击、零剐蹭且 9 秒内
+				153 text 净用时
+				154 text 9.8 秒
+				155 text 罚时 
+				156 text 0.0
+				157 text  秒 撞击 
+				158 text 0
+				159 text  次 剐蹭 
+				160 text 0
+				161 text  次
+				162 text 最佳 8.8 秒 · 这把慢了 0.9 秒
+				163 container challengeResult
+					164 text 本局挑战分
+					165 text 89.16 分
+					166 text 当前暂不支持排行榜，个人纪录已保留。
+					167 button 查看个人纪录, ID: resultLeaderboard
+						168 text 查看个人纪录
+				169 button 同一场地再挑战 ↻, ID: restartButton
+					170 text 同一场地再挑战
+					171 text ↻
+				172 button 分享战绩, ID: shareXhsButton
+					173 text 分享战绩
+				174 button 换一张新场地, ID: hellNewMapButton
+				175 button 返回关卡选择, ID: changeDifficultyButton
+	62 button 开启本地模拟, ID: toggle
+
+The focused UI element is 0 AXWebArea 会停车吗你, URL: 127.0.0.1:4173/

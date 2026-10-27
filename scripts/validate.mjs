@@ -139,6 +139,10 @@ const bridgeCalls = [
 ].map((match) => match[1]);
 const allowedBridgeCalls = new Set([
   // Public platform APIs verified against the 2026-10-22 container contract.
+  // Leaderboard beta contract supplied by the user (App 9.51+, appId allowlist).
+  "submitScore",
+  "getRankList",
+  "getMyRank",
   "getLaunchOptions",
   "getWindowInfo",
   "getStorage",

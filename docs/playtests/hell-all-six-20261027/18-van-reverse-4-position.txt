@@ -1,0 +1,7 @@
+Browser tab: 5, Title: "会停车吗你", URL: "http://127.0.0.1:4173/".
+The following is a diff from the previous accessibility tree with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+Removed element IDs: 65-66, 73
++				82 text 15.4
++		83 text 游戏已暂停
++				84 text 小货车 · 倒车入库 · 地狱 · 剩余 15.4 秒
+The focused UI element is 0 AXWebArea 会停车吗你, URL: 127.0.0.1:4173/

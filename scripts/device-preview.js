@@ -11,6 +11,7 @@
   ];
   const selected = new Set(['compact','classic','standard','large']);
   const $ = id => document.getElementById(id);
+  if (new URLSearchParams(location.search).get('scene') === 'leaderboard') $('scene').value = 'leaderboard';
   const cards = new Map();
   let automatic = true;
   window.ParkingChallenges.levels.forEach(level => {

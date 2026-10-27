@@ -1,0 +1,6 @@
+Browser tab: 5, Title: "会停车吗你", URL: "http://127.0.0.1:4173/".
+The following is a diff from the previous accessibility tree with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+~				95 text 10.9
+~				70 slider Description: 方向盘, Value: -313, ID: wheelPad
+~				97 text 小货车 · 侧方停车 · 地狱 · 剩余 10.9 秒
+The focused UI element is 0 AXWebArea 会停车吗你, URL: 127.0.0.1:4173/

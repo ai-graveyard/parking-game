@@ -1,0 +1,1733 @@
+{
+  "date": "2026-10-27",
+  "release": "1.3.0",
+  "backup": {
+    "path": "/private/tmp/parking-game-cleanup-130-20261027-064147.zip",
+    "sha256": "082d5728de016bae0862451852e1b14836bb4b707fcacc2615203fa6712ed9d5",
+    "verified": "CRC and every file SHA-256"
+  },
+  "removedFiles": 344,
+  "removedBytes": 166035242,
+  "entries": [
+    {
+      "path": "dist/parking-game-10-logos-neobrutalism.zip",
+      "bytes": 11407205,
+      "sha256": "75a9721f00443b9e09a7805325ca0a6a9b9fe0b963360cbcbca3f17ed9ebd76b"
+    },
+    {
+      "path": "dist/parking-game-v1.2.0-iphone-audio.zip",
+      "bytes": 3384595,
+      "sha256": "e1c32bd24a2c1faf3db555f12d7db16035b843453f6b6bce8d239bbc065c8670"
+    },
+    {
+      "path": "dist/parking-game-v1.2.0-quiet-driving.zip",
+      "bytes": 3384721,
+      "sha256": "1031d999af79e42ef540b97aeda039e9bbbca65b5d9fa74551463928491f069e"
+    },
+    {
+      "path": "dist/parking-game-v1.2.0.zip",
+      "bytes": 3362391,
+      "sha256": "5a46283f29556d24fbb73436baf87ed2ea06ab4f8a691713347ecb9fe73e3530"
+    },
+    {
+      "path": "dist/parking-game-v1.4.0.zip",
+      "bytes": 3367763,
+      "sha256": "ca8f3357fd63f7bccdf6607f853d23fff27ffe6a9f45671cf0dad5e4a6becda0"
+    },
+    {
+      "path": "dist/parking-game-v1.5.0.zip",
+      "bytes": 3368783,
+      "sha256": "40970d5a4525df966e05dabaf72aa98520907cf873b072af61a14f9adc405397"
+    },
+    {
+      "path": "dist/parking-game-v1.6.0.zip",
+      "bytes": 3374004,
+      "sha256": "d21f73ec27a3cf33abefdcfd61f565346055951647ebf5272ed03d107b0412ff"
+    },
+    {
+      "path": "dist/parking-game-v1.7.0.zip",
+      "bytes": 3373693,
+      "sha256": "596b3f8bf0df93401ee482cfb7aae40d678cdb1eb44710ecdce08e0d03ad24f8"
+    },
+    {
+      "path": "dist/parking-game-v1.7.1.zip",
+      "bytes": 3374353,
+      "sha256": "ac9dd70eecf0c0f6334c88936b2bb0608a27b96e0cb583cc5843c6ad02ed8e5f"
+    },
+    {
+      "path": "dist/parking-game-v1.8.0.zip",
+      "bytes": 3376014,
+      "sha256": "e37574c2fcdec50569bd086aa733c2e8125234ee3fecbcf603cc912b2896aa8a"
+    },
+    {
+      "path": "dist/parking-game-v1.9.0.zip",
+      "bytes": 3377954,
+      "sha256": "6290998dbe77a3aa7d356dccd2fc31a841090bc2bbae8534a0e5197714669610"
+    },
+    {
+      "path": "dist/parking-game-v1.9.1.zip",
+      "bytes": 3378919,
+      "sha256": "eb5d2148be3951f97a27d5ba0f74d4b04da6965f56c7c1320b8d6bb9a87bfb12"
+    },
+    {
+      "path": "dist/parking-game-v1.9.10.zip",
+      "bytes": 3742059,
+      "sha256": "2b329f47a15e9a5fdcb5cae20f4dbf1437eadfcc5bd3466d50b6c3173b63cae1"
+    },
+    {
+      "path": "dist/parking-game-v1.9.11.zip",
+      "bytes": 3742041,
+      "sha256": "b65ef1a397821337997ad8fd0907857148b75ae4f2c38d94a915b31fdf78f118"
+    },
+    {
+      "path": "dist/parking-game-v1.9.12.zip",
+      "bytes": 3742290,
+      "sha256": "3aa674d63fec080ea02c22a134cf775c37ad5f3d84c48cfa992e1a533fb72445"
+    },
+    {
+      "path": "dist/parking-game-v1.9.2.zip",
+      "bytes": 3738944,
+      "sha256": "ecd575e44ca006d53d9d733b137fb357f31d52d6da91377ffa8e7297396eaef2"
+    },
+    {
+      "path": "dist/parking-game-v1.9.3.zip",
+      "bytes": 3738911,
+      "sha256": "00115959e3beeb1f8c3570fedee26f5af8120def442b2e8c5eeb3102815d9e2c"
+    },
+    {
+      "path": "dist/parking-game-v1.9.4.zip",
+      "bytes": 3738923,
+      "sha256": "ac3182e5dfc848b1dc5ff3dbb92fefdbcd68f339166e107ea328c3f2513499d2"
+    },
+    {
+      "path": "dist/parking-game-v1.9.5.zip",
+      "bytes": 3739952,
+      "sha256": "ed62171f5b49d760541da67857f6eaa24d4ebfdc90392ff5d842dfe84828b270"
+    },
+    {
+      "path": "dist/parking-game-v1.9.6.zip",
+      "bytes": 3740825,
+      "sha256": "2777e1c52fab95d7e565eb54687341faf63787499fa084eb8561817d7807275c"
+    },
+    {
+      "path": "dist/parking-game-v1.9.7.zip",
+      "bytes": 3740762,
+      "sha256": "22eb0af0c7ba62fba18919356e01b9c2965ee69b12ecb3587ae06672a21857f2"
+    },
+    {
+      "path": "dist/parking-game-v1.9.8.zip",
+      "bytes": 3741128,
+      "sha256": "83128c33d0d5a154dafa5c98bbb573b70caa5904fdd0fdfa14a9eca6b1e8e56f"
+    },
+    {
+      "path": "dist/parking-game-v1.9.9.zip",
+      "bytes": 3741115,
+      "sha256": "de280d3872a503139c440b4b295922329f195e5281095d5f4544f413500116c9"
+    },
+    {
+      "path": "dist/parking-logo-4-refinements.zip",
+      "bytes": 7074242,
+      "sha256": "c22e8ffff7364868c205094e9a4f9f17aca9f82c087627e5fca4e2fe92187030"
+    },
+    {
+      "path": "dist/qa/adaptive-title.png",
+      "bytes": 99699,
+      "sha256": "16ec3a0c01cb196470a6f5540b2c85a1dcc6f4df4e447b77e4725f3dcf07fa3a"
+    },
+    {
+      "path": "dist/qa/assessment-impact-320.png",
+      "bytes": 121380,
+      "sha256": "0460f9b4446d8c4dc28f543bf13547ffbb8e8ac665cc43a8e4365b8b76b25cdf"
+    },
+    {
+      "path": "dist/qa/assessment-impact-390.png",
+      "bytes": 186226,
+      "sha256": "df4a87d1bd0e365ba4d3fa2e3f9a84f07c9246bd38e5599ba45d1154960417ac"
+    },
+    {
+      "path": "dist/qa/assessment-impact-430.png",
+      "bytes": 212242,
+      "sha256": "d9d7934301c618ff761e5e05018101e44b7b8a91d8b0bf794960da18829e4aeb"
+    },
+    {
+      "path": "dist/qa/assessment-impact-reduced.png",
+      "bytes": 192286,
+      "sha256": "60033d4df6df3801ae07955a6c9c605d3b85098979ca910b27dc08ade90de43d"
+    },
+    {
+      "path": "dist/qa/assessment-result-390.png",
+      "bytes": 98824,
+      "sha256": "263cdee9b31c4c83f0918a0f675ce7bfe055b846c9bb28d5913687ad3a7e384d"
+    },
+    {
+      "path": "dist/qa/assessment-share-320.png",
+      "bytes": 146776,
+      "sha256": "705dfdd8a24b51daafa2eee7922177a78a3fe00954f348dfc08b04e5ea86723c"
+    },
+    {
+      "path": "dist/qa/assessment-share-390.png",
+      "bytes": 143492,
+      "sha256": "e1b47093b9e68aa084d4c2539fea61dc572a865e970d5590b3a6bf115ab787e4"
+    },
+    {
+      "path": "dist/qa/assessment-share-430.png",
+      "bytes": 140013,
+      "sha256": "7c3a0d7a95aa8e6104315a591a8b50fb9dddb8efbd2fd3737189fae144c14521"
+    },
+    {
+      "path": "dist/qa/assessment-share-reduced.png",
+      "bytes": 143492,
+      "sha256": "e1b47093b9e68aa084d4c2539fea61dc572a865e970d5590b3a6bf115ab787e4"
+    },
+    {
+      "path": "dist/qa/assessment-stamp-320.png",
+      "bytes": 132750,
+      "sha256": "150f432a953d91462d2fc71fe34bc577d5930b3168c40a55d0bdb0d42265a72c"
+    },
+    {
+      "path": "dist/qa/assessment-stamp-390.png",
+      "bytes": 238151,
+      "sha256": "029ddad5e22c32306569e60cb1aef702f631d621599ebfa8f5d823f740856e5c"
+    },
+    {
+      "path": "dist/qa/assessment-stamp-430.png",
+      "bytes": 276262,
+      "sha256": "ffc3b08a5d0d3467c49aeeed51941d03ab78749a31354dd77154c6c1f9a17f51"
+    },
+    {
+      "path": "dist/qa/assessment-stamp-reduced.png",
+      "bytes": 231366,
+      "sha256": "90c99e47c137144fbab0fc66a3e4064e1a923d78f0be5d9a5e979189cf1fcb01"
+    },
+    {
+      "path": "dist/qa/bottom-fill.png",
+      "bytes": 119614,
+      "sha256": "d8a9e8c76fae1eceb8e7b6f212a5c2c659c8e4cd0939b358294b92cefd132e26"
+    },
+    {
+      "path": "dist/qa/cargo-roofs-game-320.png",
+      "bytes": 115607,
+      "sha256": "93d3d9bca7faa163948b9669cc51be6322ecc5f0791244c04b26b1cd3b220d7d"
+    },
+    {
+      "path": "dist/qa/cargo-roofs-game-390.png",
+      "bytes": 180503,
+      "sha256": "5ae3df284673c2fb8ef4993332a2986b90dd5a304a846cb25ea87c7ea864ff5b"
+    },
+    {
+      "path": "dist/qa/cargo-roofs-road-check.png",
+      "bytes": 48130,
+      "sha256": "437de2ac38c84eb96183aa5e8d0835b0a4d305beb0343fe2cce1c1ab66c023de"
+    },
+    {
+      "path": "dist/qa/challenge-compact-320.png",
+      "bytes": 28604,
+      "sha256": "0d512701ac859dbe7df7a1b0d35a055992fe5df148e00753f5643a076e3db9fb"
+    },
+    {
+      "path": "dist/qa/challenge-compact-after.png",
+      "bytes": 207997,
+      "sha256": "d78988f8ce5d0c4ab8b44d4139382c71f768fda3c179b7e88419e076f852e275"
+    },
+    {
+      "path": "dist/qa/challenge-compact-before.png",
+      "bytes": 231066,
+      "sha256": "1033bea43aad48c7764ce136a534508fa82d34f0674c8a64166c689812b382d3"
+    },
+    {
+      "path": "dist/qa/challenge-compact-final-390.png",
+      "bytes": 34203,
+      "sha256": "b2c7a515493166a69082c55e7c3eaf116434af541463f94282ece70ed70377d5"
+    },
+    {
+      "path": "dist/qa/challenge-copy-restored.png",
+      "bytes": 221235,
+      "sha256": "297d6924cfacd86f7b3477fb916e97e9ef441cf2a7ec5dfadc54b34b653dca08"
+    },
+    {
+      "path": "dist/qa/challenge-leaderboard-320.png",
+      "bytes": 38855,
+      "sha256": "ccc8c1a271abc9c9aec91e317da77384dedf92ec4af766d31ba7ba5d80b561fd"
+    },
+    {
+      "path": "dist/qa/challenge-leaderboard-390.png",
+      "bytes": 51864,
+      "sha256": "951d0e132c6df0556e0061ddb277beb2758df7c6f8bd5af99220f37e9a6e9a88"
+    },
+    {
+      "path": "dist/qa/challenge-leaderboard-430.png",
+      "bytes": 64759,
+      "sha256": "cc1fdcbb7c8a6e71ca2568b4c0c88630d3f5bc1e9998d259432076424864509f"
+    },
+    {
+      "path": "dist/qa/challenge-offline-390.png",
+      "bytes": 172351,
+      "sha256": "7b3f9942959012c3ce393c5e76b388608973dc71449ac7b483cb489e44de1b50"
+    },
+    {
+      "path": "dist/qa/challenge-overall-320.png",
+      "bytes": 151020,
+      "sha256": "0cc63d1465a2747aa2633848f695bb774dca26ed695eec5048713d4fedb31a58"
+    },
+    {
+      "path": "dist/qa/challenge-overall-390.png",
+      "bytes": 129419,
+      "sha256": "e2d4b7870601da274d004222cea330531264c870f4825998cb35814da3f068be"
+    },
+    {
+      "path": "dist/qa/challenge-overall-430.png",
+      "bytes": 155503,
+      "sha256": "fdbac973621ed1197a2c658111fe7c950198ef508d2aaf8841a9c48ab1ff7559"
+    },
+    {
+      "path": "dist/qa/challenge-record-position-320.png",
+      "bytes": 57321,
+      "sha256": "0ed46aa35e5f24ccfdd983c15995e5a70cf35166b1da7f27ab38b11a8122982e"
+    },
+    {
+      "path": "dist/qa/challenge-record-position-390.png",
+      "bytes": 82731,
+      "sha256": "4c5350d511951145736851a83d6627dff24ef8adedf35ab14c92c10a81b06180"
+    },
+    {
+      "path": "dist/qa/challenge-record-position-430.png",
+      "bytes": 101110,
+      "sha256": "3369347c953601f330639e0e7b7847cdbc2b3511305033310979bb86a74504ae"
+    },
+    {
+      "path": "dist/qa/challenge-rules-320.png",
+      "bytes": 57208,
+      "sha256": "6171844e1d721eedaa933983cbdb6087af0158f707609c36c309662e62446d2e"
+    },
+    {
+      "path": "dist/qa/challenge-rules-390.png",
+      "bytes": 80090,
+      "sha256": "eac1f96b64a1299343960cb66b0a5d42d93f06d60c0c1e733258f568bbfaa23e"
+    },
+    {
+      "path": "dist/qa/challenge-rules-430.png",
+      "bytes": 93739,
+      "sha256": "1e5c4b1ebd648fc7e7ddb60ded8c6d9242ef30ba1a898bf5abfdfb6fdfcaaa20"
+    },
+    {
+      "path": "dist/qa/challenge-rules-matched.png",
+      "bytes": 220765,
+      "sha256": "7aac4876d3a0c60665dae4e77b1ed0e2d50dc2750383fad56b4ebb8dbfa50073"
+    },
+    {
+      "path": "dist/qa/challenge-rules-modal-320.png",
+      "bytes": 41880,
+      "sha256": "72aebe29ccbf25af91ce81804c7befcfb557279b72d7c4f09247bbf54a6441a1"
+    },
+    {
+      "path": "dist/qa/challenge-rules-modal-390.png",
+      "bytes": 70602,
+      "sha256": "b2a8533935956402ddd15ba97f8a2c093973b10f101361158abc3a445e30ea58"
+    },
+    {
+      "path": "dist/qa/challenge-rules-modal-430.png",
+      "bytes": 87962,
+      "sha256": "4d1316a4bba4aabf3846049243ec5b0ee0167b49b3f8544f63aa7f1396fce973"
+    },
+    {
+      "path": "dist/qa/challenge-setup-320.png",
+      "bytes": 54968,
+      "sha256": "99474165633cd78dd68f3c7c93898b0d47d4e160b32dccdad53aa4acb81213c2"
+    },
+    {
+      "path": "dist/qa/challenge-setup-390.png",
+      "bytes": 80026,
+      "sha256": "c08d271bb144d01b190d3dda569db28f449579e997cd6eed59b257071c6781cd"
+    },
+    {
+      "path": "dist/qa/challenge-setup-430.png",
+      "bytes": 97851,
+      "sha256": "561ec8e11b62e2705cee487e7b38dc36ecb1fc1b96c436e6d93a9c1671f9d6d6"
+    },
+    {
+      "path": "dist/qa/challenge-tab-labels-restored.png",
+      "bytes": 221871,
+      "sha256": "0eecb59b6f306d9724d8c1b689398e931aece7615cea9f65b6a33e454a915d26"
+    },
+    {
+      "path": "dist/qa/challenge-title-restored.png",
+      "bytes": 214511,
+      "sha256": "28db664b411d93b0e38ea268e3a71e1b5c62f9fee20ebf9f2526eacd88df7346"
+    },
+    {
+      "path": "dist/qa/compact-brand.png",
+      "bytes": 164969,
+      "sha256": "025f74c57b79b177d14be5b21e142acac1d8d0dd6db7ef4214e4fa50d69afba4"
+    },
+    {
+      "path": "dist/qa/compact-hud-390.png",
+      "bytes": 231330,
+      "sha256": "82daca2571f49e10c4a2b02c56d1df201d29629b5cb768fca3107b5bf5b75aee"
+    },
+    {
+      "path": "dist/qa/compact-reminder.png",
+      "bytes": 171591,
+      "sha256": "54d75121be7a49280f191c40e508196232f9a75169affd2c5fbee7fde60434a5"
+    },
+    {
+      "path": "dist/qa/curriculum/chapter-1-320.png",
+      "bytes": 52850,
+      "sha256": "58c746694324938f4e026cad0d6ce88a7d92ace8bd7ba8c28fc19a2ce4d30e27"
+    },
+    {
+      "path": "dist/qa/curriculum/chapter-1-390.png",
+      "bytes": 77413,
+      "sha256": "9abe839bf4faeae16ae0874bffff280d51252e36f48c6c95309f9825316d244d"
+    },
+    {
+      "path": "dist/qa/curriculum/chapter-1-430.png",
+      "bytes": 94163,
+      "sha256": "27ad851badbabbda8dc2e6fed8207f4ecab53308e0388bc26e96fcb70746979f"
+    },
+    {
+      "path": "dist/qa/curriculum/chapter-2-320.png",
+      "bytes": 54892,
+      "sha256": "14647d1e6e811d4e66e083db9b225a2fa811c57186f6256349a3b7e51c9b1b93"
+    },
+    {
+      "path": "dist/qa/curriculum/chapter-2-390.png",
+      "bytes": 77886,
+      "sha256": "0db19a7f4762f5827df2538248999fe6222ba2db9e7b40f1e1a1e646f446d0eb"
+    },
+    {
+      "path": "dist/qa/curriculum/chapter-2-430.png",
+      "bytes": 93325,
+      "sha256": "79792b1364aeaf7c5eaaab62f0ec974dc6c52816d3bcd1b43a121594e7436bc9"
+    },
+    {
+      "path": "dist/qa/curriculum/chapter-3-320.png",
+      "bytes": 55968,
+      "sha256": "f1b1ab4297c223d5b80dd0639f58d84abfc734a2b3e1445b5960c9ab00197f21"
+    },
+    {
+      "path": "dist/qa/curriculum/chapter-3-390.png",
+      "bytes": 78960,
+      "sha256": "6aae0b228a06a3a37d5315df62d1ada69ca426ca484c258c3b32e9a7547f3a13"
+    },
+    {
+      "path": "dist/qa/curriculum/chapter-3-430.png",
+      "bytes": 93593,
+      "sha256": "e93fa6351cd1feea2da57d69c9ce1167caae1b24583ba86748056d8a9c1377d2"
+    },
+    {
+      "path": "dist/qa/curriculum/chapter-4-320.png",
+      "bytes": 55103,
+      "sha256": "2ec75bed74bf94cf7ec12b9bb842538a03140d21e0617a3a67e52e9e2eecadf6"
+    },
+    {
+      "path": "dist/qa/curriculum/chapter-4-390.png",
+      "bytes": 77500,
+      "sha256": "f6593d3a37a116c95cd7edfa024fe0911c24e0cb663b6a0ad1a2e6eb88837335"
+    },
+    {
+      "path": "dist/qa/curriculum/chapter-4-430.png",
+      "bytes": 92004,
+      "sha256": "50391fa5f39a8d5d3e3698cb5bfb4332d07f5ce60b177d78a27aba7369de80a8"
+    },
+    {
+      "path": "dist/qa/curriculum/rules-chapter-1-320.png",
+      "bytes": 52267,
+      "sha256": "24c8258bea08c1a078ddce1023cf95d5ecc24b4557b428c85e942bc9a449e462"
+    },
+    {
+      "path": "dist/qa/curriculum/rules-chapter-1-390.png",
+      "bytes": 83067,
+      "sha256": "9f162e15874774ba753ec63f35f365a02fa02b60680b04de988c22a28b2540d6"
+    },
+    {
+      "path": "dist/qa/curriculum/rules-chapter-1-430.png",
+      "bytes": 97628,
+      "sha256": "6eeb86a7b46caea5449cc7ddecc763c2988989c36312996af474c0d36f2ec039"
+    },
+    {
+      "path": "dist/qa/curriculum/rules-chapter-2-320.png",
+      "bytes": 53514,
+      "sha256": "c7fac1da7a3ecbc66b21f949c2e5d187b53e10afbe4852f8ce7a0de33870147d"
+    },
+    {
+      "path": "dist/qa/curriculum/rules-chapter-2-390.png",
+      "bytes": 83472,
+      "sha256": "73f3682af5d6e37dda5b02f1771d0e0718f971f76faf59aef9fa362116bb3716"
+    },
+    {
+      "path": "dist/qa/curriculum/rules-chapter-2-430.png",
+      "bytes": 98578,
+      "sha256": "63324d6d61044dadc25f8ec42f7abd7c7714a50f3320b3fe7dd2e199aba41ebb"
+    },
+    {
+      "path": "dist/qa/curriculum/rules-chapter-3-320.png",
+      "bytes": 52725,
+      "sha256": "a642451571cb60b13d6fa353f8bb46f71ea2afa382cbd546b6213243a8717552"
+    },
+    {
+      "path": "dist/qa/curriculum/rules-chapter-3-390.png",
+      "bytes": 82187,
+      "sha256": "c2ed39692683a68283a8524a9bead0b80f8b5752bc83443a39af02a40a380890"
+    },
+    {
+      "path": "dist/qa/curriculum/rules-chapter-3-430.png",
+      "bytes": 96548,
+      "sha256": "edb9dc6cc3fb22196558b798c7a795d00b034430dfd4b0f851545cdda4d50abf"
+    },
+    {
+      "path": "dist/qa/curriculum/rules-chapter-4-320.png",
+      "bytes": 54054,
+      "sha256": "ae4ed911f60553f5e18d77a646d903e4a1ebd1dbe9e25cde62ad713bfb40e1eb"
+    },
+    {
+      "path": "dist/qa/curriculum/rules-chapter-4-390.png",
+      "bytes": 83675,
+      "sha256": "0c573c0342d24d65d4bb3ea991a561122fb692e0a16787dd3b5f5d89de18d259"
+    },
+    {
+      "path": "dist/qa/curriculum/rules-chapter-4-430.png",
+      "bytes": 97831,
+      "sha256": "8d65b6844cce8b547dc98204078e44aa2d711d853d8d3d93428aef6f8b3729a8"
+    },
+    {
+      "path": "dist/qa/difficulty/contact-failure-390.png",
+      "bytes": 229649,
+      "sha256": "7274ad80f4a99fbd9d3ca0c6198914b64b4aeac9497add5933e93b879cd57d1f"
+    },
+    {
+      "path": "dist/qa/difficulty/scene-easy-320.png",
+      "bytes": 113561,
+      "sha256": "18b55ca9f217d8ab62976639c1d782b96d7afe720ca103009ca4b490d6507f8a"
+    },
+    {
+      "path": "dist/qa/difficulty/scene-easy-390.png",
+      "bytes": 171813,
+      "sha256": "e150c35b70ccd0205e10aba9649641a8fa953be868a755e7ff414ca28a07d331"
+    },
+    {
+      "path": "dist/qa/difficulty/scene-easy-430.png",
+      "bytes": 197684,
+      "sha256": "b8f447faf71b945ff384e12e01c8a7cdacc95659a7523db4dcbf5d002b70f25d"
+    },
+    {
+      "path": "dist/qa/difficulty/scene-hard-320.png",
+      "bytes": 117433,
+      "sha256": "aeed04cbe7ec9f81b8bb867204a9a5590c0959d91ae5f5782cfe917ad42fae9b"
+    },
+    {
+      "path": "dist/qa/difficulty/scene-hard-390.png",
+      "bytes": 177863,
+      "sha256": "3ec62154e522ef074814110d6e692d9c370173ae7a37ebaffe2e3b07024f2d26"
+    },
+    {
+      "path": "dist/qa/difficulty/scene-hard-430.png",
+      "bytes": 204451,
+      "sha256": "bbb84500218995998bed4ae93c8c7f45d01b79bc158d439c3f76767e3828538a"
+    },
+    {
+      "path": "dist/qa/difficulty/scene-hell-320.png",
+      "bytes": 116786,
+      "sha256": "249410e12d0d087b8d371143cb7e5e6ebda4f1da819530d014bb8fb217668f21"
+    },
+    {
+      "path": "dist/qa/difficulty/scene-hell-390.png",
+      "bytes": 176934,
+      "sha256": "55630061754ad746b9d130b5cdb7e548ec829f652b6ea12fc9ddf1d149e3ee53"
+    },
+    {
+      "path": "dist/qa/difficulty/scene-hell-430.png",
+      "bytes": 203785,
+      "sha256": "cd03605694fbc95a18a682213eba2da447cfcad59b526ec9742d708fa1631d04"
+    },
+    {
+      "path": "dist/qa/difficulty/setup-easy.png",
+      "bytes": 79410,
+      "sha256": "04301afff54995e1aad8e736a62bb615bc152667ce94e88a713a81c160d90fe8"
+    },
+    {
+      "path": "dist/qa/difficulty/setup-hard.png",
+      "bytes": 79279,
+      "sha256": "5eee9acef7d6efd530872e274100e22ca279beed24710646f39b2c586b80066f"
+    },
+    {
+      "path": "dist/qa/difficulty/setup-hell.png",
+      "bytes": 79336,
+      "sha256": "b67198f952d530ca3a803198dfa31158e3e0a026ff2cc71976dea74d56df0111"
+    },
+    {
+      "path": "dist/qa/graduation-cleared.png",
+      "bytes": 191346,
+      "sha256": "beec6bd50e38c067ec22a6f1f1f2a14babc4acd954ff2e0910e9882a792a4803"
+    },
+    {
+      "path": "dist/qa/graduation-full-stars.png",
+      "bytes": 183068,
+      "sha256": "109fb174619335842f583f411d4b94a02e4ba2ca999ade5b08981672819538dd"
+    },
+    {
+      "path": "dist/qa/growth-courses-320.png",
+      "bytes": 50751,
+      "sha256": "9b763c47d8e2471e415243292754b9d0bfd3742ba5755ad6c7a5812b4dbf8fce"
+    },
+    {
+      "path": "dist/qa/growth-courses-390.png",
+      "bytes": 77490,
+      "sha256": "b2b5e8076adfad64a707785e4a1c5e24a429a9e3f63ad1869f78029a158b638b"
+    },
+    {
+      "path": "dist/qa/growth-courses-430.png",
+      "bytes": 95484,
+      "sha256": "1588f729c38a03f2a0ae2f7271258ba2b3ff8974adfda0afa0e73b2b2266005a"
+    },
+    {
+      "path": "dist/qa/growth-lock-320.png",
+      "bytes": 53259,
+      "sha256": "2f99179c36f837f0bdc4e1ca18e24444b7849e0fe881f2c91b3050669f84285d"
+    },
+    {
+      "path": "dist/qa/growth-lock-390.png",
+      "bytes": 81729,
+      "sha256": "0fd5d868d50f5e931ea96b66836b1b2cdc5f13f2f9278fc649ad0b2fc46f5310"
+    },
+    {
+      "path": "dist/qa/growth-lock-430.png",
+      "bytes": 97376,
+      "sha256": "4a8c6799228eac40d73923aa12e3f531ef8888c0fc86fa959791bb08e82d61b3"
+    },
+    {
+      "path": "dist/qa/growth-rescue-320.png",
+      "bytes": 56925,
+      "sha256": "0e263a9f3acb6a0e8ef2f3664588632728e7609f363b1619afdc8db25cff8fc7"
+    },
+    {
+      "path": "dist/qa/growth-rescue-390.png",
+      "bytes": 93667,
+      "sha256": "2bd6fc327798bd8f556bfbd05f3b21f30dc3778044b26997ee69b9742d81f1b6"
+    },
+    {
+      "path": "dist/qa/growth-rescue-430.png",
+      "bytes": 101874,
+      "sha256": "0ae86927940db768718f00974bc63b4e84f28191b4432d307e051a110bd7ccda"
+    },
+    {
+      "path": "dist/qa/growth-result-390.png",
+      "bytes": 86643,
+      "sha256": "d8976d76ecec33476ca08f9e35218c3cef5293c3425a67ee49ddab5752cc22e3"
+    },
+    {
+      "path": "dist/qa/growth-share-320.png",
+      "bytes": 89023,
+      "sha256": "4904355ff048f33c281ba66007c4074cef31ab0dec7a29024615adb384141665"
+    },
+    {
+      "path": "dist/qa/growth-share-390.png",
+      "bytes": 88797,
+      "sha256": "8bc9238674e5097f81f63dd07b692fba302f63ab7a400a7258ebd2f2425bd439"
+    },
+    {
+      "path": "dist/qa/growth-share-430.png",
+      "bytes": 88632,
+      "sha256": "998a9ad2a8f4430c8bf2a95abf8fad9ce1236e4650dc34a4b44e09ce756ed8f4"
+    },
+    {
+      "path": "dist/qa/hud-clearance.png",
+      "bytes": 164127,
+      "sha256": "69b5bc86da2c1c26cf11623da71d5bb2db52a949e3e833a075788f5418f95291"
+    },
+    {
+      "path": "dist/qa/leaderboard-overall-preview.png",
+      "bytes": 96251,
+      "sha256": "e1f9982721b45081ae444d3a0908aaf3fc344731adfe9e420c929fa6ac588e7f"
+    },
+    {
+      "path": "dist/qa/leaderboard-sample-preview.png",
+      "bytes": 92863,
+      "sha256": "1f6ed2924d38e13d874899217095ffe20d7b7e304630ea1dd37820b3b2f7557c"
+    },
+    {
+      "path": "dist/qa/lesson-guidance-2026-10-26/level-02.png",
+      "bytes": 104807,
+      "sha256": "3f2acfc585a34c3657410c2b3d954d83af18d790cc15e60e8cb3895e7ce055cf"
+    },
+    {
+      "path": "dist/qa/lesson-guidance-2026-10-26/level-03.png",
+      "bytes": 107205,
+      "sha256": "ba34fd8f36cfce2a80c3a590eeb4c78fe67607f3d5d05754176115631a865858"
+    },
+    {
+      "path": "dist/qa/lesson-guidance-2026-10-26/ordinary-graduation.png",
+      "bytes": 269040,
+      "sha256": "1be323b9ad310f8ae58272a29bd71af2957fcdee144b0af35b811bd140f96841"
+    },
+    {
+      "path": "dist/qa/level-audit-2026-10-26/01-course-selection.png",
+      "bytes": 253790,
+      "sha256": "885b953028b69b8bc7466ff07ce35ea508793b4091f0e0a987cee77d30b344e6"
+    },
+    {
+      "path": "dist/qa/level-audit-2026-10-26/02-level-05-field.png",
+      "bytes": 258911,
+      "sha256": "0f53a2248cf21444061484f8d1a119b604254e2b99a962f5ffdbbc95d0907600"
+    },
+    {
+      "path": "dist/qa/level-audit-2026-10-26/notes.txt",
+      "bytes": 2519,
+      "sha256": "a69b19e2ac3bbeebfd0a5d62f996c40b9013fdc88bde6dd62551ccf1a684bf6c"
+    },
+    {
+      "path": "dist/qa/local-preview-panel.png",
+      "bytes": 103592,
+      "sha256": "da4035115542853c1bb828fd47f1fcfae1390f4cef4be739e7a72fafd9d59757"
+    },
+    {
+      "path": "dist/qa/local-preview-share.png",
+      "bytes": 76326,
+      "sha256": "7d12fdc660404550cb86f9f356038a171afbc916596cced955b51c3c36479a91"
+    },
+    {
+      "path": "dist/qa/multi-screen-preview.png",
+      "bytes": 491326,
+      "sha256": "6f89bc079a9d0e55f6b28ca603e78cca0613da018d8aec3a744a9e278fb20149"
+    },
+    {
+      "path": "dist/qa/packed-long-screens.png",
+      "bytes": 164181,
+      "sha256": "6237b83bf50de9cbb56261b7851e45210c4c0a3812985d64517a9c39b663b3ac"
+    },
+    {
+      "path": "dist/qa/parking-help-auto-320-reduced.png",
+      "bytes": 141791,
+      "sha256": "217edd75f77cb4c4645968f6855f5153f2387df5f0cf947db041d109be23c147"
+    },
+    {
+      "path": "dist/qa/parking-help-auto-320.png",
+      "bytes": 145294,
+      "sha256": "cfa47475c9809177e521e491cc3a86153b2bf04ca1536db618d6cc15367d5b27"
+    },
+    {
+      "path": "dist/qa/parking-help-auto-390.png",
+      "bytes": 212429,
+      "sha256": "c374960dee114c782be25097a51ed9cef6a57b140d4e32594b449334678974a4"
+    },
+    {
+      "path": "dist/qa/parking-help-auto-430.png",
+      "bytes": 248959,
+      "sha256": "2ef0b4a49beab6719c0d67f62056f95bd7062b9ed022555affb04cc7eaa4645a"
+    },
+    {
+      "path": "dist/qa/pedals/brake-pressed.png",
+      "bytes": 25628,
+      "sha256": "1996421651e1d950cf6360ecd75388034f79a888c7cb970f0630e0dbfe4ba872"
+    },
+    {
+      "path": "dist/qa/pedals/gas-pressed.png",
+      "bytes": 25551,
+      "sha256": "9ce3eb2ff78d998856ddca7c70cdbd7477c3fd4515248b773af915ecaf44909f"
+    },
+    {
+      "path": "dist/qa/players-baseline-320-play.png",
+      "bytes": 80428,
+      "sha256": "0960edbab18f0a8b727f75f51e72a5623213d1274d47e09bf6daf0276d3e2f41"
+    },
+    {
+      "path": "dist/qa/players-baseline-320-setup.png",
+      "bytes": 57544,
+      "sha256": "1ccef8fa522b7d375296d79390d8ac623e1f4f793c53e4bcc2699d5254690877"
+    },
+    {
+      "path": "dist/qa/players-baseline-390-play.png",
+      "bytes": 115641,
+      "sha256": "0b4752ca0e680594959fb176d655765950920ac95bb84c4f788ba32940b5d43f"
+    },
+    {
+      "path": "dist/qa/players-baseline-390-setup.png",
+      "bytes": 80211,
+      "sha256": "a2d7269de38f402a164f5b461d71b1efb265d2c595938867649fb0b657c34e39"
+    },
+    {
+      "path": "dist/qa/players-baseline-430-play.png",
+      "bytes": 157786,
+      "sha256": "a9766cddc2e42a6d024416c72d26ee849648f13c826dc7a442634f7cf5076cc8"
+    },
+    {
+      "path": "dist/qa/players-baseline-430-setup.png",
+      "bytes": 95852,
+      "sha256": "cc2150782e122a9dae9b6c105b7507fde982aafe78fb8bad95a70983bb744837"
+    },
+    {
+      "path": "dist/qa/players-final-320-partial.png",
+      "bytes": 119118,
+      "sha256": "a4b25e7e48dc87d9fe4580ad4781b0368bacfb9760addbcd6d45f89bde0b2c3a"
+    },
+    {
+      "path": "dist/qa/players-final-320-result.png",
+      "bytes": 62395,
+      "sha256": "8d6c6ac908927107fc5cdcf55a62fe2629ef614c59291c08812163cf5214229d"
+    },
+    {
+      "path": "dist/qa/players-final-320-rules.png",
+      "bytes": 53146,
+      "sha256": "a5ec31633f9d4911c5d1d53f155d85de7cf687816ddde4c8d4ab8cd973220bf1"
+    },
+    {
+      "path": "dist/qa/players-final-390-partial.png",
+      "bytes": 177093,
+      "sha256": "e716eb7bf386aa7db3c6c9e07c725296a9940ac744e3d8f3cd0e709b90a9df95"
+    },
+    {
+      "path": "dist/qa/players-final-390-result.png",
+      "bytes": 195298,
+      "sha256": "830603e2a1a0075f0bedd5d0e9eafd5a1aaf3e4322c5aadaca2475df60923e88"
+    },
+    {
+      "path": "dist/qa/players-final-390-rules.png",
+      "bytes": 77918,
+      "sha256": "f7a59c3cf15f16dce70427830ae2e67d5294d7cb38cc569b691ad1e9af4e1897"
+    },
+    {
+      "path": "dist/qa/players-final-430-partial.png",
+      "bytes": 203438,
+      "sha256": "eb3d70002a4e424dd12f0fe787d466a991900baa678dd216a4fdc79426898abc"
+    },
+    {
+      "path": "dist/qa/players-final-430-result.png",
+      "bytes": 113388,
+      "sha256": "ccf2d583f007b8b84468a2a58b20a638bd14d1776cac2d1c25b4e985cdcb8e99"
+    },
+    {
+      "path": "dist/qa/players-final-430-rules.png",
+      "bytes": 94222,
+      "sha256": "e32d3f11adce10d4c1431522dcae6a9a343e2ca479e0e9aba6e0ba901862591d"
+    },
+    {
+      "path": "dist/qa/publish-rescue-loading.png",
+      "bytes": 102238,
+      "sha256": "f61c00fb6472008bf5ee080f29de49db85d9a21a68fa37ac69cab3c340d172fa"
+    },
+    {
+      "path": "dist/qa/publish-rescue-timeout-320.png",
+      "bytes": 58317,
+      "sha256": "cd0929c4530336bdc17852c01b4d0077c194cb889f556ce1e15c7e56a2a8f9a9"
+    },
+    {
+      "path": "dist/qa/publish-result-loading.png",
+      "bytes": 124192,
+      "sha256": "0bf064db4de253af5754246a09ee01a4a168fb47127c92d1cc29565eb37dbbdc"
+    },
+    {
+      "path": "dist/qa/publish-result-timeout-320.png",
+      "bytes": 57643,
+      "sha256": "45fb064146f79ac5502f3a8d15f80105ba85506072a39733ca0bbca2964e7555"
+    },
+    {
+      "path": "dist/qa/responsive-audit/01-before.png",
+      "bytes": 137863,
+      "sha256": "a46789931a27a22f1323be7867eb5bc92e07e6c5f00ebcd89cdd592d2f420f09"
+    },
+    {
+      "path": "dist/qa/responsive-audit/02-select-before.png",
+      "bytes": 145425,
+      "sha256": "85d6d298080127011171282261d175d270a02401f74a93904753af8ad8534005"
+    },
+    {
+      "path": "dist/qa/responsive-audit/03-pause-before.png",
+      "bytes": 141843,
+      "sha256": "2b6959088ba8c732393de04b2577082737eaab21997d56789c740be2a2df4541"
+    },
+    {
+      "path": "dist/qa/responsive-audit/04-driving-after.png",
+      "bytes": 269113,
+      "sha256": "55d67ee1474fdc196bdf0e21d270f8ac4587857903776b78cb370a27b7da07bb"
+    },
+    {
+      "path": "dist/qa/responsive-audit/05-select-after.png",
+      "bytes": 160984,
+      "sha256": "472fc6970b91c3d6ad3a6bc414a939838879c3a067049005dc804b04b0b71ed7"
+    },
+    {
+      "path": "dist/qa/responsive-audit/06-pause-after.png",
+      "bytes": 133750,
+      "sha256": "29ad393ed342a7392290128d6e18c7e8ff5fb703884591fc3f014bdf19bca633"
+    },
+    {
+      "path": "dist/qa/responsive-audit/07-driving-final.png",
+      "bytes": 169025,
+      "sha256": "54726e477c56e4442f3e874f1d2260522bf27f84aeb78d1337a22d098693ebda"
+    },
+    {
+      "path": "dist/qa/responsive-audit/measurements.json",
+      "bytes": 2237,
+      "sha256": "faa749ea4b16b004f406971922285e44fe2ffed0389e45fe68cc2900f21b0d02"
+    },
+    {
+      "path": "dist/qa/rules-focus-debug-320.png",
+      "bytes": 42940,
+      "sha256": "c64118c31e14f544ad1895bf5d4d703d88385da2cb1581e05f787f3630fc4b96"
+    },
+    {
+      "path": "dist/qa/share-cards/320x568-failed.png",
+      "bytes": 167173,
+      "sha256": "6cc400c9cdca79cf153e894a072ac004d69d82b6957ebc891071005f3a7a683a"
+    },
+    {
+      "path": "dist/qa/share-cards/320x568-success.png",
+      "bytes": 129624,
+      "sha256": "b6b08c28778b502606f82b013431b9d1d9beafdf603d3b01d6a54d7da607302d"
+    },
+    {
+      "path": "dist/qa/share-cards/360x800-failed.png",
+      "bytes": 171677,
+      "sha256": "05cc41a1845e1e2583ad28ae2cb14a9977c07d9b721d1e04f8b92179fb941744"
+    },
+    {
+      "path": "dist/qa/share-cards/360x800-success.png",
+      "bytes": 108376,
+      "sha256": "e01cfa5995babbcf5ad21498fdaa3a0ed34c5ab178d7e44b2b585b81adf359eb"
+    },
+    {
+      "path": "dist/qa/share-cards/375x667-failed.png",
+      "bytes": 181064,
+      "sha256": "a804a6d4b24378286d021a970e4f025db6456b38fb34b6272e93933011cb8875"
+    },
+    {
+      "path": "dist/qa/share-cards/375x667-success.png",
+      "bytes": 117295,
+      "sha256": "c81d3c104e884755d8f45ef93b34892486750ae768fe7646a6b7baef08672270"
+    },
+    {
+      "path": "dist/qa/share-cards/390x844-failed.png",
+      "bytes": 166457,
+      "sha256": "ca8a41e16a399f8bf7f8cd1038ea07a27d6bafd4ac294b68fc650b9999d60b75"
+    },
+    {
+      "path": "dist/qa/share-cards/390x844-success.png",
+      "bytes": 107611,
+      "sha256": "6c387e8948775fac1d8df3969371501b048a07e6caa41c05e2c95bf9c6a9cd54"
+    },
+    {
+      "path": "dist/qa/share-cards/412x915-failed.png",
+      "bytes": 159020,
+      "sha256": "dbce5aaacf350e76d00fbe94a273867e7c0865fddbd90d217b7b7465340fa1b1"
+    },
+    {
+      "path": "dist/qa/share-cards/412x915-success.png",
+      "bytes": 107364,
+      "sha256": "e3dddf51a90d536b569775d58d9db819b2b0e341d77f04988131f2e2ca565afb"
+    },
+    {
+      "path": "dist/qa/share-cards/430x932-failed.png",
+      "bytes": 159005,
+      "sha256": "39fc521f2c6e3035e6160c354443648f89cdc8dbabf5127670324b6f37d0fc23"
+    },
+    {
+      "path": "dist/qa/share-cards/430x932-success.png",
+      "bytes": 106860,
+      "sha256": "e6877255ccaedf02d8f638e3f40f4e353ee4928d3417c6b57c2d028868968c4a"
+    },
+    {
+      "path": "dist/qa/share-cards/success-metrics.json",
+      "bytes": 1282,
+      "sha256": "8040c8a0ca2ee2959dd7bac807419ca443fdd2e0f4f0d9126f6f3cfaa45d461e"
+    },
+    {
+      "path": "dist/qa/share-cards-comparison.png",
+      "bytes": 239319,
+      "sha256": "a3b7da349290fdcd59a4fe67b4b21300ce0ad91a67ee647117486f03f3b5a527"
+    },
+    {
+      "path": "dist/qa/share-cards-originals.zip",
+      "bytes": 1622234,
+      "sha256": "2ad6d56d5923f028f20308715835ecff1a5340ca58f770e63ef10ee7f8b8ee44"
+    },
+    {
+      "path": "dist/qa/share-cards-refined/320x568-failed.png",
+      "bytes": 110285,
+      "sha256": "7cfe40214b6e5c02396a9c0785893b31c9d4f637f6a3ff811cf64f66b580cd62"
+    },
+    {
+      "path": "dist/qa/share-cards-refined/320x568-success.png",
+      "bytes": 102992,
+      "sha256": "d518a25919419ab726eeeba363cb0240d36e91d1a946cb58526215e558714277"
+    },
+    {
+      "path": "dist/qa/share-cards-refined/360x800-failed.png",
+      "bytes": 111633,
+      "sha256": "73a1050141c93e37fe528e0feb81465699d8da04df868e5784d3fe25f58ab275"
+    },
+    {
+      "path": "dist/qa/share-cards-refined/360x800-success.png",
+      "bytes": 103832,
+      "sha256": "d0e3ec67aee33fa867840c78216d4bc51f4b3896b9bf25ce93f874b2eab8e296"
+    },
+    {
+      "path": "dist/qa/share-cards-refined/375x667-failed.png",
+      "bytes": 112074,
+      "sha256": "ae855174bd7beddc6dffe344a71de8f391acd7415ddc9e89d7cd8541161db1ab"
+    },
+    {
+      "path": "dist/qa/share-cards-refined/375x667-success.png",
+      "bytes": 104249,
+      "sha256": "b93e1009631f677bdeb2ecb3ec6aaa9d86e5e61ba9e8a813acda0d108564d0d5"
+    },
+    {
+      "path": "dist/qa/share-cards-refined/390x844-failed.png",
+      "bytes": 110952,
+      "sha256": "d8a1fe2eafcf9633f2de8150fe4e63b396eaaa577d7e6b08906189afad6bc231"
+    },
+    {
+      "path": "dist/qa/share-cards-refined/390x844-success.png",
+      "bytes": 103259,
+      "sha256": "6cb276921dbb7c5e511a5251994b226975ab5a93d2fc98584ba035230077baca"
+    },
+    {
+      "path": "dist/qa/share-cards-refined/412x915-failed.png",
+      "bytes": 109952,
+      "sha256": "fc4576de0e1d2c1b0b046644643bd359648796673dba7cb5829269c2581aa3a9"
+    },
+    {
+      "path": "dist/qa/share-cards-refined/412x915-success.png",
+      "bytes": 105721,
+      "sha256": "ea540b7848484193705f1b8915f4720ea36a539b8f70ca076c242b51e2ee90bf"
+    },
+    {
+      "path": "dist/qa/share-cards-refined/430x932-failed.png",
+      "bytes": 112873,
+      "sha256": "316e946bada8ed5809a42b0fab5aeaa2124c54d895c5d5a83a0f4c1c599e721c"
+    },
+    {
+      "path": "dist/qa/share-cards-refined/430x932-success.png",
+      "bytes": 104543,
+      "sha256": "f7b85c283359376bf90041cd627b0c7efe9bf597ccab8d00eb8771ee2d64b4f7"
+    },
+    {
+      "path": "dist/qa/share-cards-refined/course16-failed.png",
+      "bytes": 154180,
+      "sha256": "6765f8caea5b686417839759c8a069ccc4e1cc0487f32d2c7a66faeb5dd04ac0"
+    },
+    {
+      "path": "dist/qa/share-cards-refined/course16-success.png",
+      "bytes": 125351,
+      "sha256": "fb154912bae57c5b519621a5f86c8c70c355fc969b0e1ef83380a045fcadf314"
+    },
+    {
+      "path": "dist/qa/share-cards-stamp/320x568-failed.png",
+      "bytes": 144728,
+      "sha256": "27875f519af831d4ab5ca7d6d20fda94f69788022362fd8eacaaa21922e16158"
+    },
+    {
+      "path": "dist/qa/share-cards-stamp/360x800-failed.png",
+      "bytes": 145431,
+      "sha256": "1c9faa71a033c434408691e41c4a158b8be5b6b5085b801d3798de70fa709082"
+    },
+    {
+      "path": "dist/qa/share-cards-stamp/375x667-failed.png",
+      "bytes": 144781,
+      "sha256": "d932337093d4fee83d038ce1ac4cbb6b76512913e141d10a45739cd696a41204"
+    },
+    {
+      "path": "dist/qa/share-cards-stamp/390x844-failed.png",
+      "bytes": 142484,
+      "sha256": "b8d70589d2a5be029eb28be5c113ce6abd07a89a36ba17097d4fc7c57e710f95"
+    },
+    {
+      "path": "dist/qa/share-cards-stamp/412x915-failed.png",
+      "bytes": 139859,
+      "sha256": "90d92279707f7b5b0385fac5062672ecefda1b143bcec4736a5a4102d744d265"
+    },
+    {
+      "path": "dist/qa/share-cards-stamp/430x932-failed.png",
+      "bytes": 141101,
+      "sha256": "2fa04c4ef2990139df6805e68355a2df220c750cfff3fc50f62fa54933c22dce"
+    },
+    {
+      "path": "dist/qa/share-cards-v2/320x568-failed.png",
+      "bytes": 116109,
+      "sha256": "f3f5222f77f0cff66b9bf4262cdfd9fa10f8b12cef74dfa994d864fed99ab3c8"
+    },
+    {
+      "path": "dist/qa/share-cards-v2/320x568-success.png",
+      "bytes": 99968,
+      "sha256": "787d7a46f78a4fb3e25abe83c571ca041a9344e37ca8379f7a478ba7b50563ef"
+    },
+    {
+      "path": "dist/qa/share-cards-v2/360x800-failed.png",
+      "bytes": 112417,
+      "sha256": "2215c6007583d0bb153f262b621566e60157a3151e0d2c07d8b1144d81dc0f01"
+    },
+    {
+      "path": "dist/qa/share-cards-v2/360x800-success.png",
+      "bytes": 96253,
+      "sha256": "962b9acd31fcfdf067322640d6b88124aa74b5ad23469fd0979804f2780f37d7"
+    },
+    {
+      "path": "dist/qa/share-cards-v2/375x667-failed.png",
+      "bytes": 112402,
+      "sha256": "6488f6352197cdf528522d472fe554baca4a96bd8fa0d6074a586f0a8876f788"
+    },
+    {
+      "path": "dist/qa/share-cards-v2/375x667-success.png",
+      "bytes": 96203,
+      "sha256": "321f2c3569306bb4f0598b4147595738546ddd71da2787f7e43ffb2bcec6d704"
+    },
+    {
+      "path": "dist/qa/share-cards-v2/390x844-failed.png",
+      "bytes": 111774,
+      "sha256": "5f52730f5794e2c1a13e2bc2138e43a9f15f7d98e4b23942042541598fbfdf58"
+    },
+    {
+      "path": "dist/qa/share-cards-v2/390x844-success.png",
+      "bytes": 95425,
+      "sha256": "d06b31e40ac65fd0aa9769f3cb57940c3510b02fe0b0f55a5b9b0502fba0fd91"
+    },
+    {
+      "path": "dist/qa/share-cards-v2/412x915-failed.png",
+      "bytes": 111118,
+      "sha256": "cea15819b564a97ffe8fb7508dfe2002a666d480858991082ecc5f0ca4a89c44"
+    },
+    {
+      "path": "dist/qa/share-cards-v2/412x915-success.png",
+      "bytes": 94804,
+      "sha256": "5f153dc97c41805fb70771587406e7c5f42f83b8155986168d86a023aa749767"
+    },
+    {
+      "path": "dist/qa/share-cards-v2/430x932-failed.png",
+      "bytes": 113242,
+      "sha256": "c89a2254d47011f42e28172ae425b6a30d656549bd2fbce49631bd4f25fd6db2"
+    },
+    {
+      "path": "dist/qa/share-cards-v2/430x932-success.png",
+      "bytes": 97087,
+      "sha256": "13a4ec95497df2469f1ba1ec1ea9d1471db89d98b37ac665bd413b42ea39d475"
+    },
+    {
+      "path": "dist/qa/share-cards-v2/truck-13-failed.png",
+      "bytes": 202532,
+      "sha256": "eb87b5c1e534647d342d4c5b4161cf12b7016d1b95a184fe03f693002cd0137a"
+    },
+    {
+      "path": "dist/qa/share-cards-v2-comparison.png",
+      "bytes": 202809,
+      "sha256": "71db79fb869bab1cb2312206ff3039f0cd5051c076a6b96d0a37daf62d29bd45"
+    },
+    {
+      "path": "dist/qa/share-cards-v2-originals.zip",
+      "bytes": 1185948,
+      "sha256": "42ea42c8525728f0e8d17747faef9fd8061c263796aaac9880bbd792476e6d18"
+    },
+    {
+      "path": "dist/qa/share-cards-v3/320x568-failed.png",
+      "bytes": 108044,
+      "sha256": "03d99939f329c645f307eb083fbad82af40ccf86d7f1ee83499858f633237707"
+    },
+    {
+      "path": "dist/qa/share-cards-v3/320x568-success.png",
+      "bytes": 94195,
+      "sha256": "0840a2ca723677fcc20234be84c8d6d308af67e5efcc5794c985e310280687cb"
+    },
+    {
+      "path": "dist/qa/share-cards-v3/360x800-failed.png",
+      "bytes": 109166,
+      "sha256": "79ec57522ac2106fc296b82bba8bb36ba834175a84df510a6b268f4f938a062b"
+    },
+    {
+      "path": "dist/qa/share-cards-v3/360x800-success.png",
+      "bytes": 95506,
+      "sha256": "1a241e0e8a932b97a369f62a6bd556173d0d8623d09566e4e83c8d03e0cd3209"
+    },
+    {
+      "path": "dist/qa/share-cards-v3/375x667-failed.png",
+      "bytes": 109662,
+      "sha256": "9dccacd6b0abd1a15552fca387fa97d432cd058c35533058310246545dda1406"
+    },
+    {
+      "path": "dist/qa/share-cards-v3/375x667-success.png",
+      "bytes": 96009,
+      "sha256": "1823dcddfb8064f92b23f15bc3a60669d9918ef4bf07465caea57c90da378bce"
+    },
+    {
+      "path": "dist/qa/share-cards-v3/390x844-failed.png",
+      "bytes": 108236,
+      "sha256": "4fedae4ac09aef52c39532d5f960d3c6d62d502f1d71fc9f1360e136ffc0806b"
+    },
+    {
+      "path": "dist/qa/share-cards-v3/390x844-success.png",
+      "bytes": 94292,
+      "sha256": "29cc4e5a63c647b0bdd27b0c9c9d50284fb20a867bcb959d2acd795e4cfa644e"
+    },
+    {
+      "path": "dist/qa/share-cards-v3/412x915-failed.png",
+      "bytes": 110797,
+      "sha256": "5b067f6c60d006bbf645bdb6cf9b6b7b04e7346dc12e8a42fa430e1609238f72"
+    },
+    {
+      "path": "dist/qa/share-cards-v3/412x915-success.png",
+      "bytes": 97337,
+      "sha256": "46713607df6261da4951ff2be273b37e1bb9c253fe5ba3a56fe5bd7429ebaaa9"
+    },
+    {
+      "path": "dist/qa/share-cards-v3/430x932-failed.png",
+      "bytes": 110166,
+      "sha256": "baf9ac2886a002b250dabd576a695ae6d6521be5ad5f57ea616d56181b9210ab"
+    },
+    {
+      "path": "dist/qa/share-cards-v3/430x932-success.png",
+      "bytes": 96531,
+      "sha256": "9529204480b55c3037f3df550e0bc2ca656bc8885d2c8755e67780f4916b8db6"
+    },
+    {
+      "path": "dist/qa/share-cards-v3-comparison.png",
+      "bytes": 202373,
+      "sha256": "d3d6a9693fd8158f953ae4b473e5d19904f411fbbd90b7beb19f097773e6be63"
+    },
+    {
+      "path": "dist/qa/share-cards-v3-originals.zip",
+      "bytes": 1160968,
+      "sha256": "f9d9adab3f2724f7f38c3bed17a0e81d49665169dbfc634059e80d2fcb2298a1"
+    },
+    {
+      "path": "dist/qa/share-cards-v4/320x568-failed.png",
+      "bytes": 112530,
+      "sha256": "0b56de9860b23567a9ef4ef692f3be2aac3b063e5bf51c7fa7ad668ea94ea721"
+    },
+    {
+      "path": "dist/qa/share-cards-v4/320x568-success.png",
+      "bytes": 98962,
+      "sha256": "0b4326a3ebe324bd235739999109efeae4474971c067968c103740078c50b198"
+    },
+    {
+      "path": "dist/qa/share-cards-v4/360x800-failed.png",
+      "bytes": 109200,
+      "sha256": "2db1736e8b356d96b4217607f4eebe64851a929de0c98a4610cbf1a56dd937dc"
+    },
+    {
+      "path": "dist/qa/share-cards-v4/360x800-success.png",
+      "bytes": 95400,
+      "sha256": "c606251271308d34d6539cacf30cc5ed38c94e05fc0ed7cd0fb7cf1834f7f1a7"
+    },
+    {
+      "path": "dist/qa/share-cards-v4/375x667-failed.png",
+      "bytes": 109132,
+      "sha256": "971f401c9cb9f52f5937897cd653816943641ceb4d1934d5fd7d496f369c4eae"
+    },
+    {
+      "path": "dist/qa/share-cards-v4/375x667-success.png",
+      "bytes": 95305,
+      "sha256": "b7ff12d466d486978935cf5e492e63d4b5be68ad4c9b21a2fa198bb9e92ddff9"
+    },
+    {
+      "path": "dist/qa/share-cards-v4/390x844-failed.png",
+      "bytes": 108506,
+      "sha256": "d8e9df63fd0d2508aa7a77553567c74721b24159b89df5f79ac3e8b38b294144"
+    },
+    {
+      "path": "dist/qa/share-cards-v4/390x844-success.png",
+      "bytes": 94614,
+      "sha256": "91bad5e736b3c5defdd4b8e247962fb2cd47d560860dfc0047a6a6b6350b4207"
+    },
+    {
+      "path": "dist/qa/share-cards-v4/412x915-failed.png",
+      "bytes": 107856,
+      "sha256": "c527a7e3e0812d707c52d7b5126c3249c8cfa70cd2742ef22e5b642cc2d0b403"
+    },
+    {
+      "path": "dist/qa/share-cards-v4/412x915-success.png",
+      "bytes": 93962,
+      "sha256": "f649e9f0a40363d917adcfe39640a5275c4eaf11cfa6304ed0bc84a9cd262db2"
+    },
+    {
+      "path": "dist/qa/share-cards-v4/430x932-failed.png",
+      "bytes": 109939,
+      "sha256": "f42a1016790e80b852bd4e48254859fef583baccb1aad2e09a62f60b3fac0315"
+    },
+    {
+      "path": "dist/qa/share-cards-v4/430x932-success.png",
+      "bytes": 96256,
+      "sha256": "332d8b49114e79d9e4cbf841f9949c93e58b226cad607945a0016c19286e4004"
+    },
+    {
+      "path": "dist/qa/share-cards-v4-comparison.png",
+      "bytes": 198410,
+      "sha256": "b742e42297ce9898a4f49b51f906296bd8b16d825251f6bbe0d5887ce5a11a60"
+    },
+    {
+      "path": "dist/qa/share-cards-v4-originals.zip",
+      "bytes": 1161135,
+      "sha256": "867d4873e9c51bac9c49d18a9b1efe6e05526f36b462c148d51f04fa50d75096"
+    },
+    {
+      "path": "dist/qa/small-screen-title.png",
+      "bytes": 165421,
+      "sha256": "01a1b7bf62f71f19c689366bf91df98ae66b9dab2fa0e505b83b4213d0b736c4"
+    },
+    {
+      "path": "dist/qa/streets/cargo-selection-320.png",
+      "bytes": 51401,
+      "sha256": "c620da44841fa8e4d7e4bab23b64570a321ac870abf91a8e11e137a373fb8883"
+    },
+    {
+      "path": "dist/qa/streets/cargo-selection-390.png",
+      "bytes": 77994,
+      "sha256": "4796c24123810308d1233fdaa7e2f562ba1d745faaef1cb673265292fe14a723"
+    },
+    {
+      "path": "dist/qa/streets/cargo-selection-430.png",
+      "bytes": 95365,
+      "sha256": "68bb2cff7f198cf735ab69272a43a46889fa95d42bdb9b31047a47bef7a65053"
+    },
+    {
+      "path": "dist/qa/streets/departure-12-320.png",
+      "bytes": 125780,
+      "sha256": "13226c4bd3bae5b1af03068c700b2cabf4c12ed5c9b6c47eec5b2d1c6e4bba66"
+    },
+    {
+      "path": "dist/qa/streets/departure-12-390.png",
+      "bytes": 188250,
+      "sha256": "d15ed3e211cf142cae511972cbb7c9c4075805db4d7e90faffceb63dc8359361"
+    },
+    {
+      "path": "dist/qa/streets/departure-12-430.png",
+      "bytes": 214406,
+      "sha256": "63efd7395f9b419a5a69ef92c8af4d063faf67ac5d78cdc78c4f5821c81bba71"
+    },
+    {
+      "path": "dist/qa/streets/departure-20-320.png",
+      "bytes": 137788,
+      "sha256": "8801dca0580cfba7388d900e3efbfdffaf0a910f27dce7b8d22b8c3a174eaf45"
+    },
+    {
+      "path": "dist/qa/streets/departure-20-390.png",
+      "bytes": 205503,
+      "sha256": "144b26c368b6d1fc27949bb9a1e1f3375d30ff7a1e493bc624f460a495e2593f"
+    },
+    {
+      "path": "dist/qa/streets/departure-20-430.png",
+      "bytes": 238417,
+      "sha256": "a71d0acd18c5a607e02bcc399d6f5c4fff1335bd4be68207be8c980287a1da3f"
+    },
+    {
+      "path": "dist/qa/streets/departure-24-320.png",
+      "bytes": 134852,
+      "sha256": "521c5cb7207040a50cc1b497da770a3ba365f63e24f5c24d6e0a7370274a573b"
+    },
+    {
+      "path": "dist/qa/streets/departure-24-390.png",
+      "bytes": 199677,
+      "sha256": "f74e18db23dce63f036e8a230cb38e318f860a957f55d607b664b580f3153aa6"
+    },
+    {
+      "path": "dist/qa/streets/departure-24-430.png",
+      "bytes": 230290,
+      "sha256": "e04b5a66062f9db1906589a174074bb101fca9c68835630630aaf31004880d29"
+    },
+    {
+      "path": "dist/qa/streets/departure-6-320.png",
+      "bytes": 126188,
+      "sha256": "6fce58318cb3f30f6d2cd77d6775abe95b746557d2de6ac833b076ea76a3ff42"
+    },
+    {
+      "path": "dist/qa/streets/departure-6-390.png",
+      "bytes": 188744,
+      "sha256": "28f98584e7b8dd9e66ebc18923af6b9f5663d43d11e40be824086825031d61f2"
+    },
+    {
+      "path": "dist/qa/streets/departure-6-430.png",
+      "bytes": 215764,
+      "sha256": "1d581dac754f359bd68057fc8baeb0ee1f7b6fcda7517d7bf968b5f79aeeea6c"
+    },
+    {
+      "path": "dist/qa/streets/level-12-320.png",
+      "bytes": 122128,
+      "sha256": "b1ba41559755e0b28ee85929faffad213617f88465331c378f4ec45406f0dd38"
+    },
+    {
+      "path": "dist/qa/streets/level-12-390.png",
+      "bytes": 185033,
+      "sha256": "e3a181180293fd53f4ae6b1dfae6c4ae15d3b1d8a9c9230407e13aec19965c51"
+    },
+    {
+      "path": "dist/qa/streets/level-12-430.png",
+      "bytes": 211195,
+      "sha256": "aa39c2067652ed016dc425b418ab56cc522018c5deda1c6676efc8391fe82fac"
+    },
+    {
+      "path": "dist/qa/streets/level-17-320.png",
+      "bytes": 140089,
+      "sha256": "d660726a5619de367aba490d4c6d63deac6c9c106eb2aa98f9591172b7ba5992"
+    },
+    {
+      "path": "dist/qa/streets/level-17-390.png",
+      "bytes": 208016,
+      "sha256": "27b91b9103d126f328eeb99afb12c4fdd68ecbdec085710a6e787693bb7dab6b"
+    },
+    {
+      "path": "dist/qa/streets/level-17-430.png",
+      "bytes": 239965,
+      "sha256": "c0e47dac419ea689801fda354722acccf77d69b9d7bde282668cb3d6d023885d"
+    },
+    {
+      "path": "dist/qa/streets/level-18-320.png",
+      "bytes": 141907,
+      "sha256": "e2f7ecc499d07ce276dd68a7b7a496f25b0ff7426423cdb65b93e0d03aac75a6"
+    },
+    {
+      "path": "dist/qa/streets/level-18-390.png",
+      "bytes": 210532,
+      "sha256": "044001cdfa8abb5f57b3f7ce6243b2c2ac355a9c3e9174f26473e4cbc451fe2f"
+    },
+    {
+      "path": "dist/qa/streets/level-18-430.png",
+      "bytes": 242074,
+      "sha256": "395133d44ea5db836b414641b6f02f5ea0275cc8aa4ee147929c539be4ec5df0"
+    },
+    {
+      "path": "dist/qa/streets/level-19-320.png",
+      "bytes": 137100,
+      "sha256": "0b01ff73e105340015be5051cfd0bb37ed2f184af56b26a2a03c3d25743b6976"
+    },
+    {
+      "path": "dist/qa/streets/level-19-390.png",
+      "bytes": 207633,
+      "sha256": "64e51fa3d76a164be0cfb635978ec4f61c70e13a616fef701ea333b1991366bd"
+    },
+    {
+      "path": "dist/qa/streets/level-19-430.png",
+      "bytes": 240681,
+      "sha256": "30f97378a7c24b6ab44f8db7f2cc87260c6ea493d2138b30b8e2c0cbf51f0eb7"
+    },
+    {
+      "path": "dist/qa/streets/level-20-320.png",
+      "bytes": 135387,
+      "sha256": "568bf58896e479cae97d72aabe3b8b7b6ab351298105ea25a1389f3b55bb077d"
+    },
+    {
+      "path": "dist/qa/streets/level-20-390.png",
+      "bytes": 204889,
+      "sha256": "59da5cab8f2e3669e45d84d1df3a5040cb2ff5e1f69468e8473ccc77fe73240d"
+    },
+    {
+      "path": "dist/qa/streets/level-20-430.png",
+      "bytes": 237729,
+      "sha256": "c712f15989a51e9cb6805f2332ff19820f3ac8ef6835a075314c54d36c6898a7"
+    },
+    {
+      "path": "dist/qa/streets/level-21-320.png",
+      "bytes": 130401,
+      "sha256": "e8afdb411b2863bc1482298482d2bc96791d536683c66cc05e4cd9798798b374"
+    },
+    {
+      "path": "dist/qa/streets/level-21-390.png",
+      "bytes": 195989,
+      "sha256": "3bcd6f7e766e8ae02a8bade48b5f71b9d80f5d72d7e2efe6784bc7ccde3e5ba5"
+    },
+    {
+      "path": "dist/qa/streets/level-21-430.png",
+      "bytes": 227164,
+      "sha256": "5c0853a0c5b830872f4c6d6977b598ab02f640338ef56d8bcecf9b0bc7ddad27"
+    },
+    {
+      "path": "dist/qa/streets/level-22-320.png",
+      "bytes": 133360,
+      "sha256": "c400dc454da09d3715b0cbbd7f9fd56f6afcabf7227cffd14e1406eed0d847c3"
+    },
+    {
+      "path": "dist/qa/streets/level-22-390.png",
+      "bytes": 198573,
+      "sha256": "7d7cc87f6c508c300f025a63b48404c58385ebf1d0d0e4732d5c8e1608f344bc"
+    },
+    {
+      "path": "dist/qa/streets/level-22-430.png",
+      "bytes": 228903,
+      "sha256": "5f336e4fdec489ca9f9903b1bfb2cd169a77a9ff6fed59bab886dc7c8d682b76"
+    },
+    {
+      "path": "dist/qa/streets/level-23-320.png",
+      "bytes": 131033,
+      "sha256": "ddcca55e8ea8c5ebb16877a6d76ce7e5a6013361930409b3635ae47ab79e7106"
+    },
+    {
+      "path": "dist/qa/streets/level-23-390.png",
+      "bytes": 196058,
+      "sha256": "d82c86ee81e1aed331077f0f584a1846a49022d0eb86e5932a17e502b9834cb9"
+    },
+    {
+      "path": "dist/qa/streets/level-23-430.png",
+      "bytes": 225818,
+      "sha256": "0269d831b0e7d5b228753f7d4f30e73668503f3c172fe427f005021cc591638f"
+    },
+    {
+      "path": "dist/qa/streets/level-24-320.png",
+      "bytes": 131784,
+      "sha256": "bde7cc1321b2771e212df483c542b00c22a68deb5f95b9b19ea7d8e13670b533"
+    },
+    {
+      "path": "dist/qa/streets/level-24-390.png",
+      "bytes": 197016,
+      "sha256": "50f7780eafa0d5595f3a551c476a7340eefce2973fd6468934ccb2a4ddb07d87"
+    },
+    {
+      "path": "dist/qa/streets/level-24-430.png",
+      "bytes": 227850,
+      "sha256": "1fbc656308f4ea8c7d13a20c1f07fba763a9b98523713ff559a83324998fdd7f"
+    },
+    {
+      "path": "dist/qa/streets/level-5-320.png",
+      "bytes": 125046,
+      "sha256": "82ce148d7295d91e45e82b1e5d4f609ff276608542395e9fe1ac1416db701678"
+    },
+    {
+      "path": "dist/qa/streets/level-5-390.png",
+      "bytes": 189195,
+      "sha256": "7a274bda204f4601710e228410a8d07ca36bdd2c6b5ccf873fb05601dbf86534"
+    },
+    {
+      "path": "dist/qa/streets/level-5-430.png",
+      "bytes": 216074,
+      "sha256": "d8700dcf586d587fc303f09f213d7ce5ff8ff57549ff556e453e487de409848f"
+    },
+    {
+      "path": "dist/qa/streets/level-6-320.png",
+      "bytes": 123825,
+      "sha256": "666fed8687c6360804b736790b25b36a47d60de62447bad4e50f3c97ee507a7d"
+    },
+    {
+      "path": "dist/qa/streets/level-6-390.png",
+      "bytes": 187272,
+      "sha256": "26593395e20862e7e30c72d9b33317eac3cc102171aa58440956009b8276ad9f"
+    },
+    {
+      "path": "dist/qa/streets/level-6-430.png",
+      "bytes": 214577,
+      "sha256": "efa350cc51766a2e09040ce1ff419f32f5d97c8aadb478fbcee8fe9c3ceedaf2"
+    },
+    {
+      "path": "dist/qa/streets/level-9-320.png",
+      "bytes": 120561,
+      "sha256": "781f171ed95b9708e391947fd829caccc0649c8c5b9a0154d82a9423e0f2b11b"
+    },
+    {
+      "path": "dist/qa/streets/level-9-390.png",
+      "bytes": 181713,
+      "sha256": "bdb96df6d035b2a57b390f56491d2853fb7dc153d9cb53a3045412cfbd9f820c"
+    },
+    {
+      "path": "dist/qa/streets/level-9-430.png",
+      "bytes": 208521,
+      "sha256": "006bb59b09cb61f89d123b0e9a9a00de6cff7566da0fb16eaaf5314b7ba57b40"
+    },
+    {
+      "path": "dist/qa/streets/selection-320.png",
+      "bytes": 51355,
+      "sha256": "ff6edef88163fe0d552cec1b95d442ac86f65c82884f594e6c547c8748baacbf"
+    },
+    {
+      "path": "dist/qa/streets/selection-390.png",
+      "bytes": 78510,
+      "sha256": "f9912a988e11873542e732979ff4fcf1cebbdc7423a596e68772d4cf4c5ed5cd"
+    },
+    {
+      "path": "dist/qa/streets/selection-430.png",
+      "bytes": 96389,
+      "sha256": "e28f8eccb2d33fcf19d7bf8da3ba1b38277202cf90ca35f1e6b40092ede5bde2"
+    },
+    {
+      "path": "dist/qa/streets/share-320.png",
+      "bytes": 127438,
+      "sha256": "edec90185e4916ae744fca2a12338e5af652165a79d3eb714129874ca8be23fb"
+    },
+    {
+      "path": "dist/qa/streets/share-390.png",
+      "bytes": 126110,
+      "sha256": "ae190b1a59aa2c28728229af2bdd9c3b847a5ab93e7bd7505915ec35edb52f6f"
+    },
+    {
+      "path": "dist/qa/streets/share-430.png",
+      "bytes": 124402,
+      "sha256": "50526d76426347e59d561632914c9e76ea355f47bf0a40d2210595a1ecba7888"
+    },
+    {
+      "path": "dist/qa/trajectory/after-car--1.png",
+      "bytes": 185572,
+      "sha256": "7cfb8b5abf59c294d69c7a4e51157f97ff06ecb4c1017ae3129ff7dead341dde"
+    },
+    {
+      "path": "dist/qa/trajectory/after-car-1.png",
+      "bytes": 185849,
+      "sha256": "c033bbc5b1c750b020e32f6824ff932a0700277d598ef6f4a3c5eadc41eeb197"
+    },
+    {
+      "path": "dist/qa/trajectory/after-truck--1.png",
+      "bytes": 191539,
+      "sha256": "69dd282da2ae04a043dacdfdd98dc73f78980b72e45eaeafd67e9827910dae0e"
+    },
+    {
+      "path": "dist/qa/trajectory/after-truck-1.png",
+      "bytes": 192106,
+      "sha256": "31a7a904bea4ca00feb10d696cd84ffa9549e599ae03fa16ca3f394f24bc25a8"
+    },
+    {
+      "path": "dist/qa/trajectory/after-van--1.png",
+      "bytes": 185929,
+      "sha256": "097b87d6b398b0c5c6de97e5f2e8196a3109e54dfbaf5cf7452b93e1e68f13a1"
+    },
+    {
+      "path": "dist/qa/trajectory/after-van-1.png",
+      "bytes": 186441,
+      "sha256": "3fb16ac73a19330eb55675b20194e861389122943bf94993ead4243bb0b1b3b6"
+    },
+    {
+      "path": "dist/qa/trajectory/before-car--1.png",
+      "bytes": 185177,
+      "sha256": "0821527ea8c44ef9ddc2eabe487ec20438eb3ea39bed795eeffd1499c3b7dfc8"
+    },
+    {
+      "path": "dist/qa/trajectory/before-car-1.png",
+      "bytes": 185541,
+      "sha256": "c3dfc3e98eeee427c77d29c6bca17fe7c2bc9bc5a3aa14ebfaccf38a49ef5cfc"
+    },
+    {
+      "path": "dist/qa/trajectory/before-truck--1.png",
+      "bytes": 191079,
+      "sha256": "5ad46187885f7b35687486925fa9119868f90efe97df296193dd92ef4c67c39f"
+    },
+    {
+      "path": "dist/qa/trajectory/before-truck-1.png",
+      "bytes": 191134,
+      "sha256": "687838bf1a7113cb53ec713e703b6e337d0f0ff12908dc9da9ecaf54d7a2e107"
+    },
+    {
+      "path": "dist/qa/trajectory/before-van--1.png",
+      "bytes": 185744,
+      "sha256": "6e8d3fca7bd54a8d822ab15286b0a1c5c98b8e2e7d9777922524549ab629fc99"
+    },
+    {
+      "path": "dist/qa/trajectory/before-van-1.png",
+      "bytes": 185657,
+      "sha256": "514bfc64bfdbfeb2285ca0877ca8b631cab10412fa8842128026e483c7eb096f"
+    },
+    {
+      "path": "docs/assets/branding/cover-3x4-v1.jpg",
+      "bytes": 447246,
+      "sha256": "cfe52a0a219baf7c95c36e615ed2c1e1e0cfa9b64f288d509d4493e55852c8d6"
+    },
+    {
+      "path": "docs/assets/branding/cover-3x4-v1.png",
+      "bytes": 1776443,
+      "sha256": "bb09dcbb6acb17faff4c84ea5f8878702426b2d44768d7b86365f80c19a04483"
+    },
+    {
+      "path": "docs/assets/branding/cover-3x4-v2.jpg",
+      "bytes": 481311,
+      "sha256": "3a94ceb5e107b994d87e702fdac3e0f188a2c08beb5adba3a7fd02c9de91f1a6"
+    },
+    {
+      "path": "docs/assets/branding/cover-3x4-v2.png",
+      "bytes": 1794992,
+      "sha256": "93bfa2ffd94b7f05ea08c66f5adc2ce14a638f5d5873b2e251e3971e2aa76cb3"
+    },
+    {
+      "path": "docs/assets/branding/dynamic-refinements/A-chubby.png",
+      "bytes": 1221963,
+      "sha256": "e4e01d3413d5a4f31a0a0b3755b71c130c52e0330e8c48fadfd3d87a09fc647e"
+    },
+    {
+      "path": "docs/assets/branding/dynamic-refinements/B-sharper-turn.png",
+      "bytes": 1255597,
+      "sha256": "a81f53fa6b5fe711752239c57667c296050d5e171947229ccbc905a1b4f3cd8d"
+    },
+    {
+      "path": "docs/assets/branding/dynamic-refinements/C-clean-motion.png",
+      "bytes": 1142489,
+      "sha256": "05e33d1d8b5d61e1c70b2b9e1319d09689cf93a9dd51734eae2eae85b233621e"
+    },
+    {
+      "path": "docs/assets/branding/dynamic-refinements/D-bold-bay.png",
+      "bytes": 1213524,
+      "sha256": "7b3eff432d9b0ce51bf6df6feff265532f064737d98f547c4274d28ee0014aed"
+    },
+    {
+      "path": "docs/assets/branding/dynamic-refinements/index.html",
+      "bytes": 2819,
+      "sha256": "1add661ee527efc2310653558027ebc7b506ce2ae1c4db07ee90de7f40458c36"
+    },
+    {
+      "path": "docs/assets/branding/dynamic-refinements/overview.jpg",
+      "bytes": 510569,
+      "sha256": "c7b2879cd12e5d6e2544d678ab4327c0e72b2d8953fcc0e4b74a0a13636c6618"
+    },
+    {
+      "path": "docs/assets/branding/dynamic-refinements/reference.png",
+      "bytes": 1761945,
+      "sha256": "af21ea3be10bd8905e6954d0dc00c94583c13c1fe30e78a1e7f1d08b30e12d57"
+    },
+    {
+      "path": "docs/assets/branding/explorations-10/01-skid.png",
+      "bytes": 1266846,
+      "sha256": "bc6bfcb17db5a20e90b70b5789575bb4e92f9280e310ed4c23224c3a8aa7ce40"
+    },
+    {
+      "path": "docs/assets/branding/explorations-10/02-steering.png",
+      "bytes": 1119298,
+      "sha256": "c258c170c8cdf673595820de5cb4f261cf19899dbf2a29242f6ea9154438b879"
+    },
+    {
+      "path": "docs/assets/branding/explorations-10/03-maze.png",
+      "bytes": 858274,
+      "sha256": "9b3dada82a6869babefde60c479d7c25855c28685b69fb68e9eb024096cb96e4"
+    },
+    {
+      "path": "docs/assets/branding/explorations-10/04-bonk.png",
+      "bytes": 1243770,
+      "sha256": "23829597b75941d46d873d8104a32804f32c73cf7a23b1c86b363856f85433c8"
+    },
+    {
+      "path": "docs/assets/branding/explorations-10/05-stamp.png",
+      "bytes": 1079929,
+      "sha256": "1a825f1e04d1502f5e8adca73face191ce39694123a58eb0c2d1a5fe215fd0b6"
+    },
+    {
+      "path": "docs/assets/branding/explorations-10/06-wordmark.png",
+      "bytes": 1044235,
+      "sha256": "e32b67e1be526d85446efc0c343bf2763d120d09fce468141555df593b4fa6d8"
+    },
+    {
+      "path": "docs/assets/branding/explorations-10/07-negative_p.png",
+      "bytes": 914037,
+      "sha256": "01657c5f92af7e18808282a71911c130fca0f3f03fb3b37bc524ee64969a23a4"
+    },
+    {
+      "path": "docs/assets/branding/explorations-10/08-block_car.png",
+      "bytes": 1078972,
+      "sha256": "be90b2a80fd0b379cb0f41d29aaae45e76b1aeadc337a621f323bb494d2a6e8f"
+    },
+    {
+      "path": "docs/assets/branding/explorations-10/09-brake.png",
+      "bytes": 1106996,
+      "sha256": "f4f45054147878a05374e729c43d06f44ea66ad63cecfa18878f0bfc8e3e29a5"
+    },
+    {
+      "path": "docs/assets/branding/explorations-10/10-tight_bay.png",
+      "bytes": 1038120,
+      "sha256": "044eb22340c66f9623ca43dd8bab2a493bf80b2c111d2aa4806e4efaf1d4a5bb"
+    },
+    {
+      "path": "docs/assets/branding/explorations-10/index.html",
+      "bytes": 3804,
+      "sha256": "dda2cc408ef9bd9e18a76fe8e214bd3bf4124481a5c06a5934cce16a3818a3de"
+    },
+    {
+      "path": "docs/assets/branding/explorations-10/overview.jpg",
+      "bytes": 703515,
+      "sha256": "517e628f0bbbf97ff7000c551ec804779fef4f3b285b120483d63358f3b3b061"
+    },
+    {
+      "path": "docs/assets/branding/logo-dynamic-v3.png",
+      "bytes": 1224058,
+      "sha256": "ae98a0bbd4c2797321fbbedda28ca6b99e36ce48c1073d2d8a640de7212a07f5"
+    },
+    {
+      "path": "docs/assets/branding/logo-square-v2.png",
+      "bytes": 997676,
+      "sha256": "8c4baeb314da4b3e71576462ee0319e1d943df9d421c9646f2ba0e112273127e"
+    }
+  ]
+}

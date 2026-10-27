@@ -1,0 +1,80 @@
+{
+  "date": "2026-10-27",
+  "timezone": "Asia/Shanghai",
+  "surface": "Codex in-app browser, http://127.0.0.1:4173/",
+  "method": "Real UI keyboard driving (arrow keys), observed screenshots and visible result text. No coordinates, game clock, rules, solver paths or internal state were altered.",
+  "limitations": [
+    "Exploratory attempts 1 and 3 used the normal pause menu between observations.",
+    "Attempt 2 timed out during the tool observation/decision interval and is excluded from difficulty judgement.",
+    "Desktop keyboard inputs, not a human touch-device sample; no success-rate estimate.",
+    "No simulator, Android or iOS validation."
+  ],
+  "attempts": [
+    {
+      "attempt": 1,
+      "vehicle": "car",
+      "mode": "reverse",
+      "limit_seconds": 18,
+      "style": "exploratory, pause-assisted",
+      "outcome": "contact failure",
+      "hits": 0,
+      "scrapes": 1,
+      "note": "Reached above the divider; failed while braking/correcting.",
+      "evidence": "06-car-reverse-contact-result.png"
+    },
+    {
+      "attempt": 2,
+      "vehicle": "car",
+      "mode": "reverse",
+      "limit_seconds": 18,
+      "style": "continuous inputs with an observation gap",
+      "outcome": "timeout",
+      "hits": 0,
+      "scrapes": 0,
+      "exclude_from_difficulty_judgement": true,
+      "note": "Observation/decision latency consumed the remaining game time."
+    },
+    {
+      "attempt": 3,
+      "vehicle": "car",
+      "mode": "parallel",
+      "limit_seconds": 18,
+      "style": "exploratory, pause-assisted",
+      "outcome": "contact failure",
+      "hits": 0,
+      "scrapes": 1,
+      "note": "Rear entered the bay with about 13 seconds left; failed during forward/reverse correction.",
+      "evidence": "12-car-parallel-countersteer.png"
+    },
+    {
+      "attempt": 4,
+      "vehicle": "car",
+      "mode": "parallel",
+      "limit_seconds": 18,
+      "style": "continuous timed key inputs",
+      "outcome": "contact failure",
+      "hits": 0,
+      "scrapes": 1
+    },
+    {
+      "attempt": 5,
+      "vehicle": "truck",
+      "mode": "reverse",
+      "limit_seconds": 32,
+      "style": "continuous timed key inputs",
+      "outcome": "contact failure",
+      "hits": 0,
+      "scrapes": 1,
+      "note": "Failed while borrowing space near the left boundary.",
+      "evidence": "19-truck-reverse-result.png"
+    }
+  ],
+  "verdict": "No successful actual UI run. Already very difficult in these attempts, but not established as difficult-and-fair. Earlier kinematic route tests do not establish live-input playability.",
+  "recommendations": [
+    "Keep zero-contact rules for now; expose car-to-bay heading error near the target.",
+    "Show the actual contact point before the failure animation covers the vehicle.",
+    "Offer retry on the same scene to make mastery possible before randomising the next scene.",
+    "Calibrate time only after a real-input successful run and skilled human playtesting."
+  ],
+  "changes": "Only audit screenshots and this report were saved; game source and ZIP were not changed by this audit."
+}

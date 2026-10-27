@@ -1,0 +1,315 @@
+{
+  "round": 4,
+  "at": "2026-10-25T23:56:10.168Z",
+  "sourceSha256": "fcc7cc733c2a61dad36a9640291c410667cc6cb3df35c82e339d836704a88585",
+  "kind": "固定画像与准则的本地启发式评估；不是独立真人评分、统计抽样或真实满意度",
+  "groups": {
+    "上手": [
+      "tutorial",
+      "lessons",
+      "rules",
+      "relearn",
+      "keyboardCopy"
+    ],
+    "操控": [
+      "multitouch",
+      "capture",
+      "blur",
+      "chord",
+      "pause"
+    ],
+    "反馈": [
+      "heading",
+      "partial",
+      "hold",
+      "advice",
+      "quietTimer"
+    ],
+    "公平": [
+      "routes",
+      "strict",
+      "retry",
+      "gates",
+      "rescue"
+    ],
+    "耐玩": [
+      "records",
+      "next",
+      "variety",
+      "fun",
+      "stars"
+    ],
+    "稳定": [
+      "assets",
+      "layout",
+      "storage",
+      "browser",
+      "devices"
+    ]
+  },
+  "checks": {
+    "tutorial": {
+      "score": 2,
+      "evidence": "现有三步教学不计时，可跳过；test-game / test-lessons"
+    },
+    "lessons": {
+      "score": 2,
+      "evidence": "02 / 03 位姿引导；test-lessons"
+    },
+    "rules": {
+      "score": 2,
+      "evidence": "开局前是否明确倒入、朝向、三星目标和罚时规则"
+    },
+    "relearn": {
+      "score": 0,
+      "evidence": "已看过教学后，是否有明确入口重新练习操作"
+    },
+    "keyboardCopy": {
+      "score": 0,
+      "evidence": "键盘使用者是否收到对应的教学说明"
+    },
+    "multitouch": {
+      "score": 2,
+      "evidence": "独立方向盘与踏板、额外手指和取消事件；test-input-browser"
+    },
+    "capture": {
+      "score": 2,
+      "evidence": "丢失 pointer capture 后释放并回正；test-input"
+    },
+    "blur": {
+      "score": 2,
+      "evidence": "按住前进后窗口失焦，必须暂停、释放输入并冻结计时"
+    },
+    "chord": {
+      "score": 2,
+      "evidence": "左右键交替按住，释放左键仍须保持右转"
+    },
+    "pause": {
+      "score": 2,
+      "evidence": "暂停、选关取消保持位姿和时间；test-dialogs"
+    },
+    "heading": {
+      "score": 2,
+      "evidence": "错误朝向及倒入条件已有独立反馈；test-game"
+    },
+    "partial": {
+      "score": 0,
+      "evidence": "车辆中心进框但车身越线时是否解释原因"
+    },
+    "hold": {
+      "score": 2,
+      "evidence": "停稳进度环和任务提示；test-game"
+    },
+    "advice": {
+      "score": 0,
+      "evidence": "结算是否根据本局表现给下一把的可执行建议"
+    },
+    "quietTimer": {
+      "score": 0,
+      "evidence": "剩余时间每 0.1 秒更新不应在 live region 持续播报"
+    },
+    "routes": {
+      "score": 2,
+      "evidence": "16 关连续驾驶模型路线；solve-missions"
+    },
+    "strict": {
+      "score": 2,
+      "evidence": "整车入框、严格小于 10°、倒入及两阶段规则；test-game"
+    },
+    "retry": {
+      "score": 2,
+      "evidence": "固定主线场地，重试不变；test-dialogs"
+    },
+    "gates": {
+      "score": 2,
+      "evidence": "12 个普通关不依赖关注，失败可重试；test-growth"
+    },
+    "rescue": {
+      "score": 2,
+      "evidence": "不自动消费、取消不扣额、后台冻结；test-share-timeout"
+    },
+    "records": {
+      "score": 2,
+      "evidence": "成绩、星级、最佳成绩和存档；test-storage / test-game"
+    },
+    "next": {
+      "score": 2,
+      "evidence": "按进度推荐可玩关，毕业继续自由挑战；test-lessons"
+    },
+    "variety": {
+      "score": 2,
+      "evidence": "三车型、16 关与随机场地，已有差异化路线证据"
+    },
+    "fun": {
+      "score": 1,
+      "evidence": "挑战、反馈、失败演出有设计基础；真实乐趣和长期留存未经玩家验证，固定仅 1/2"
+    },
+    "stars": {
+      "score": 2,
+      "evidence": "结算已有三星规则，开局前是否也可看到目标"
+    },
+    "assets": {
+      "score": 2,
+      "evidence": "本地资源与容器静态检查通过；npm run check"
+    },
+    "layout": {
+      "score": 2,
+      "evidence": "多尺寸本地布局测试与截图；test-layout / test-device-preview"
+    },
+    "storage": {
+      "score": 2,
+      "evidence": "缓存损坏、不可用及迁移场景；test-storage"
+    },
+    "browser": {
+      "score": 2,
+      "evidence": "现代 Chromium 交互回归；不是旧 WebView 或容器验收"
+    },
+    "devices": {
+      "score": 0,
+      "evidence": "平台模拟器、Android / iOS 真机及 Chrome 61 未实测，固定 0/2"
+    }
+  },
+  "dimensions": {
+    "上手": 6,
+    "操控": 10,
+    "反馈": 4,
+    "公平": 10,
+    "耐玩": 9,
+    "稳定": 8
+  },
+  "players": [
+    {
+      "name": "首次接触停车游戏",
+      "scenario": "三步教学与第 01 关",
+      "weights": [
+        30,
+        20,
+        25,
+        10,
+        5,
+        10
+      ],
+      "score": 7.05
+    },
+    {
+      "name": "触屏休闲玩家",
+      "scenario": "方向盘与踏板同时按住",
+      "weights": [
+        20,
+        30,
+        20,
+        10,
+        10,
+        10
+      ],
+      "score": 7.7
+    },
+    {
+      "name": "桌面键盘玩家",
+      "scenario": "方向键交替与松键",
+      "weights": [
+        15,
+        40,
+        15,
+        10,
+        10,
+        10
+      ],
+      "score": 8.2
+    },
+    {
+      "name": "频繁切换窗口玩家",
+      "scenario": "按住踏板后离开窗口",
+      "weights": [
+        10,
+        25,
+        15,
+        25,
+        5,
+        20
+      ],
+      "score": 8.25
+    },
+    {
+      "name": "小屏幕玩家",
+      "scenario": "320×568 选关与驾驶",
+      "weights": [
+        20,
+        25,
+        20,
+        10,
+        5,
+        20
+      ],
+      "score": 7.55
+    },
+    {
+      "name": "容易受挫的新手",
+      "scenario": "失败后理解原因并重试",
+      "weights": [
+        25,
+        15,
+        25,
+        20,
+        10,
+        5
+      ],
+      "score": 7.3
+    },
+    {
+      "name": "追求三星玩家",
+      "scenario": "开局目标、碰撞与成绩",
+      "weights": [
+        10,
+        20,
+        25,
+        20,
+        20,
+        5
+      ],
+      "score": 7.8
+    },
+    {
+      "name": "货车驾驶爱好者",
+      "scenario": "长车转向、窄门与侧方",
+      "weights": [
+        10,
+        30,
+        15,
+        25,
+        15,
+        5
+      ],
+      "score": 8.45
+    },
+    {
+      "name": "回流自由挑战玩家",
+      "scenario": "重学操作、换车型和随机挑战",
+      "weights": [
+        15,
+        20,
+        10,
+        10,
+        35,
+        10
+      ],
+      "score": 8.25
+    },
+    {
+      "name": "关注稳定性的玩家",
+      "scenario": "存档、平台失败和暂停恢复",
+      "weights": [
+        10,
+        20,
+        15,
+        20,
+        5,
+        30
+      ],
+      "score": 8.05
+    }
+  ],
+  "mean": 7.86,
+  "threshold": 9.5,
+  "passed": false
+}
