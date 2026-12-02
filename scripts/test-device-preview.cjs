@@ -41,20 +41,35 @@ const base=process.env.GAME_URL || 'http://127.0.0.1:4173';
    for(const frame of page.frames().slice(1)){
     const geometry=await frame.evaluate(()=>{
      const rect=selector=>{const r=document.querySelector(selector).getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,height:r.height};};
-     return {wheel:rect('.wheel'),pad:rect('#wheelPad'),gas:rect('#gas'),brake:rect('#brake'),speed:rect('#speedMeter'),label:rect('.pedal-zone .control-label'),hint:rect('#rightThumbHint .thumb-hint-label'),brand:rect('.brand'),mission:rect('#mission'),height:innerHeight};
+     return {wheel:rect('.wheel'),pad:rect('#wheelPad'),gas:rect('#gas'),brake:rect('#brake'),speed:rect('#speedMeter'),label:rect('.pedal-zone .control-label'),hint:rect('#rightThumbHint .thumb-hint-label'),brand:rect('.brand'),mission:rect('#mission'),back:rect('#levelSelectButton'),sound:rect('#soundToggle'),pause:rect('#pauseButton'),timer:rect('#timerBox'),width:innerWidth,height:innerHeight};
     });
     assert(geometry.label.right+4<=geometry.speed.x,'speed label clears the meter');
     assert(geometry.brake.bottom+5<=geometry.hint.y,'gesture copy clears pedal and shadow');
     assert(geometry.wheel.y>=geometry.pad.y&&geometry.wheel.bottom<=geometry.pad.bottom,'wheel fits touch area');
     assert(geometry.gas.height>=44&&geometry.brake.height>=44,'pedals retain touch target height');
-    assert(geometry.hint.bottom<=geometry.height-Number(safe.split(',')[1]),'gesture copy stays inside safe area');
-    assert(geometry.brand.bottom+4<=geometry.mission.y,'header lines have breathing room');
+    assert(geometry.hint.bottom<=geometry.height-Number(safe.split(',')[1]),'gesture copy stays inside safe area '+safe+' '+JSON.stringify(geometry));
+    assert(Math.abs(geometry.sound.x+geometry.pause.right-geometry.width)<1,'sound and pause center together');
+    assert(geometry.back.right<geometry.sound.x&&geometry.pause.right<geometry.timer.x,'first-row actions have room');
+    assert(geometry.timer.bottom+4<=geometry.mission.y,'timer and task row do not touch');
+    if(geometry.brand.right>0){
+     assert(geometry.brand.x===geometry.back.x&&geometry.brand.right+4<=geometry.mission.x,'course badge starts below the back button and clears the task');
+    }
    }
   }
   await page.locator('#scene').selectOption('select');await ready();
   for(const frame of page.frames().slice(1)){
    const geometry=await frame.evaluate(()=>({button:document.querySelector('#startButton').getBoundingClientRect().bottom,width:innerWidth,height:innerHeight}));
    assert(geometry.button<=geometry.height-34,'campaign start button is visible above bottom safe area: '+JSON.stringify(geometry));
+  }
+  await page.locator('#scene').selectOption('gift');await ready();
+  for(const frame of page.frames().slice(1)){
+   await frame.locator('#skinGiftOverlay.is-visible').waitFor({state:'visible'});
+   assert(await frame.getByRole('button',{name:'关闭皮肤福利'}).isVisible());
+   assert(await frame.locator('#clubHome').isVisible());
+   assert(await frame.evaluate(() => ['#closeSkinGift', '#claimSkinGift'].every(selector => {
+    const box = document.querySelector(selector).getBoundingClientRect();
+    return box.top >= 59 + 8 && box.bottom <= innerHeight - 34 - 10;
+   })), 'both dialog actions fit inside the simulated safe area');
   }
   assert.equal(await page.locator('#screens').evaluate(el=>el.scrollWidth>el.clientWidth),false,'six devices wrap without clipping the last one');
   for(const scene of ['share-success','share-failed']){

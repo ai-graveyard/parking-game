@@ -14,6 +14,7 @@ const base = process.env.GAME_URL || 'http://127.0.0.1:4173';
     for (const [width, height] of [[320, 568], [390, 844], [430, 932]]) {
       const context = await browser.newContext({ viewport: { width, height }, hasTouch: true });
       await context.addInitScript(() => {
+        window.xhs = {launchOptions:{miniToolEnv:{buildVersion:9450000}},miniTool:{}};
         localStorage.setItem('parking-game.intro.v1', 'true');
         localStorage.setItem('parking-game.sound.v1', '0');
       });
@@ -28,6 +29,7 @@ const base = process.env.GAME_URL || 'http://127.0.0.1:4173';
         ) });
       });
       await page.goto(base);
+      await page.locator('[data-journey="campaign"]').click();
       await page.locator('#startButton').click();
       await page.waitForFunction(() => window.__inputQA.game.state === 'playing');
       await page.waitForFunction(() => {
@@ -92,12 +94,42 @@ const base = process.env.GAME_URL || 'http://127.0.0.1:4173';
       assert.equal(await page.evaluate(() => window.__inputQA.input.gas), true);
       await touch('touchEnd', []);
       const pedalExtra = { id: 4, x: pedal.x + 8, y: pedal.y + 8 };
+      await page.waitForFunction(() => window.__inputQA.input.steer === 0);
       await touch('touchStart', [pedal]);
+      await touch('touchMove', [{ ...pedal, x: pedal.x - 35 }]);
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      assert(await page.evaluate(() => {
+        const input = window.__inputQA.input;
+        return input.gas && input.steerPointer === null && input.steer === 0;
+      }), 'a sliding pedal finger only controls speed');
+      await touch('touchMove', [pedal]);
       await touch('touchStart', [pedal, pedalExtra]);
       await touch('touchEnd', [pedalExtra]);
       assert.equal(await page.evaluate(() => window.__inputQA.input.gas), true);
       await touch('touchCancel', []);
       assert.equal(await page.evaluate(() => window.__inputQA.input.gas), false);
+      await page.evaluate(() => {
+        const g = window.__inputQA.game, spawn = g.layout.spawn;
+        Object.assign(g.car, {x:g.layout.lessonTurnX, y:spawn.y, angle:spawn.angle, speed:0});
+      });
+      async function holdLeftLock() {
+        await touch('touchStart', [{id:1,x:centerX+radius,y:centerY}]);
+        for (let step=1; step<=32; step++) {
+          const angle = -step*Math.PI/8;
+          await touch('touchMove', [{id:1,x:centerX+radius*Math.cos(angle),y:centerY+radius*Math.sin(angle)}]);
+        }
+        await page.waitForFunction(() => document.querySelector('#missionText').textContent.includes('左手别松'));
+      }
+      await holdLeftLock();
+      await touch('touchEnd', []);
+      await page.locator('#mission.is-early-release').waitFor();
+      assert.match(await page.locator('#missionText').textContent(), /方向盘松早了/);
+      const out = path.join(root,'dist/qa/lesson-feedback');
+      fs.mkdirSync(out,{recursive:true});
+      await page.screenshot({path:path.join(out,'early-release-'+width+'.png')});
+      await holdLeftLock();
+      await touch('touchEnd', []);
+      assert(await page.locator('#mission.is-early-release').isHidden());
       assert.deepEqual(errors, []);
       console.log(`PASS browser input ${width}x${height}: progressive left/right drag resistance, direct inward motion, real capture loss, auto-centering, extra fingers, independent wheel/pedal and touch cancellation`);
       await context.close();

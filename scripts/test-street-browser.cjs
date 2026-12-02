@@ -9,14 +9,16 @@ const fs=require('node:fs'), assert=require('node:assert/strict');
       const page=await browser.newPage({viewport:{width,height},hasTouch:true}), errors=[];
       page.on('pageerror',e=>errors.push(e.message));
       await page.addInitScript(()=>{
-        localStorage.setItem('parking-game.intro.v1','"1"'); localStorage.setItem('parking-game.sound.v1','"0"');
+        localStorage.setItem('mock-native:parking-game.skins.v1', JSON.stringify({championUnlocked:true, selected:'classic'}));
+        localStorage.setItem('mock-native:parking-game.intro.v1','"1"'); localStorage.setItem('mock-native:parking-game.sound.v1','"0"');
         window.xhs={launchOptions:{miniToolEnv:{buildVersion:9510000}},miniTool:{
-          getStorage:o=>o.success({data:null}),setStorage:o=>o.success({}),getFollowStatus:o=>o.success({follow_status:0}),
+          getStorage:o=>o.success({data:localStorage.getItem('mock-native:' + o.key)}),setStorage:o=>{localStorage.setItem('mock-native:' + o.key,o.data);o.success({errMsg:'setStorage:ok'});},getFollowStatus:o=>o.success({follow_status:0}),
         }};
       });
       await page.route('**/app.js?*',route=>route.fulfill({contentType:'text/javascript',body:fs.readFileSync('src/app.js','utf8').replace('  progress = cleanProgress(progress);',
         '  window.__streetQA = {game,input,update,draw,updatePlaying,updateStreet,streetTrafficBodies,streetWalkerBodies,streetCrossingGroup,streetSafetyBlocked,resize,buildShareImage};\n  progress = cleanProgress(progress);')}));
       await page.goto(process.env.GAME_URL || 'http://127.0.0.1:4173');
+      await page.locator('[data-journey="campaign"]').click();
       await page.locator('[data-chapter="1"]').click();
       assert.equal(await page.locator('#levelList [data-level]').count(),3);
       assert.match(await page.locator('#campaignProgress').innerText(),/12.*36/);

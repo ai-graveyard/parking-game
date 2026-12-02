@@ -10,7 +10,7 @@ async function fixture() {
   const t = harness({}, '', 'https:', paint, {now: Date.parse('2026-10-25T04:00:00Z'), xhs: {
     launchOptions: {miniToolEnv: {buildVersion: 9510000}}, miniTool: {
       getStorage: o => o.success({data: native[o.key] || null}),
-      setStorage: o => {native[o.key] = o.data; o.success({});},
+      setStorage: o => {native[o.key] = o.data; o.success({errMsg:'setStorage:ok'});},
       getFollowStatus: o => o.success({follow_status: 1}),
       writeTempFile: o => o.success({filePath: 'local-test.png'}),
       postNote: o => {note = o;},
@@ -77,12 +77,8 @@ async function fixture() {
       assert.equal(snapshot(t), rescue); assert.equal(JSON.stringify(t.dailyGrowth()), allowance);
       t.dispatch('#sceneReturnButton', 'click'); assert(visible(t, '#rescueOverlay'));
     }
-    const publishing = t.useOrShareRescue();
-    for (let i = 0; i < 20; i++) await Promise.resolve();
-    assert(t.getNote()); assert(t.elements.get('#rescueCloseButton').disabled);
-    t.dispatch('#rescueCloseButton', 'click'); assert(visible(t, '#rescueOverlay'), 'publishing guards the parent dialog');
-    t.getNote().fail({errCode: 20002}); await publishing;
-    assert(!t.dailyGrowth().earned); assert(!t.dailyGrowth().used);
+    assert.equal(t.getNote(), undefined, 'opening or closing rescue never opens the note editor');
+    assert(!t.dailyGrowth().used);
     t.dispatch('#rescueCloseButton', 'click'); t.dispatch('#sceneReturnButton', 'click');
     t.dispatch('#rescueDecline', 'click'); assert.equal(t.game.state, 'assessment');
     t.game.state = 'failed'; t.showResult(false);

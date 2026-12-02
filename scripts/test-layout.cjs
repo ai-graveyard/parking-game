@@ -11,7 +11,7 @@ for (const [width, height] of [[320,568],[375,667],[360,800],[390,844],[412,915]
     const basePlayTop = (height <= 670 ? 114 : 118) + safeTop;
     t.elements.get('#game').style.setProperty = (key,value) => { properties[key] = value; };
     t.elements.get('#controls').offsetHeight = controlsHeight;
-    t.elements.get('#mission').getBoundingClientRect = () => ({bottom:basePlayTop-8});
+    t.elements.get('#drivingHud').getBoundingClientRect = () => ({bottom:basePlayTop-8});
     t.setSize(width,height);
     for (let id=1;id<=t.levels.length;id++) {
       t.applyLevel(id);
@@ -30,49 +30,60 @@ for (const [width, height] of [[320,568],[375,667],[360,800],[390,844],[412,915]
 }
 console.log('PASS packed layout: 6 sizes × 3 safe areas × 12 courses, compact middle gaps, balanced outer space, proportional/stable scene');
 
-for (const [titleRight, subtitleTop, expectedShift] of [[124,60,0],[124,48,6],[150,48,40]]) {
-  const t=harness(), properties={};
-  t.elements.get('#game').style.setProperty=(key,value)=>{properties[key]=value;};
-  const element=(rect)=>({offsetWidth:rect.right-rect.left,getBoundingClientRect:()=>rect});
-  const texts=[element({left:14,right:titleRight,top:14,bottom:44}),element({left:14,right:190,top:subtitleTop,bottom:subtitleTop+22})];
-  const buttons=[element({left:141,right:173,top:14,bottom:46}),element({left:179,right:211,top:14,bottom:46}),element({left:217,right:249,top:14,bottom:46})];
-  t.sandbox.document.querySelectorAll=selector=>selector==='.brand-title, .brand-kicker'?texts:selector==='.hud-actions button'?buttons:[];
-  t.sandbox.document.querySelector('.hud-actions').getBoundingClientRect=()=>({left:141,right:249});
-  t.game.layout=t.projectMap(t.makeMap());
-  assert.equal(parseFloat(properties['--brand-shift']),expectedShift,'move the entire brand only as far as the buttons require');
-  const shifted=texts.map(el=>{const r=el.getBoundingClientRect();return {...r,top:r.top+expectedShift,bottom:r.bottom+expectedShift};});
-  for(const text of shifted)for(const button of buttons.map(el=>el.getBoundingClientRect())){
-    assert(text.right+8<=button.left||text.left-8>=button.right||text.top>=button.bottom+8||text.bottom<=button.top-8,'title and subtitle leave a clear button target');
-  }
-}
-console.log('PASS HUD clearance: clear text stays put, nearby subtitle moves slightly, overlapping title moves the full text group below buttons');
-
-{
-  const t=harness(), properties={}, gameEl=t.elements.get('#game');
-  gameEl.style.setProperty=(key,value)=>{properties[key]=value;};
-  const actions={left:141,right:249};
-  const title={offsetWidth:136,classList:{contains:name=>name==='brand-title'},getBoundingClientRect:()=>({left:14,right:gameEl.classList.contains('is-compact-brand')?114:150,top:14,bottom:44})};
-  const subtitle={offsetWidth:176,getBoundingClientRect:()=>({left:14,right:190,top:48,bottom:70})};
-  const buttons=[0,1,2].map(i=>({offsetWidth:32,getBoundingClientRect:()=>({left:actions.left+i*38,right:actions.left+i*38+32,top:14,bottom:46})}));
-  t.sandbox.document.querySelectorAll=selector=>selector==='.brand-title, .brand-kicker'?[title,subtitle]:selector==='.hud-actions button'?buttons:[];
-  t.sandbox.document.querySelector('.hud-actions').getBoundingClientRect=()=>actions;
-  t.projectMap(t.makeMap());
-  assert(gameEl.classList.contains('is-compact-brand'),'shrink both labels when the title cannot fit beside buttons');
-  assert.equal(parseFloat(properties['--brand-shift']),6,'compact text avoids the large downward move');
-  actions.left=200;actions.right=308;
-  t.projectMap(t.makeMap());
-  assert(!gameEl.classList.contains('is-compact-brand'),'restore normal font sizes when more space becomes available');
-  assert.equal(parseFloat(properties['--brand-shift']),0);
-}
-console.log('PASS adaptive brand size: shrink before moving, restore full size when space returns');
-
 {
   const t=harness();
   t.setSize(320,568);
   t.elements.get('#controls').offsetHeight=212;
-  t.elements.get('#mission').getBoundingClientRect=()=>({bottom:205});
+  t.elements.get('#drivingHud').getBoundingClientRect=()=>({bottom:205});
   const layout=t.projectMap(t.makeMap());
-  assert(layout.playTop>=213,'stacked title and safe area leave the scene below the mission line');
+  assert(layout.playTop>=213,'HUD and safe area leave room for both header rows');
   assert(layout.roadTop>=213&&layout.scale>0,'the compact scene remains visible');
 }
-console.log('PASS full small-screen title: stacked header plus safe area never overlaps the scene');
+console.log('PASS short-screen HUD and safe area never overlap the scene');
+
+(async () => {
+  const capsule = {left:300, right:380, bottom:96, width:80, height:32};
+  const back = {left:8, right:48, bottom:85, width:40, height:40};
+  for (const [version, rect, expected] of [[9550000,capsule,102],[9550000,{...capsule,width:0},91],[9540000,capsule,91]]) {
+    const t = harness({}, '', 'https:', null, {xhs:{
+      launchOptions:{miniToolEnv:{buildVersion:version}},
+      miniTool:{getWindowInfo(o) {
+        o.success({windowHeight:844,safeArea:{top:44,bottom:810},menuButtons:{capsule:rect,back}});
+      }}
+    }});
+    const game = t.elements.get('#game'), properties = {};
+    game.getBoundingClientRect = () => ({left:0,right:390,width:390,height:844});
+    game.style.setProperty = (key, value) => { properties[key] = value; };
+    await t.initializeStorage();
+    assert.equal(properties['--game-top-inset'], expected + 'px');
+  }
+  console.log('PASS native window geometry: full capsule, invalid capsule fallback, older client buttons');
+
+  let viewportHeight = 844;
+  let reportedHeight = 844;
+  const t = harness({}, '', 'https:', null, { xhs: {
+    launchOptions: { miniToolEnv: { buildVersion: 9550000 } },
+    miniTool: { getWindowInfo(options) {
+      options.success({ windowHeight: reportedHeight, safeArea: { top: 44, bottom: reportedHeight - 34 } });
+    } }
+  } });
+  const game = t.elements.get('#game');
+  const properties = new Map();
+  game.getBoundingClientRect = () => ({ left: 0, right: 390, width: 390, height: viewportHeight });
+  game.style.setProperty = (key, value) => properties.set(key, value);
+  game.style.removeProperty = key => properties.delete(key);
+  await t.initializeStorage();
+  assert.equal(properties.get('--game-safe-bottom'), '34px');
+
+  viewportHeight = 750;
+  t.resize();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(properties.has('--game-top-inset'), false, 'stale native geometry clears on resize');
+  assert.equal(properties.has('--game-safe-bottom'), false, 'a previous window height cannot replace the CSS fallback');
+
+  reportedHeight = viewportHeight;
+  t.dispatch('document', 'visibilitychange');
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(properties.get('--game-safe-bottom'), '34px', 'returning to the tool refreshes the safe area');
+  console.log('PASS native insets: stale resize results yield to CSS until the current geometry arrives');
+})().catch(error => { console.error(error); process.exitCode = 1; });

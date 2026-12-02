@@ -3,32 +3,59 @@
 
   const canvas = document.querySelector("#gameCanvas");
   let ctx = canvas.getContext("2d");
+  const ROAD_SURFACE = "#939b98";
   const gameEl = document.querySelector("#game");
+  const drivingHud = document.querySelector("#drivingHud");
   const timerEl = document.querySelector("#timer");
   const timerBox = document.querySelector("#timerBox");
   const difficultyBadge = document.querySelector("#difficultyBadge");
+  const detourHint = document.querySelector("#detourHint");
+  let detourGuideOn = true;
+  detourHint.addEventListener("click", function () {
+    detourGuideOn = !detourGuideOn;
+    detourHint.setAttribute("aria-pressed", String(detourGuideOn));
+  });
   const missionEl = document.querySelector("#mission");
   const missionText = document.querySelector("#missionText");
   const controlsEl = document.querySelector("#controls");
   const wheelPad = document.querySelector("#wheelPad");
   const wheelEl = document.querySelector("#wheel");
   const steerReadout = document.querySelector("#steerReadout");
+  const turnWheelCue = document.querySelector("#turnWheelCue");
+  const turnWheelFill = document.querySelector("#turnWheelFill");
+  const turnWheelLabel = document.querySelector("#turnWheelLabel");
   const speedMeter = document.querySelector("#speedMeter");
   const speedValue = document.querySelector("#speedValue");
+  const pedalMotion = document.querySelector("#pedalMotion");
   const gasButton = document.querySelector("#gas");
   const brakeButton = document.querySelector("#brake");
   const toastEl = document.querySelector("#toast");
   const startOverlay = document.querySelector("#startOverlay");
+  const clubHome = document.querySelector("#clubHome");
+  const setupScreen = document.querySelector("#setupScreen");
+  const quickPlay = document.querySelector("#quickPlay");
+  const clubSound = document.querySelector("#clubSound");
+  const clubRewardButton = document.querySelector("#clubRewardButton");
+  const viewGift = document.querySelector("#viewGift");
   const skinOverlay = document.querySelector("#skinOverlay");
   const skinGiftOverlay = document.querySelector("#skinGiftOverlay");
-  let entryGiftChecked = false;
-  let entryGiftPending = false;
-  let entryGiftDismissed = false;
+  const skinGiftClose = document.querySelector("#closeSkinGift");
+  let skinGiftOrigin = null;
+  const resultSkinGift = document.querySelector("#resultSkinGift");
   const openSkinsButton = document.querySelector("#openSkins");
-  const classicSkinButton = document.querySelector("#useClassicSkin");
-  const pandaSkinButton = document.querySelector("#usePandaSkin");
+  const CAR_SKINS = {
+    classic: { name: "经典橙红", art: "car", card: document.querySelector("#classicSkinCard"), button: document.querySelector("#useClassicSkin") },
+    panda: { name: "奶油熊猫", art: "carPanda", color: "#fff0d2", card: document.querySelector("#pandaSkinCard"), button: document.querySelector("#usePandaSkin") },
+    champion: { name: "黑金冠军", art: "carChampion", color: "#292a29", card: document.querySelector("#championSkinCard"), button: document.querySelector("#useChampionSkin") }
+  };
   const SKIN_KEY = "parking-game.skins.v1";
   const SKIN_HINT_KEY = "parking-game.skin-hint.v1";
+  let platformVersion = clientVersion(window.xhs && window.xhs.launchOptions);
+  const MIN_CLIENT_VERSION = {
+    getStorage: 9460, setStorage: 9460, getWindowInfo: 9490, interactionOpenApi: 9490, vibrateShort: 9500,
+    getFollowStatus: 9510, addCloudStorage: 9510, queryCloudStorage: 9510,
+    submitScore: 9510, getRankList: 9510, getMyRank: 9510, rewardAuthor: 9533
+  };
   let skinHintSeen = readData(SKIN_HINT_KEY, false) === true;
   let skins = cleanSkins(readData(SKIN_KEY, {}));
   let skinMessage = "";
@@ -36,10 +63,10 @@
   const startButtonLabel = document.querySelector("#startButtonLabel");
   const startRecord = document.querySelector("#startRecord");
   const posterCard = document.querySelector(".poster-card");
-  const howTo = document.querySelector("#howTo");
   const recordGrid = document.querySelector("#recordGrid");
   const modeButtons = [...document.querySelectorAll(".mode-option")];
   const difficultyButtons = [...document.querySelectorAll(".difficulty-option")];
+  const liveStars = document.querySelector("#liveStars");
   const timerLabel = document.querySelector("#timerLabel");
   const resultOverlay = document.querySelector("#resultOverlay");
   const resultCard = document.querySelector("#resultCard");
@@ -47,11 +74,17 @@
   const resultTitle = document.querySelector("#resultTitle");
   const resultCopy = document.querySelector("#resultCopy");
   const resultStars = document.querySelector("#resultStars");
+  const rewardSeal = document.querySelector("#rewardSeal");
+  const pendingResultCues = new Set();
   const resultTime = document.querySelector("#resultTime");
   const resultPenalty = document.querySelector("#resultPenalty");
   const resultHits = document.querySelector("#resultHits");
   const resultScrapes = document.querySelector("#resultScrapes");
   const resultRecord = document.querySelector("#resultRecord");
+  const authorRewardButton = document.querySelector("#authorRewardButton");
+  const authorRewardStatus = document.querySelector("#authorRewardStatus");
+  const authorRewardButtons = [clubRewardButton, authorRewardButton];
+  let authorRewardPending = false;
   const nextLevel = document.querySelector("#nextLevel");
   const nextLevelTitle = document.querySelector("#nextLevelTitle");
   const nextLevelCopy = document.querySelector("#nextLevelCopy");
@@ -74,6 +107,10 @@
   let suspendedRun = null;
   const pauseButton = document.querySelector("#pauseButton");
   const pauseOverlay = document.querySelector("#pauseOverlay");
+  const drivingHelpOverlay = document.querySelector("#drivingHelpOverlay");
+  const drivingHelpButton = document.querySelector("#openDrivingHelp");
+  const touchHelpButton = document.querySelector("#touchHelpButton");
+  const keyboardHelpButton = document.querySelector("#keyboardHelpButton");
   const pauseCloseButton = document.querySelector("#pauseCloseButton");
   const startCloseButton = document.querySelector("#startCloseButton");
   const rescueCloseButton = document.querySelector("#rescueCloseButton");
@@ -82,7 +119,12 @@
   const sceneReturn = document.querySelector("#sceneReturn");
   const sceneReturnCopy = document.querySelector("#sceneReturnCopy");
   const sceneReturnButton = document.querySelector("#sceneReturnButton");
+  const contactTimeline = document.querySelector("#contactTimeline");
+  const contactTimes = ["#contactEarlier", "#contactLater", "#contactInstant"].map(id => document.querySelector(id));
+  let reviewPose = null;
   const failureActions = document.querySelector("#failureActions");
+  const skipFailureButton = document.querySelector("#skipFailureButton");
+  const retryAssessmentButton = document.querySelector("#retryAssessmentButton");
   let dismissedOverlay = null;
   const pauseSummary = document.querySelector("#pauseSummary");
   const continueButton = document.querySelector("#continueButton");
@@ -92,8 +134,13 @@
   const shareXhsButton = document.querySelector("#shareXhsButton");
   const shareXhsLabel = document.querySelector("#shareXhsLabel");
   const shareStatus = document.querySelector("#shareStatus");
+  const resultShare = document.querySelector("#resultShare");
+  const resultComment = document.querySelector("#resultComment");
+  const shareCommentButton = document.querySelector("#shareCommentButton");
+  const shareCommentStatus = document.querySelector("#shareCommentStatus");
   let lastShareDataUrl = "";
   let shareBusy = false;
+  let commentSharePending = null;
   const NOTE_PUBLISH_MAX_WAIT = 180000;
   const NOTE_PUBLISH_RETURN_WAIT = 15000;
   const rotateOverlay = document.querySelector("#rotateOverlay");
@@ -125,6 +172,8 @@
   const PARKING_HELP_DURATION = 5;
   const PARKING_HELP_HIGHLIGHT_DURATION = 2.5;
   const ALIGN_TOLERANCE = 10 * Math.PI / 180;
+  const FIRST_TURN_BEFORE_LINE = 8;
+  const FIRST_TURN_PAST_LINE = 16;
   const IMPACT_PENALTY = 2;
   const STORE_KEY = "parking-game.records.v1";
   const SOUND_KEY = "parking-game.sound.v1";
@@ -136,21 +185,16 @@
   const LEGACY_PROGRESS_KEY = "parking-game.campaign.v2";
   const FREE_KEY = "parking-game.free.v2";
   const CHALLENGE_SETUP_KEY = "parking-game.challenge-setup.v1";
-  // All twelve courses are available without following the author.
   const ALL_LEVELS_OPEN = true;
-  const BONUS_LEVELS = [];
   const GROWTH_KEY = "parking-game.growth.v1";
   let growth = cleanGrowth(readData(GROWTH_KEY, {}));
   let growthReady = false;
-  let followChecking = BONUS_LEVELS.length > 0 && Boolean(xhsMiniTool());
+  let followChecking = false;
   let followSupported = false;
   let followStatus = -1;
   let followBusy = false;
   let followRefresh = null;
-  let rescueBusy = false;
-  let rescueMessage = "";
-  let rescuePublishState = "idle";
-  let rescueBusyLabel = "";
+  let resultGiftCheck = 0;
   const rescueOverlay = document.querySelector("#rescueOverlay");
   const rescueAction = document.querySelector("#rescueAction");
   const rescueDecline = document.querySelector("#rescueDecline");
@@ -160,11 +204,13 @@
   // Painted-body frames exclude mirrors and tires; every sprite draws uniformly.
   const VEHICLE_ART = {
     car: { src: "./assets/vehicles/mirror-car.png", body: {"x": 1.948003, "y": 23.863031, "width": 764.103995, "height": 365.250476}, tires: { axles: [192, 604], top: 16, bottom: 397, width: 18 }, image: null },
-    carPanda: { src: "./assets/vehicles/panda-car-cream.png", body: { x: 1, y: 22, width: 766, height: 369 }, tires: { axles: [192, 604], top: 16, bottom: 397, width: 18 }, image: null },
-    van: { src: "./assets/vehicles/seam-van.png?v=opaque-roof-20261026", body: {"x": 0.285714, "y": 17.714286, "width": 511.142857, "height": 198.571429}, tires: { axles: [124, 380], top: 11, bottom: 220, width: 14 }, image: null },
-    truck: { src: "./assets/vehicles/mirror-truck.png", body: {"x": 0.37555, "y": 21.030807, "width": 767.2489, "height": 221.574572}, tires: { axles: [102, 310, 521], top: 16, bottom: 251, width: 20 }, image: null },
+    carPanda: { src: "./assets/vehicles/panda-car-cream.png", body: { x: 4, y: 24, width: 761, height: 363 }, tires: { axles: [190, 607], top: 16, bottom: 396, width: 18 }, image: null },
+    carChampion: { src: "./assets/vehicles/champion-car-black-gold.webp", body: { x: 4, y: 26, width: 761, height: 336 }, tires: { axles: [197, 613], top: 16, bottom: 372, width: 18 }, image: null },
+    van: { src: "./critical/seam-van.png", body: { x: 3, y: 20, width: 507, height: 195 }, tires: { axles: [123, 379], top: 12, bottom: 222, width: 14 }, image: null },
+    truck: { src: "./critical/mirror-truck.png", body: { x: 7, y: 23, width: 755, height: 218 }, tires: { axles: [106, 311, 518], top: 16, bottom: 248, width: 20 }, image: null },
   };
   const BRAKE_SKID_SPEED_RATIO = 0.70;
+  const RING_VISIBLE_PROGRESS = 0.02;
   const MAX_SKID_SAMPLES = 480;
   // Local effect sprites; ratios describe the trimmed transparent images.
   const ASSESSMENT_ART = {
@@ -173,45 +219,44 @@
     van: { src: "./assets/effects/flat-van.png", ratio: 158 / 384, image: null },
     truck: { src: "./assets/effects/flat-truck.png", ratio: 169 / 512, image: null },
   };
-  if (typeof Image !== "undefined") {
-    Object.keys(ASSESSMENT_ART).forEach(function (name) {
-      const image = new Image();
-      image.src = ASSESSMENT_ART[name].src;
-      ASSESSMENT_ART[name].image = image;
+  function loadSprite(art) {
+    if (art && !art.image && typeof Image !== "undefined") {
+      art.image = new Image();
+      art.image.src = art.src;
+    }
+  }
+
+  function loadPanelImages(selector) {
+    document.querySelectorAll(selector + " img[data-src]").forEach(function (image) {
+      image.src = image.dataset.src;
+      image.removeAttribute("data-src");
     });
   }
   const CAR_PAINTS = [
-    { art: "carBlue", color: "#658fc0", file: "blue", src: "./assets/vehicles/mirror-car-blue.png", body: {"x": 1.954198, "y": 19.053435, "width": 764.091603, "height": 378.625954} },
-    { art: "carSage", color: "#91a77c", file: "sage", src: "./assets/vehicles/mirror-car-sage.png", body: {"x": 1.994805, "y": 17.953247, "width": 764.01039, "height": 367.044156} },
-    { art: "carCream", color: "#e8cf86", file: "cream", src: "./assets/vehicles/mirror-car-cream.png", body: {"x": 1.976834, "y": 19.274131, "width": 764.046332, "height": 372.138996} },
-    { art: "carLavender", color: "#a58cbb", file: "lavender", src: "./assets/vehicles/mirror-car-lavender.png", body: {"x": 1.957935, "y": 19.089866, "width": 764.08413, "height": 376.902486} },
+    { art: "carBlue", color: "#658fc0", file: "blue", src: "./assets/vehicles/mirror-car-blue.png" },
+    { art: "carSage", color: "#91a77c", file: "sage", src: "./assets/vehicles/mirror-car-sage.png" },
+    { art: "carCream", color: "#e8cf86", file: "cream", src: "./assets/vehicles/mirror-car-cream.png" },
+    { art: "carLavender", color: "#a58cbb", file: "lavender", src: "./assets/vehicles/mirror-car-lavender.png" },
   ];
   const NEIGHBOR_PAINTS = {
     car: CAR_PAINTS,
     van: [
-      {"art": "vanBlue", "color": "#658fc0", "src": "./assets/vehicles/seam-van-blue.png", "body": {"x": 0.285396, "y": 17.979933, "width": 511.714604, "height": 198.635452}},
-      {"art": "vanSage", "color": "#91a77c", "src": "./assets/vehicles/seam-van-sage.png", "body": {"x": 0.285237, "y": 18.255153, "width": 511.714763, "height": 198.239554}},
-      {"art": "vanLavender", "color": "#a58cbb", "src": "./assets/vehicles/seam-van-lavender.png?v=opaque-roof-20261026", "body": {"x": 0.570792, "y": 17.979933, "width": 510.858417, "height": 197.779264}},
+      {"art": "vanBlue", "color": "#658fc0", "src": "./assets/vehicles/seam-van-blue.png"},
+      {"art": "vanSage", "color": "#91a77c", "src": "./assets/vehicles/seam-van-sage.png"},
+      {"art": "vanLavender", "color": "#a58cbb", "src": "./assets/vehicles/seam-van-lavender.png"},
     ],
     truck: [
-      {"art": "truckCoral", "color": "#d66b56", "src": "./assets/vehicles/mirror-truck-coral.png", "body": {"x": 1.50736, "y": 22.233562, "width": 765.36212, "height": 220.074583}},
-      {"art": "truckSage", "color": "#91a77c", "src": "./assets/vehicles/mirror-truck-sage.png", "body": {"x": 1.133858, "y": 21.543307, "width": 765.732283, "height": 222.992126}},
-      {"art": "truckOchre", "color": "#d6ae55", "src": "./assets/vehicles/mirror-truck-ochre.png", "body": {"x": 1.516288, "y": 21.98618, "width": 764.967423, "height": 222.894373}},
+      {"art": "truckCoral", "color": "#d66b56", "src": "./assets/vehicles/mirror-truck-coral.png"},
+      {"art": "truckSage", "color": "#91a77c", "src": "./assets/vehicles/mirror-truck-sage.png"},
+      {"art": "truckOchre", "color": "#d6ae55", "src": "./assets/vehicles/mirror-truck-ochre.png"},
     ],
   };
   Object.keys(NEIGHBOR_PAINTS).forEach(function (type) {
     NEIGHBOR_PAINTS[type].forEach(function (paint) {
       VEHICLE_ART[paint.art] = { src: paint.src,
-        body: paint.body, image: null };
+        body: VEHICLE_ART[type].body, image: null };
     });
   });
-  if (typeof Image !== "undefined") {
-    Object.keys(VEHICLE_ART).forEach(function (type) {
-      const image = new Image();
-      image.src = VEHICLE_ART[type].src;
-      VEHICLE_ART[type].image = image;
-    });
-  }
   const journeyButtons = [...document.querySelectorAll("[data-journey]")];
   const vehicleButtons = [...document.querySelectorAll("[data-vehicle]")];
   const campaignPanel = document.querySelector("#campaignPanel");
@@ -225,27 +270,45 @@
   mergeRecordSets(progress, migrateLegacyProgress(readData(LEGACY_PROGRESS_KEY, {})));
   let freeRecords = cleanFreeRecords(readData(FREE_KEY, {}));
   let selectedChapter = 0;
-  let platformVersion = 0;
   let platformStorage = false;
   let storageQueue = Promise.resolve();
   const loadedStorageKeys = new Set();
   const loadingStorageKeys = new Map();
   const changedStorageKeys = new Set();
+  const pendingStorage = new Map();
+  const migrationConflicts = new Map();
+  const MIGRATION_KEY = "parking-game.browser-migration.v1";
+  let migrationCheck = null;
+  let initialReadsComplete = false;
   const DIFF_ORDER = ["easy", "hard", "hell"];
   const RANK_BOARDS = { car: 1, van: 2, truck: 3, overall: 4 };
   const RANK_VEHICLES = ["car", "van", "truck"];
   let overallScoreQueue = Promise.resolve();
-  let overallPending = null;
+  const RANK_COLLECTION = "challenge_bests_v2";
+  const rankCache = new Map();
   const leaderboardOverlay = document.querySelector("#leaderboardOverlay");
+  const courseRulesOverlay = document.querySelector("#courseRulesOverlay");
+  const courseRulesButton = document.querySelector("#setupRules");
   const challengeRulesOverlay = document.querySelector("#challengeRulesOverlay");
   const challengeRulesButton = document.querySelector("#challengeRulesButton");
-  let parkingRulesOrigin = null;
+  let activeRulesOverlay = null;
+  const rankPodium = document.querySelector("#rankPodium");
+  const rankScroll = document.querySelector("#rankScroll");
   const rankList = document.querySelector("#rankList");
   const rankStatus = document.querySelector("#rankStatus");
   const rankMine = document.querySelector("#rankMine");
   const rankRefresh = document.querySelector("#rankRefresh");
-  const rankMore = document.querySelector("#rankMore");
-  const ranking = { vehicle: "car", period: "all", view: "public", sequence: 0, rows: [], visible: 20, denied: false, origin: null, focus: null, pending: null };
+  const rankDetails = document.querySelector("#rankDetails");
+  const rankDetailsToggle = document.querySelector("#rankDetailsToggle");
+  const CHALLENGE_CAP = { easy: 60, hard: 80, hell: 100 };
+  let homeRankView = null;
+  let homeRankRequest = 0;
+  let hasOverallRank = false;
+  let homeChaseScores = null;
+  let setupChaseGoal = null;
+  const chaseButton = document.querySelector("#chaseRank");
+  const homeNextChallenge = document.querySelector("#homeNextChallenge");
+  const ranking = { vehicle: "car", period: "all", view: "public", sequence: 0, rows: [], denied: false, origin: null, focus: null, pending: null };
 
   const MODES = {
     reverse: {
@@ -346,6 +409,8 @@
     timeLeft: DIFFICULTIES.easy.time,
     elapsed: 0,
     parkingHelp: { shown: false, timeLeft: 0, highlightLeft: 0, message: "", stage: "" },
+    correctionWait: 0,
+    correction: null,
     bonusTime: 0,
     rescueUsed: false,
     rescueSnapshot: null,
@@ -356,6 +421,8 @@
     hits: 0,
     scrapes: 0,
     stableTime: 0,
+    skidCueCooldown: 0,
+    ringCueCooldown: 0,
     collisionCooldown: 0,
     scrapeCooldown: 0,
     penaltyGrace: 0,
@@ -367,16 +434,32 @@
     recoil: { vx: 0, vy: 0 },
     skidMarks: [],
     driveDirection: -1,
-    park: { inside: false, aligned: false, stopped: false, wrongDirection: false },
+    park: { inside: false, aligned: false, stopped: false, wrongDirection: false, outsideCorners: 0 },
     wrongDirectionWarned: false,
+    firstBayReached: false,
+    rearEntryHintUntil: null,
     lastRun: null,
-    guide: { active: false, step: 0, holdTimer: 0 },
+    guide: { active: false, step: 0, holdTimer: 0, firstDrive: "", earlyRelease: "ready" },
+    contactHistory: [],
     successFx: 0,
     failureFx: null,
     playerMarker: { introLeft: PLAYER_MARKER_DELAY, idleTime: 0, bobTime: 0 },
   };
 
+  function clientVersion(options) {
+    const build = options && options.miniToolEnv && options.miniToolEnv.buildVersion;
+    if ((typeof build !== "number" && typeof build !== "string") || !/^[1-9]\d{6,}$/.test(String(build))) return 0;
+    return Number.isSafeInteger(Number(build)) ? Math.floor(Number(build) / 1000) : 0;
+  }
+  function supportsLegacyStorage() {
+    return platformVersion > 0 && platformVersion < 9460 && Boolean(xhsMiniTool());
+  }
+  function readBrowserSave(key) {
+    const raw = window.localStorage.getItem(key);
+    return raw === null ? null : parseSave(key, raw);
+  }
   function readData(key, fallback) {
+    if (!supportsLegacyStorage()) return fallback;
     try { const value = JSON.parse(window.localStorage.getItem(key)); return value === null ? fallback : value; } catch (_) { return fallback; }
   }
   function cleanChallengePreference(value) {
@@ -391,6 +474,10 @@
   }
   function validEntry(entry) {
     return entry && typeof entry === "object" && Number.isFinite(entry.clears) && entry.clears >= 0 && Number.isFinite(entry.bestStars) && entry.bestStars >= 0 && entry.bestStars <= 3 && (entry.bestTime === null || Number.isFinite(entry.bestTime));
+  }
+  function validClear(run) {
+    return run && Number.isFinite(run.at) && run.at > 0 && Number.isFinite(run.netTime) && run.netTime >= 0 &&
+      Number.isInteger(run.hits) && run.hits >= 0 && Number.isInteger(run.scrapes) && run.scrapes >= 0;
   }
   function cleanProgress(value) {
     const clean = {};
@@ -419,20 +506,20 @@
   }
   function canPlayLevel(id) {
     return Number.isInteger(id) && id >= 1 && id <= LEVELS.length &&
-      (ALL_LEVELS_OPEN || id <= unlockedLevel()) && !bonusLocked(id);
-  }
-  function bonusLocked(id) {
-    if (BONUS_LEVELS.indexOf(id) < 0 || growth.unlocked || (progress[id] && progress[id].clears > 0)) return false;
-    return followChecking || (followSupported && followStatus !== 1 && followStatus !== 2);
+      (ALL_LEVELS_OPEN || id <= unlockedLevel());
   }
   function nextPlayableLevel(id) {
-    return LEVELS.find(function (level) { return level.id > id && canPlayLevel(level.id); }) || null;
+    const pending = LEVELS.filter(level => canPlayLevel(level.id) && (!progress[level.id] || !progress[level.id].clears));
+    return pending.find(level => level.id > id) || pending[0] || null;
   }
   function currentLevel() { return game.journey === "campaign" ? LEVELS[game.levelId - 1] : null; }
+  function challengeTimeLimit(vehicle, difficulty) {
+    const multiplier = vehicle === "truck" ? 1.8 : vehicle === "van" ? 1.35 : 1;
+    return Math.round(DIFFICULTIES[difficulty].time * multiplier);
+  }
   function currentRules() {
     const mission = currentLevel();
-    const multiplier = game.vehicle === "truck" ? 1.8 : game.vehicle === "van" ? 1.35 : 1;
-    const time = Math.round(DIFFICULTIES[game.difficulty].time * multiplier);
+    const time = challengeTimeLimit(game.vehicle, game.difficulty);
     return Object.assign({}, mission || { starTime: Math.round(time * 0.48) }, { time: mission ? mission.time : time });
   }
   function challengeLabel(run) {
@@ -446,26 +533,24 @@
       else {
         current[id] = Object.assign({}, old, { clears: Math.max(old.clears, next.clears), plays: Math.max(old.plays || 0, next.plays || 0), bestStars: Math.max(old.bestStars, next.bestStars), bestTime: old.bestTime === null ? next.bestTime : next.bestTime === null ? old.bestTime : Math.min(old.bestTime, next.bestTime) });
         if (Number.isFinite(next.bestScore)) current[id].bestScore = Math.max(Number.isFinite(old.bestScore) ? old.bestScore : 0, next.bestScore);
+        if (validClear(next.lastClear) && (!validClear(old.lastClear) || next.lastClear.at > old.lastClear.at)) current[id].lastClear = next.lastClear;
       }
     });
   }
   function mergeNativeStorage(key, remote) {
     if (key === GROWTH_KEY) {
-      const saved = cleanGrowth(remote || {});
+      const saved = cleanGrowth(remote);
       const current = dailyGrowth();
-      growth.unlocked = growth.unlocked || saved.unlocked;
-      if (saved.day === current.day) {
-        growth.earned = current.earned || saved.earned;
-        growth.used = current.used || saved.used;
-        growth.offered = current.offered || saved.offered;
-      }
+      current.unlocked = current.unlocked || saved.unlocked;
+      current.used = current.used || saved.used;
+      current.offered = current.offered || saved.offered;
     } else if (key === SKIN_HINT_KEY) {
       skinHintSeen = skinHintSeen || remote === true;
       renderSkinHint();
     } else if (key === SKIN_KEY && remote) {
       const saved = cleanSkins(remote);
       const selected = changedStorageKeys.has(key) ? skins.selected : saved.selected;
-      skins = cleanSkins({ pandaUnlocked: skins.pandaUnlocked || saved.pandaUnlocked, selected: selected });
+      skins = cleanSkins({ championUnlocked: skins.championUnlocked || saved.championUnlocked, selected: selected });
       renderSkins();
     } else if (key === LEGACY_PROGRESS_KEY) mergeRecordSets(progress, migrateLegacyProgress(remote));
     else if (key === PROGRESS_KEY) mergeRecordSets(progress, cleanProgress(remote));
@@ -474,9 +559,9 @@
       challengePreference = cleanChallengePreference(remote);
       if (game.journey === "free" && game.state === "ready") { applyChallengePreference(); resetGame(false); }
     }
-    else if (key === STORE_KEY && remote) records = Object.assign({}, records, remote);
-    else if (key === SOUND_KEY && remote !== null && !changedStorageKeys.has(key)) { soundEnabled = remote !== 0 && remote !== "0"; syncSoundToggle(); }
-    else if (key === INTRO_KEY && remote) nativeIntroSeen = true;
+    else if (key === STORE_KEY && remote) mergeRecordSets(records, cleanRecords(remote));
+    else if (key === SOUND_KEY && remote !== null && !changedStorageKeys.has(key)) { soundEnabled = remote !== 0 && remote !== "0" && remote !== false; syncSoundToggle(); }
+    else if (key === INTRO_KEY && (remote === true || remote === 1 || remote === "1")) nativeIntroSeen = true;
   }
   function currentStorageValue(key, fallback) {
     if (key === PROGRESS_KEY) return progress;
@@ -485,20 +570,107 @@
     if (key === GROWTH_KEY) return dailyGrowth();
     if (key === SKIN_KEY) return skins;
     if (key === SKIN_HINT_KEY) return skinHintSeen;
+    if (key === STORE_KEY) return records;
+    if (key === INTRO_KEY) return nativeIntroSeen ? "1" : "0";
+    if (key === SOUND_KEY) return soundEnabled ? "1" : "0";
     return fallback;
+  }
+  async function readNativeSave(key) {
+    const res = await withTimeout(callMiniTool("getStorage", { key: key }), 4000);
+    if (res && (res.data === null || res.data === "")) return null;
+    if (!res || typeof res.data !== "string") throw new Error("invalid storage response");
+    return parseSave(key, res.data);
+  }
+  function parseSave(key, raw) {
+    const value = JSON.parse(raw);
+    if (key === MIGRATION_KEY || key === SKIN_HINT_KEY) {
+      if (typeof value === "boolean") return value;
+    } else if (key.startsWith(MIGRATION_KEY + ".")) {
+      if (value === true || (value && typeof value.expected === "string")) return value;
+    } else if (key === INTRO_KEY || key === SOUND_KEY) {
+      if ([false, true, 0, 1, "0", "1"].includes(value)) return value;
+    } else if (value && typeof value === "object" && !Array.isArray(value)) {
+      if (![LEGACY_PROGRESS_KEY, PROGRESS_KEY, FREE_KEY, STORE_KEY].includes(key) ||
+          Object.keys(value).every(id => validEntry(value[id]))) return value;
+    }
+    throw new Error("invalid saved value");
+  }
+  function browserMigrationDone() {
+    if (!migrationCheck) {
+      migrationCheck = readNativeSave(MIGRATION_KEY).then(value => value === true).catch(function (error) {
+        migrationCheck = null;
+        throw error;
+      });
+    }
+    return migrationCheck;
+  }
+  async function writeNativeSave(key, data) {
+    const result = await withTimeout(callMiniTool("setStorage", { key: key, data: data }), 4000);
+    if (!result || result.errMsg !== "setStorage:ok") throw new Error("storage write was not confirmed");
+  }
+  async function writeAndVerifyMigration(key, value) {
+    const data = JSON.stringify(value);
+    await writeNativeSave(key, data);
+    if (JSON.stringify(await readNativeSave(key)) !== data) throw new Error("migration verification failed");
+  }
+  async function finishBrowserMigration() {
+    if (!initialReadsComplete || migrationConflicts.size || await browserMigrationDone()) return;
+    await writeAndVerifyMigration(MIGRATION_KEY, true);
+    migrationCheck = Promise.resolve(true);
+  }
+  async function legacySave(key, includeBrowser) {
+    const legacy = includeBrowser ? readBrowserSave(key) : null;
+    if (key === PROGRESS_KEY) {
+      let old = await readNativeSave(LEGACY_PROGRESS_KEY);
+      if (old === null && includeBrowser) old = readBrowserSave(LEGACY_PROGRESS_KEY);
+      if (old === null && legacy === null) return null;
+      const merged = cleanProgress(legacy);
+      mergeRecordSets(merged, migrateLegacyProgress(old));
+      return merged;
+    }
+    if (legacy === null) return null;
+    if (key === FREE_KEY) return cleanFreeRecords(legacy);
+    if (key === STORE_KEY) return cleanRecords(legacy);
+    if (key === SKIN_KEY) return cleanSkins(legacy);
+    if (key === GROWTH_KEY) return cleanGrowth(legacy);
+    if (key === CHALLENGE_SETUP_KEY) return cleanChallengePreference(legacy);
+    return legacy;
+  }
+  async function restoreNativeSave(key) {
+    const remote = await readNativeSave(key);
+    const browserDone = await browserMigrationDone();
+    const journalKey = MIGRATION_KEY + "." + key;
+    const journal = browserDone ? true : await readNativeSave(journalKey);
+    const pending = journal && journal !== true;
+    if (remote !== null && !pending) { mergeNativeStorage(key, remote); return; }
+
+    // Stage historical data separately so a conflicting native preference or score remains authoritative.
+    const candidate = pending ? parseSave(key, journal.expected) : await legacySave(key, !journal);
+    if (candidate === null) return;
+    const expected = JSON.stringify(candidate);
+    if (!browserDone && !pending) await writeAndVerifyMigration(journalKey, {expected:expected});
+    const latest = await readNativeSave(key);
+    const actual = JSON.stringify(latest);
+    if (latest !== null && actual !== expected) {
+      // A single unexpected response does not prove the write settled. Adopt only a stable native value.
+      if (JSON.stringify(await readNativeSave(key)) !== actual) throw new Error("unstable migration read");
+      mergeNativeStorage(key, latest);
+      migrationConflicts.set(key, actual);
+      return;
+    }
+    if (latest === null) {
+      if (remote !== null) throw new Error("native save disappeared");
+      await writeAndVerifyMigration(key, candidate);
+    }
+    mergeNativeStorage(key, candidate);
+    if (!browserDone) await writeNativeSave(journalKey, "true");
   }
   function loadNativeStorageKey(key) {
     if (loadedStorageKeys.has(key)) return Promise.resolve(null);
     if (loadingStorageKeys.has(key)) return loadingStorageKeys.get(key);
-    const request = withTimeout(callMiniTool("getStorage", { key: key }), 4000).then(async function (res) {
-      const remote = res && res.data ? JSON.parse(res.data) : null;
-      // A missing v3 save is migrated only after the old native save is read.
-      // If either read fails, leave both native keys untouched and retry on save.
-      if (key === PROGRESS_KEY && remote === null) await loadNativeStorageKey(LEGACY_PROGRESS_KEY);
-      mergeNativeStorage(key, remote);
+    const request = restoreNativeSave(key).then(function () {
       loadedStorageKeys.add(key);
       loadingStorageKeys.delete(key);
-      return remote;
     }).catch(function (err) {
       loadingStorageKeys.delete(key);
       throw err;
@@ -507,87 +679,118 @@
     return request;
   }
   function saveData(key, value) {
-    const data = JSON.stringify(value);
     changedStorageKeys.add(key);
     if (platformStorage) {
       storageQueue = storageQueue.then(async function () {
         // Never replace an unread native record with an incomplete in-memory copy.
         // A failed read is retried on the next save; other keys remain independent.
         if (!loadedStorageKeys.has(key)) await loadNativeStorageKey(key);
-        await withTimeout(callMiniTool("setStorage", { key: key, data: JSON.stringify(currentStorageValue(key, value)) }), 4000);
+        const current = currentStorageValue(key, value);
+        if (migrationConflicts.has(key)) {
+          // A real subsequent user change, verified against Storage, supersedes the abandoned import.
+          if (JSON.stringify(current) === migrationConflicts.get(key)) return;
+          await writeAndVerifyMigration(key, current);
+          await writeNativeSave(MIGRATION_KEY + "." + key, "true");
+          migrationConflicts.delete(key);
+          await finishBrowserMigration();
+        } else await writeNativeSave(key, JSON.stringify(current));
       }).catch(function () { showToast("进度暂未保存，本次仍可继续游玩", 2); });
-    } else {
-      try { window.localStorage.setItem(key, data); } catch (_) { showToast("进度暂未保存，本次仍可继续游玩", 2); }
-    }
+    } else if (supportsLegacyStorage()) {
+      try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (_) { showToast("进度暂未保存，本次仍可继续游玩", 2); }
+    } else if (!growthReady) pendingStorage.set(key, value);
+    else showToast("进度暂未保存，本次仍可继续游玩", 2);
   }
   async function initializeStorage() {
     const api = xhsMiniTool();
     try {
-      let opts = window.xhs && window.xhs.launchOptions;
-      if (!(opts && opts.miniToolEnv && opts.miniToolEnv.buildVersion) && api && typeof api.getLaunchOptions === "function") opts = await withTimeout(callMiniTool("getLaunchOptions", {}), 4000);
-      platformVersion = Math.floor(Number(opts && opts.miniToolEnv && opts.miniToolEnv.buildVersion) / 1000) || 0;
+      const asyncVersion = !platformVersion && api && typeof api.getLaunchOptions === "function";
+      if (asyncVersion) platformVersion = clientVersion(await withTimeout(callMiniTool("getLaunchOptions", {}), 4000));
+      const rewardAvailable = authorRewardAvailable();
+      clubRewardButton.hidden = !rewardAvailable;
+      gameEl.classList.toggle("has-author-reward", rewardAvailable);
       platformStorage = platformVersion >= 9460 && api && typeof api.getStorage === "function" && typeof api.setStorage === "function";
+      const keys = [GROWTH_KEY, PROGRESS_KEY, FREE_KEY, STORE_KEY, SOUND_KEY, INTRO_KEY, CHALLENGE_SETUP_KEY, SKIN_KEY, SKIN_HINT_KEY];
       if (platformStorage) {
-        for (const key of [GROWTH_KEY, PROGRESS_KEY, FREE_KEY, STORE_KEY, SOUND_KEY, INTRO_KEY, CHALLENGE_SETUP_KEY, SKIN_KEY, SKIN_HINT_KEY]) {
-          try {
-            const remote = await loadNativeStorageKey(key);
-            const local = readData(key, null);
-            if (remote === null && local !== null) saveData(key, currentStorageValue(key, local));
-          } catch (_) { showToast("进度读取暂不可用，可继续游玩", 2); }
-        }
-        saveData(PROGRESS_KEY, progress);
+        const restored = await Promise.all(keys.map(async function (key) {
+          try { await loadNativeStorageKey(key); return true; }
+          catch (_) { return false; }
+        }));
+        initialReadsComplete = !restored.includes(false);
+        if (!initialReadsComplete) showToast("进度读取暂不可用，可继续游玩", 2);
+        else await finishBrowserMigration();
+      } else if (asyncVersion && supportsLegacyStorage()) {
+        mergeNativeStorage(LEGACY_PROGRESS_KEY, readData(LEGACY_PROGRESS_KEY, null));
+        keys.forEach(key => mergeNativeStorage(key, readData(key, null)));
       }
     } catch (_) { showToast("进度读取暂不可用，可继续游玩", 2); }
     refreshWindowInfo();
     growthReady = true;
-    // A tap during native initialization must also survive the next launch.
-    if (skinHintSeen) saveData(SKIN_HINT_KEY, true);
+    pendingStorage.forEach((value, key) => saveData(key, currentStorageValue(key, value)));
+    pendingStorage.clear();
+    syncHomeRank();
+    if (leaderboardOverlay.classList.contains("is-visible") && (ranking.view === "personal" || !rankAvailable())) loadLeaderboard();
     await refreshFollowStatus();
+    if (resultOverlay.classList.contains("is-visible")) refreshResultSkinGift();
     if (game.state === "ready") syncSetupUi();
     renderGrowthActions();
     renderSkins();
   }
   let nativeIntroSeen = false;
   function feedback(type) {
-    if (platformVersion >= 9500 && xhsCan("vibrateShort")) callMiniTool("vibrateShort", { type: type || "medium" }).catch(function () {});
+    if (xhsCan("vibrateShort")) callMiniTool("vibrateShort", { type: type || "medium" }).catch(function () {});
   }
 
   /* ---------------- 小轿车皮肤 ---------------- */
   function cleanSkins(value) {
     value = value && typeof value === "object" ? value : {};
-    const unlocked = value.pandaUnlocked === true;
-    return { pandaUnlocked: unlocked, selected: unlocked && value.selected === "panda" ? "panda" : "classic" };
+    const championUnlocked = value.championUnlocked === true;
+    const selected = value.selected === "panda" || (championUnlocked && value.selected === "champion") ? value.selected : "classic";
+    return { championUnlocked: championUnlocked, selected: selected };
   }
   function playerVehicleArt() {
-    return game.vehicle === "car" && skins.pandaUnlocked && skins.selected === "panda" ? "carPanda" : game.vehicle;
+    return game.vehicle === "car" ? CAR_SKINS[skins.selected].art : game.vehicle;
   }
   function playerVehicleColor() {
-    return playerVehicleArt() === "carPanda" ? "#fff0d2" : VEHICLES[game.vehicle].color;
+    return (game.vehicle === "car" && CAR_SKINS[skins.selected].color) || VEHICLES[game.vehicle].color;
   }
   function renderSkinHint() {
-    const visible = growthReady && !skinHintSeen;
+    const visible = growthReady && !skinHintSeen && !canShowGarageGift();
     document.querySelector("#skinFirstHint").hidden = !visible;
-    posterCard.classList.toggle("has-skin-hint", visible);
   }
   function renderSkins() {
+    if (skinOverlay.classList.contains("is-visible")) loadPanelImages("#skinOverlay");
     renderSkinHint();
     renderSkinGift();
-    const panda = skins.selected === "panda" && skins.pandaUnlocked;
-    document.querySelector("#currentSkinPreview").src = VEHICLE_ART[panda ? "carPanda" : "car"].src;
-    openSkinsButton.setAttribute("aria-label", "我的小车，当前皮肤：" + (panda ? "奶油熊猫" : "经典橙红"));
-    document.querySelector("#classicSkinCard").classList.toggle("is-equipped", !panda);
-    document.querySelector("#pandaSkinCard").classList.toggle("is-equipped", panda);
-    classicSkinButton.setAttribute("aria-pressed", String(!panda));
-    pandaSkinButton.setAttribute("aria-pressed", String(panda));
-    classicSkinButton.textContent = panda ? "使用" : "使用中";
-    classicSkinButton.disabled = followBusy;
-    pandaSkinButton.disabled = followBusy || (!skins.pandaUnlocked && (!growthReady || followChecking || !followSupported));
-    pandaSkinButton.textContent = panda ? "使用中" : skins.pandaUnlocked ? "使用" : followBusy ? "正在领取…" : !growthReady || followChecking ? "确认中…" : !followSupported ? "暂不可领取" : followStatus === -1 ? "重新确认" : followStatus === 1 || followStatus === 2 ? "领取并使用" : "关注领取";
-    document.querySelector("#pandaSkinNote").textContent = skins.pandaUnlocked ? "已拥有，随时换上" : "关注作者，领取皮肤";
-    document.querySelector("#skinStatus").textContent = skinMessage || (!growthReady ? "正在读取你的小车…" : !skins.pandaUnlocked && !followSupported ? "请在小红书 9.51 及以上版本领取。" : !skins.pandaUnlocked && followChecking ? "正在确认关注状态…" : !skins.pandaUnlocked && followStatus === -1 ? "关注状态暂未确认，可点击重新确认。" : game.vehicle !== "car" ? "当前是大车关卡，皮肤将在驾驶小轿车时使用。" : "选择喜欢的小车，出发吧。");
+    const offer = canOfferSkinGift();
+    const showGarageGift = canShowGarageGift();
+    document.querySelector("#garageGiftHint").hidden = !showGarageGift;
+    viewGift.hidden = !offer;
+    if (!offer) resultSkinGift.hidden = true;
+    const current = CAR_SKINS[skins.selected];
+    const locked = !skins.championUnlocked;
+    document.querySelector("#skinCollection").textContent = "已收集 " + (locked ? 2 : 3) + " / 3 款";
+    document.querySelector("#currentSkinPreview").src = VEHICLE_ART[current.art].src;
+    openSkinsButton.setAttribute("aria-label", "我的车库，当前皮肤：" + current.name + (showGarageGift ? "，可查看关注礼" : ""));
+    Object.keys(CAR_SKINS).forEach(function (id) {
+      const skin = CAR_SKINS[id];
+      const equipped = id === skins.selected;
+      skin.card.classList.toggle("is-equipped", equipped);
+      skin.button.setAttribute("aria-pressed", String(equipped));
+      skin.button.disabled = followBusy;
+      skin.button.textContent = equipped ? "使用中" : "使用";
+    });
+    if (locked) {
+      const button = CAR_SKINS.champion.button;
+      button.disabled = followBusy || !growthReady || followChecking || !followSupported;
+      button.textContent = followBusy ? "正在领取…" : !growthReady || followChecking ? "确认中…" : !followSupported ? "暂不可领取" : followStatus === -1 ? "重新确认" : followStatus === 1 || followStatus === 2 ? "领取并使用" : "核验领取";
+    }
+    document.querySelector("#garageFollowCue").hidden = !locked || !canShowGarageGift() || followChecking || followStatus === 1 || followStatus === 2;
+    document.querySelector("#championSkinNote").textContent = !locked ? "已拥有，随时换上" :
+      followStatus === 1 || followStatus === 2 ? "可以直接领取并换上。" : !followSupported ? "可在右上角「更多」关注作者。当前环境暂时无法核验领取。" : "点右上角「更多」关注作者，再回来核验领取。";
+    document.querySelector("#skinStatus").textContent = skinMessage || (!growthReady ? "正在读取你的小车…" : locked && !followSupported ? "当前环境无法核验关注状态。" : locked && followChecking ? "正在确认关注状态…" : locked && followStatus === -1 ? "关注状态暂未确认，可点击重新确认。" : game.vehicle !== "car" ? "当前是大车关卡，皮肤将在驾驶小轿车时使用。" : "选择喜欢的小车，出发吧。");
   }
   async function openSkins() {
-    if (game.state !== "ready" || !startOverlay.classList.contains("is-visible") || shareBusy || rescueBusy || followBusy) return;
+    if (game.state !== "ready" || !startOverlay.classList.contains("is-visible") || shareBusy || followBusy) return;
     skinMessage = "";
     startOverlay.classList.remove("is-visible");
     skinOverlay.classList.add("is-visible");
@@ -601,83 +804,118 @@
     await refreshFollowStatus();
   }
   function closeSkins() {
-    if (!skinOverlay.classList.contains("is-visible")) return;
+    if (followBusy || !skinOverlay.classList.contains("is-visible")) return;
     skinOverlay.classList.remove("is-visible");
     skinOverlay.setAttribute("aria-hidden", "true");
     startOverlay.classList.add("is-visible");
     focusRevealedOverlay(startOverlay, openSkinsButton);
   }
   function equipSkin(id) {
-    if (followBusy || (id !== "classic" && id !== "panda") || (id === "panda" && !skins.pandaUnlocked)) return;
+    if (followBusy || !Object.prototype.hasOwnProperty.call(CAR_SKINS, id) || (id === "champion" && !skins.championUnlocked)) return;
     skins.selected = id;
     saveData(SKIN_KEY, skins);
-    skinMessage = "已换上" + (id === "panda" ? "奶油熊猫" : "经典橙红") + (game.vehicle !== "car" ? "，驾驶小轿车时生效。" : "，准备出发！");
+    skinMessage = "已换上" + CAR_SKINS[id].name + (game.vehicle !== "car" ? "，驾驶小轿车时生效。" : "，准备出发！");
     renderSkins();
+    if (game.state === "ready") syncSetupUi();
     closeSkins();
   }
-  async function claimPandaSkin() {
-    if (followBusy || followChecking || !growthReady) return;
+  async function claimChampionSkin() {
     const fromGift = skinGiftOverlay.classList.contains("is-visible");
-    if (skins.pandaUnlocked && !fromGift) { equipSkin("panda"); return; }
-    if (!followSupported) return;
+    if (skins.championUnlocked && !fromGift) { equipSkin("champion"); return; }
+    if (followBusy || followChecking || !growthReady || !followSupported) return;
     skinMessage = "";
-    if (followStatus === -1) {
-      await refreshFollowStatus(true);
-      if (followStatus === -1) return;
-    }
     followBusy = true;
     renderSkins();
     try {
-      if (followStatus !== 1 && followStatus !== 2) {
-        const res = await callMiniTool("followAuthor", {});
-        followStatus = res && [0, 1, 2].indexOf(res.follow_status) >= 0 ? res.follow_status : -1;
+      await refreshFollowStatus(true);
+      if (skinGiftOrigin === resultOverlay && followStatus !== 0) {
+        ++resultGiftCheck;
+        resultSkinGift.hidden = true;
       }
       if (followStatus === 1 || followStatus === 2) {
-        skins.pandaUnlocked = true;
-        skins.selected = "panda";
+        skins.championUnlocked = true;
+        skins.selected = "champion";
         saveData(SKIN_KEY, skins);
+        if (!growth.unlocked) {
+          growth.unlocked = true;
+          persistGrowth();
+        }
         await storageQueue;
-        skinMessage = "奶油熊猫已领取并换上，出发吧！";
-      } else skinMessage = "暂未确认关注成功，皮肤还未领取，可重新确认。";
+        skinMessage = "黑金冠军已领取并换上，出发吧！";
+      } else skinMessage = followStatus === 0 ? "请先在右上角“更多”关注作者，再回来核验。" : "暂时无法确认关注状态，请稍后重试。";
     } catch (err) {
-      skinMessage = err && err.errCode === 20002 ? "已取消领取，随时可以再来。" : err && err.errCode === 15404 ? "今日关注引导次数已达上限，请明天再来。" : "领取暂未完成，请稍后重试。";
+      skinMessage = "领取暂未完成，请稍后重试。";
     } finally {
       followBusy = false;
       renderSkins();
       if (game.state === "ready") syncSetupUi();
       if (fromGift) {
-        if (skins.pandaUnlocked && (followStatus === 1 || followStatus === 2)) dismissSkinGift();
+        if (skins.championUnlocked && (followStatus === 1 || followStatus === 2)) dismissSkinGift();
         else if (skinGiftOverlay.classList.contains("is-visible")) focusRevealedOverlay(skinGiftOverlay, document.querySelector("#claimSkinGift"));
       }
-      if (skinOverlay.classList.contains("is-visible")) {
-        if (skins.pandaUnlocked) closeSkins();
-        else focusRevealedOverlay(skinOverlay, pandaSkinButton);
+      if (!fromGift && skinOverlay.classList.contains("is-visible")) {
+        if (skins.championUnlocked) closeSkins();
+        else focusRevealedOverlay(skinOverlay, CAR_SKINS.champion.button);
       }
     }
   }
 
   function renderSkinGift() {
+    const eligible = followStatus === 1 || followStatus === 2;
+    document.querySelector("#giftFollowCue").hidden = followChecking || eligible;
+    document.querySelector("#skinGiftCopy").textContent = eligible ? "可以直接领取，领取后自动换上黑金冠军。" : "点右上角「更多」，在作者旁点「关注」，再回到这里核验领取。";
+    skinGiftClose.disabled = followBusy;
     document.querySelector("#claimSkinGift").disabled = !growthReady || !followSupported || followBusy || followChecking;
-    document.querySelector("#claimSkinGiftLabel").textContent = followBusy ? "正在领取…" : "关注并领取";
-    document.querySelector("#skinGiftStatus").textContent = skinMessage || (followChecking ? "正在确认关注状态…" : followStatus === -1 ? "关注状态暂未确认，点击关注并领取可重试。" : "只换外观，停车手感一样。");
+    document.querySelector("#claimSkinGiftLabel").textContent = followBusy ? "正在领取…" : eligible ? "领取并使用" : "核验并领取";
+    document.querySelector("#skinGiftStatus").textContent = skinMessage || (!followSupported ? "当前客户端暂时无法核验，可关闭后继续停车。" : followChecking ? "正在确认关注状态…" : eligible ? "" : "已经关注？点下方核验领取。");
   }
-  function maybeShowSkinGift() {
-    if (!entryGiftPending || entryGiftDismissed || !growthReady || followChecking || followBusy || game.state !== "ready" || !startOverlay.classList.contains("is-visible")) return;
+  function canShowGarageGift() {
+    return growthReady && !skins.championUnlocked && loadedStorageKeys.has(SKIN_KEY) && platformVersion >= MIN_CLIENT_VERSION.getFollowStatus;
+  }
+  function canOfferSkinGift() {
+    return followSupported && canShowGarageGift();
+  }
+  async function readFollowStatus() {
+    try {
+      const res = await withTimeout(callMiniTool("getFollowStatus", {}), 6000);
+      if (!res || res.supported === false || (res.errCode && Number(res.errCode) !== 0) ||
+          (res.errMsg && res.errMsg !== "getFollowStatus:ok")) return -1;
+      return [0, 1, 2].indexOf(res.follow_status) >= 0 ? res.follow_status : -1;
+    } catch (_) { return -1; }
+  }
+  async function refreshResultSkinGift() {
+    const check = ++resultGiftCheck;
+    resultSkinGift.hidden = true;
+    if (!canOfferSkinGift() || document.hidden || !resultOverlay.classList.contains("is-visible")) return;
+    const status = await readFollowStatus();
+    if (check === resultGiftCheck && status === 0 && canOfferSkinGift() &&
+        !document.hidden && resultOverlay.classList.contains("is-visible")) resultSkinGift.hidden = false;
+  }
+  function openSkinGift(origin) {
+    if (origin === resultOverlay) followStatus = 0; // The result offer requires a confirmed non-follower.
+    skinGiftOrigin = origin;
     skinMessage = "";
-    startOverlay.classList.remove("is-visible");
+    origin.inert = true;
+    origin.setAttribute("aria-hidden", "true");
     skinGiftOverlay.classList.add("is-visible");
+    loadPanelImages("#skinGiftOverlay");
     skinGiftOverlay.setAttribute("aria-hidden", "false");
     renderSkinGift();
-    focusRevealedOverlay(skinGiftOverlay, document.querySelector("#claimSkinGift"));
+    focusRevealedOverlay(skinGiftOverlay, skinGiftClose);
   }
   function dismissSkinGift() {
-    entryGiftDismissed = true;
-    entryGiftPending = false;
-    if (!skinGiftOverlay.classList.contains("is-visible")) return;
+    if (followBusy) return;
+    if (!skinGiftOrigin) return;
+    const origin = skinGiftOrigin;
+    skinGiftOrigin = null;
     skinGiftOverlay.classList.remove("is-visible");
     skinGiftOverlay.setAttribute("aria-hidden", "true");
-    startOverlay.classList.add("is-visible");
-    focusRevealedOverlay(startOverlay, startButton);
+    origin.inert = false;
+    origin.setAttribute("aria-hidden", "false");
+    if (origin === resultOverlay && followStatus !== 0) resultSkinGift.hidden = true;
+    const back = origin === resultOverlay ? (resultSkinGift.hidden ? restartButton : resultSkinGift) :
+      origin === skinOverlay ? (viewGift.hidden ? document.querySelector("#closeSkins") : viewGift) : quickPlay;
+    focusRevealedOverlay(origin, back);
   }
 
   /* ---------------- 关注福利与每日救场 ---------------- */
@@ -689,7 +927,6 @@
     const today = beijingDay();
     const sameDay = value.day === today;
     return { unlocked: value.unlocked === true, day: today,
-      earned: sameDay && value.earned === true,
       used: sameDay && value.used === true,
       offered: sameDay && value.offered === true };
   }
@@ -704,11 +941,10 @@
   async function refreshFollowStatus(force) {
     if (followRefresh) return followRefresh;
     // Unknown version stays neutral until launch options / native storage finish.
-    if (!growthReady || followBusy) return;
-    followSupported = platformVersion >= 9510 && xhsCan("getFollowStatus") && xhsCan("followAuthor");
-    // One entry check, then refresh only for an explicit skin interaction.
-    const entryCheck = !entryGiftChecked && !entryGiftDismissed;
-    if (!followSupported || (!entryCheck && force !== true && !BONUS_LEVELS.length && !skinOverlay.classList.contains("is-visible") && !skinGiftOverlay.classList.contains("is-visible"))) {
+    if (!growthReady) return;
+    followSupported = xhsCan("getFollowStatus");
+    if (!followSupported) followStatus = -1;
+    if (!followSupported || (!force && !skinOverlay.classList.contains("is-visible") && !skinGiftOrigin)) {
       followChecking = false;
       renderSkins();
       if (game.state === "ready") syncSetupUi();
@@ -719,68 +955,29 @@
     if (game.state === "ready") syncSetupUi();
     followRefresh = (async function () {
       try {
-        const res = await withTimeout(callMiniTool("getFollowStatus", {}), 6000);
-        followStatus = res && [0, 1, 2].indexOf(res.follow_status) >= 0 ? res.follow_status : -1;
-        entryGiftChecked = true;
-        entryGiftPending = !entryGiftDismissed && followStatus === 0;
+        followStatus = await readFollowStatus();
         if (followStatus === 1 || followStatus === 2) {
           growth.unlocked = true;
           await persistGrowth();
         }
-      } catch (_) { followStatus = -1; entryGiftChecked = true; entryGiftPending = false; }
+      } catch (_) { followStatus = -1; }
       finally {
         followChecking = false;
         followRefresh = null;
-        if (followStatus === 1 || followStatus === 2) {
-          entryGiftPending = false;
-          if (skinGiftOverlay.classList.contains("is-visible")) dismissSkinGift();
-        }
         renderSkins();
         if (game.state === "ready") syncSetupUi();
       }
     })();
     return followRefresh;
   }
-  async function unlockBonus() {
-    if (followBusy || followChecking) return;
-    if (followStatus === -1) { await refreshFollowStatus(); return; }
-    if (!followSupported) return;
-    followBusy = true;
-    syncSetupUi();
-    try {
-      const res = await callMiniTool("followAuthor", {});
-      followStatus = res && [0, 1, 2].indexOf(res.follow_status) >= 0 ? res.follow_status : -1;
-      if (followStatus === 1 || followStatus === 2) {
-        growth.unlocked = true;
-        await persistGrowth();
-        showToast("额外挑战已解锁，开始挑战！", 2);
-      } else showToast("暂未确认关注成功，可重试或先玩其他课程", 2);
-    } catch (err) {
-      if (err && err.errCode === 15404) showToast("今日关注引导次数已达上限，先玩其他课程吧", 2);
-      else if (!(err && err.errCode === 20002)) showToast("关注暂未完成，可稍后重试", 2);
-    } finally {
-      followBusy = false;
-      syncSetupUi();
-    }
-  }
   function rescueSeconds() { return 30; }
   function canRescue() {
-    return !parkingRules().failOnContact && growthReady && xhsCan("postNote") && !dailyGrowth().used && !game.rescueUsed;
-  }
-  async function earnDailyRescue() {
-    const daily = dailyGrowth();
-    if (!daily.earned && !daily.used) {
-      daily.earned = true;
-      await persistGrowth();
-    }
-    renderGrowthActions();
+    return game.journey === "campaign" && !parkingRules().failOnContact && growthReady && !dailyGrowth().used && !game.rescueUsed;
   }
   function renderGrowthActions() {
-    const daily = dailyGrowth();
-    const eligible = canRescue();
-    resultRescueButton.hidden = !(game.lastRun && !game.lastRun.success && game.rescueSnapshot && eligible);
-    resultRescueButton.disabled = shareBusy || rescueBusy;
-    resultRescueButton.textContent = daily.earned ? "使用今日续时，返回现场 +" + rescueSeconds() + " 秒" : "分享笔记，返回现场 +" + rescueSeconds() + " 秒";
+    resultRescueButton.hidden = !(game.lastRun && !game.lastRun.success && game.rescueSnapshot && canRescue());
+    resultRescueButton.disabled = shareBusy;
+    resultRescueButton.textContent = "使用今日续时，返回现场 +" + rescueSeconds() + " 秒";
   }
   function clearRescueInputs() {
     input.gas = false; input.brake = false;
@@ -805,8 +1002,6 @@
     clearSceneView();
     if (markOffered) { dailyGrowth().offered = true; persistGrowth(); }
     game.state = "rescue";
-    rescueMessage = "";
-    rescuePublishState = "idle";
     clearRescueInputs();
     hideToast();
     resultOverlay.classList.remove("is-visible");
@@ -815,16 +1010,13 @@
     if (typeof rescueAction.focus === "function") rescueAction.focus();
   }
   function renderRescue() {
-    const daily = dailyGrowth();
-    rescueCopy.textContent = daily.used ? "今日续时已使用，明天再来挑战。" : daily.earned ? "今日续时已备好，可继续当前现场 +" + rescueSeconds() + " 秒。" : "今日首次分享笔记，可增加 " + rescueSeconds() + " 秒，继续当前挑战。";
-    rescueAction.textContent = rescueBusy ? rescueBusyLabel : daily.earned ? "使用续时 +" + rescueSeconds() + " 秒" : "分享笔记，续时 " + rescueSeconds() + " 秒";
-    rescueAction.classList.toggle("is-loading", rescueBusy);
-    rescueAction.setAttribute("aria-busy", String(rescueBusy));
-    rescueStatus.dataset.state = rescuePublishState;
-    rescueAction.disabled = rescueBusy || daily.used || game.state === "resuming";
-    rescueDecline.disabled = rescueBusy || game.state === "resuming";
-    rescueCloseButton.disabled = rescueBusy || game.state === "resuming";
-    const status = rescueMessage || "现场已暂停 · 每日一次 · 北京时间零点刷新";
+    const resuming = game.state === "resuming";
+    rescueCopy.textContent = dailyGrowth().used && !resuming ? "今日续时已使用，明天再来挑战。" : "可使用今日续时，继续当前现场 +" + rescueSeconds() + " 秒。";
+    rescueAction.textContent = "使用续时 +" + rescueSeconds() + " 秒";
+    rescueAction.disabled = resuming || !canRescue();
+    rescueDecline.disabled = resuming;
+    rescueCloseButton.disabled = resuming;
+    const status = resuming ? "准备继续 · " + Math.ceil(game.resumeCountdown) : "现场已暂停 · 每日一次 · 北京时间零点刷新";
     if (rescueStatus.textContent !== status) rescueStatus.textContent = status;
   }
   function restoreRescueScene() {
@@ -843,46 +1035,8 @@
     lastShareDataUrl = "";
     draw();
   }
-  function buildRescueImage() {
-    const board = document.createElement("canvas"); board.width = 720; board.height = 960;
-    const g = board.getContext("2d");
-    if (!g) return "";
-    g.fillStyle = "#f5f1df"; g.fillRect(0, 0, 720, 960);
-    g.strokeStyle = "#171815"; g.lineWidth = 10; g.strokeRect(5, 5, 710, 950);
-    g.fillStyle = "#171815"; g.textAlign = "left";
-    g.font = "900 44px 'PingFang SC', sans-serif"; g.fillText("会停车吗你", 36, 78);
-    g.font = "800 24px 'PingFang SC', sans-serif";
-    g.fillText(challengeLabel({ levelId: currentLevel() ? game.levelId : null, vehicle: game.vehicle, mode: game.mode, difficulty: game.difficulty }), 36, 126, 648);
-    blitPlayfield(g, 36, 158, 648, 420);
-    g.strokeRect(36, 158, 648, 420);
-    g.fillStyle = "#f3df42"; g.fillRect(36, 620, 648, 100);
-    g.fillStyle = "#171815"; g.font = "900 46px 'PingFang SC', sans-serif";
-    g.fillText("就差最后一把方向了", 54, 685, 610);
-    g.font = "800 30px 'PingFang SC', sans-serif"; g.fillText("挑战中 · 教练，再给几秒！", 36, 786);
-    g.font = "700 25px 'PingFang SC', sans-serif"; g.fillText("倒车入库 / 侧方停车 · 你能停进去吗？", 36, 870, 648);
-    return board.toDataURL("image/png");
-  }
-  async function useOrShareRescue() {
-    if (rescueBusy || shareBusy || game.state !== "rescue" || !canRescue()) return;
-    if (!dailyGrowth().earned) {
-      rescueBusy = true; setNotePublishState("rescue", "preparing");
-      try {
-        const dataUrl = buildRescueImage();
-        if (!dataUrl) throw new Error("image");
-        let path = "";
-        try { path = await writeShareTempFile(dataUrl); } catch (_) {}
-        await waitForNotePublish({
-          title: "就差最后一把方向了", pageType: "photo_publish",
-          content: "《会停车吗你》" + challengeLabel({ levelId: currentLevel() ? game.levelId : null, vehicle: game.vehicle, mode: game.mode, difficulty: game.difficulty }) + "，挑战还在继续！你能停进去吗？\n\n#会停车吗你 #停车游戏 #倒车入库",
-          mediaInfo: { image_resources: [{ url: path || dataUrl }] }
-        }, function (state, seconds) { setNotePublishState("rescue", state, seconds); });
-        setNotePublishState("rescue", "saving");
-        await earnDailyRescue();
-        setNotePublishState("rescue", "success");
-      } catch (err) { setNotePublishState("rescue", notePublishFailureState(err)); }
-      finally { rescueBusy = false; renderRescue(); }
-      return; // Explicit second click avoids unexpectedly restarting after app return.
-    }
+  function useRescue() {
+    if (shareBusy || game.state !== "rescue" || !canRescue()) return;
     const daily = dailyGrowth();
     daily.used = true;
     game.bonusTime = rescueSeconds();
@@ -895,7 +1049,6 @@
     clearRescueInputs();
     persistGrowth();
     renderRescue();
-    rescueStatus.textContent = "准备继续 · 3";
     updateHud();
   }
 
@@ -1003,45 +1156,17 @@
 
   function syncDifficultyBadge() {
     const mission = currentLevel();
-    difficultyBadge.textContent = mission ? String(mission.id).padStart(2, "0") + " " + mission.title + " · " + VEHICLES[game.vehicle].label : VEHICLES[game.vehicle].label + " · " + MODES[game.mode].label + " · " + DIFFICULTIES[game.difficulty].label;
-  }
-
-  function clearHudButtons() {
-    syncDifficultyBadge();
-    gameEl.style.setProperty("--brand-shift", "0px");
-    gameEl.classList.remove("is-compact-brand");
-    const textElements = Array.from(document.querySelectorAll(".brand-title, .brand-kicker"))
-      .filter(function (el) { return el.offsetWidth > 0; });
-    const buttonRects = Array.from(document.querySelectorAll(".hud-actions button"))
-      .filter(function (el) { return el.offsetWidth > 0; })
-      .map(function (el) { return el.getBoundingClientRect(); });
-    if (!textElements.length || !buttonRects.length) return;
-    // Reserve the full three-button row even while the pause button is hidden.
-    const actions = document.querySelector(".hud-actions").getBoundingClientRect();
-    const needsCompactText = textElements.some(function (el) {
-      const isTitle = el.classList && el.classList.contains("brand-title");
-      return (isTitle && el.getBoundingClientRect().right + 8 > actions.left) || el.scrollWidth > el.clientWidth;
-    });
-    if (needsCompactText) gameEl.classList.add("is-compact-brand");
-    const textRects = textElements.map(function (el) { return el.getBoundingClientRect(); });
-    const top = Math.min.apply(null, buttonRects.map(function (r) { return r.top; }));
-    const bottom = Math.max.apply(null, buttonRects.map(function (r) { return r.bottom; }));
-    let shift = 0;
-    textRects.forEach(function (r) {
-      if (r.right + 8 > actions.left && r.left - 8 < actions.right && r.bottom + 8 > top && r.top - 8 < bottom) {
-        shift = Math.max(shift, bottom + 8 - r.top);
-      }
-    });
-    if (shift > 0) gameEl.style.setProperty("--brand-shift", Math.ceil(shift) + "px");
+    difficultyBadge.textContent = mission
+      ? String(mission.id).padStart(2, "0") + " " + mission.title
+      : VEHICLES[game.vehicle].label + " · " + MODES[game.mode].short + " · " + DIFFICULTIES[game.difficulty].label;
   }
 
   function playAreaTop() {
     const gameRect = gameEl.getBoundingClientRect();
-    const missionRect = missionEl.getBoundingClientRect();
-    const measured = missionRect.bottom - gameRect.top + 8;
+    const measured = drivingHud.getBoundingClientRect().bottom - gameRect.top + 8;
     const fallback = 104;
     const value = Number.isFinite(measured) && measured > 48 ? measured : fallback;
-    // A narrow screen may stack the full title below the centered buttons.
+    // Leave room for the mission line below the HUD and the native safe area.
     return clamp(value, 60, H * 0.5);
   }
 
@@ -1068,7 +1193,7 @@
     // Pack the HUD, proportional scene and controls together. Extra height belongs
     // outside this group, rather than in gaps above and below the parking lot.
     gameEl.style.setProperty("--game-edge-space", "0px");
-    clearHudButtons();
+    syncDifficultyBadge();
     const basePlayTop = playAreaTop();
     const widthScale = (W - 12) / worldWidth;
     const edgeSpace = Math.max(0, (H - controlsHeight - basePlayTop - worldHeight * widthScale - 12) / 2);
@@ -1076,8 +1201,6 @@
     const controlTop = H - controlsHeight - edgeSpace;
     const playTop = basePlayTop + edgeSpace;
     const scale = Math.min((W - 12) / worldWidth, (controlTop - playTop - 12) / worldHeight);
-    // Keep the reminder proportional to a narrow projected lot, with readable text.
-    gameEl.style.setProperty("--mission-scale", clamp(382 * scale / 280, 0.85, 1).toFixed(3));
     const ox = (W - worldWidth * scale) / 2;
     const oy = playTop + (controlTop - playTop - worldHeight * scale) / 2;
     const px = function (x) { return ox + x * scale; };
@@ -1233,6 +1356,12 @@
     }
     layout.target = finishTarget({ cx: px(tx), cy: py(ty), halfLength: slotLength * scale / 2, halfWidth: slotWidth * scale / 2, angle: angle });
     layout.parkingTarget = layout.target;
+    if (mission && mission.id === 1) {
+      // For a quarter turn in reverse, the center shifts by the rear axle's
+      // turning radius plus its offset from the center of the car.
+      const cornerShift = vehicle.length * (vehicle.wheelbase / Math.tan(vehicle.steer) + .30);
+      layout.lessonTurnX = px(tx + cornerShift);
+    }
     if (mission && mission.id === 11) {
       // Guide a forward approach away from the left end without occupying the bay.
       rect(tx - slotLength / 2 - 5, ty + slotWidth / 2 + 17, 14, 19, "cone", "倒车引导雪糕桶");
@@ -1720,31 +1849,40 @@
     settleCarIntoScene();
   }
 
-  // Native window geometry takes priority over guessed status-bar / button sizes.
-  // Old clients retain the CSS safe-area and corner-clear fallbacks.
+  // Keep native geometry only while it matches the current viewport.
   let windowInfoRequest = 0;
+  let windowInsets = null;
   function refreshWindowInfo() {
-    if (platformVersion < 9490 || !xhsCan("getWindowInfo")) return;
+    if (!xhsCan("getWindowInfo")) return;
     const request = ++windowInfoRequest;
     withTimeout(callMiniTool("getWindowInfo", {}), 4000).then(function (info) {
       if (request !== windowInfoRequest || !info || !Number.isFinite(info.windowHeight) || info.windowHeight <= 0) return;
       const safe = info.safeArea;
-      if (!safe || !Number.isFinite(safe.top) || !Number.isFinite(safe.bottom)) return;
       const rect = gameEl.getBoundingClientRect();
-      const safeTop = Math.max(0, safe.top);
-      const safeBottom = Math.max(0, info.windowHeight - safe.bottom);
+      if (Math.abs(rect.height - info.windowHeight) > 1 || !safe ||
+          !Number.isFinite(safe.top) || !Number.isFinite(safe.bottom) ||
+          safe.top < 0 || safe.bottom > info.windowHeight || safe.bottom <= safe.top) return;
+      const safeTop = safe.top;
+      const safeBottom = info.windowHeight - safe.bottom;
       let topInset = safeTop;
       const buttons = info.menuButtons || {};
-      [buttons.back, buttons.me, buttons.share].forEach(function (button) {
-        if (button && Number.isFinite(button.left) && Number.isFinite(button.right) && Number.isFinite(button.bottom) &&
-            button.right > rect.left && button.left < rect.right) topInset = Math.max(topInset, button.bottom + 6);
+      function visibleButton(button) {
+        return button && button.width > 0 && button.height > 0 && Number.isFinite(button.bottom) &&
+          Number.isFinite(button.left) && Number.isFinite(button.right);
+      }
+      const buttonRects = platformVersion >= 9550 && visibleButton(buttons.capsule)
+        ? [buttons.capsule] : [buttons.back, buttons.me, buttons.share];
+      buttonRects.filter(visibleButton).forEach(function (button) {
+        if (button.bottom > 0 && button.bottom <= info.windowHeight && button.right > rect.left && button.left < rect.right) {
+          topInset = Math.max(topInset, button.bottom + 6);
+        }
       });
-      // Keep malformed native results from consuming the whole playfield.
-      topInset = Math.min(topInset, info.windowHeight / 3);
+      if (topInset >= rect.height / 3 || safeBottom >= rect.height / 3) return;
+      if (windowInsets && windowInsets.safeTop === safeTop && windowInsets.safeBottom === safeBottom && windowInsets.topInset === topInset) return;
+      windowInsets = { width: rect.width, height: rect.height, safeTop, safeBottom, topInset };
       gameEl.style.setProperty("--game-safe-top", safeTop + "px");
-      gameEl.style.setProperty("--game-safe-bottom", Math.min(safeBottom, info.windowHeight / 3) + "px");
+      gameEl.style.setProperty("--game-safe-bottom", safeBottom + "px");
       gameEl.style.setProperty("--game-top-inset", topInset + "px");
-      gameEl.style.setProperty("--corner-clear", "0px");
       resize(true);
     }).catch(function () { /* Keep the CSS fallback when the bridge is unavailable. */ });
   }
@@ -1752,6 +1890,10 @@
   function resize(skipNativeWindowInfo) {
     if (Number.isFinite(window.innerHeight) && window.innerHeight > 0) gameEl.style.setProperty("--app-height", window.innerHeight + "px");
     const rect = gameEl.getBoundingClientRect();
+    if (windowInsets && (windowInsets.width !== rect.width || windowInsets.height !== rect.height)) {
+      windowInsets = null;
+      ["--game-safe-top", "--game-safe-bottom", "--game-top-inset"].forEach(property => gameEl.style.removeProperty(property));
+    }
     gameEl.style.setProperty("--controls-height", (rect.height <= 670 ? 178 : clamp(rect.height * .27, 190, 232)) + "px");
     const previousLayout = game.layout;
     const previousCar = previousLayout ? normalizedCarPos(previousLayout) : null;
@@ -1797,6 +1939,8 @@
       game.penaltyGrace = Math.max(game.penaltyGrace, 0.8);
     }
     game.tank.y = game.layout.roadTop + (game.layout.roadBottom - game.layout.roadTop) * 0.46;
+    fitYard();
+    if (!yardTrip && yardWorld.clientWidth > 0) showParkedCar();
     updateOrientationGuard(rect);
     if (skipNativeWindowInfo !== true) refreshWindowInfo();
   }
@@ -1806,6 +1950,7 @@
     const blocked = box.height < 480 || box.width > box.height * 1.02;
     if (blocked === orientationBlocked) return;
     orientationBlocked = blocked;
+    if (blocked) pendingResultCues.clear();
     rotateOverlay.classList.toggle("is-visible", blocked);
     rotateOverlay.setAttribute("aria-hidden", String(!blocked));
     if (blocked && game.state === "playing") pauseGame();
@@ -1844,6 +1989,9 @@
   }
 
   function syncSoundToggle() {
+    clubSound.setAttribute("aria-pressed", String(soundEnabled));
+    clubSound.setAttribute("aria-label", soundEnabled ? "关闭音效" : "打开音效");
+    document.querySelector("#clubSoundLabel").textContent = soundEnabled ? "音效开" : "音效关";
     soundToggle.classList.toggle("is-muted", !soundEnabled);
     soundToggle.setAttribute("aria-pressed", soundEnabled ? "true" : "false");
     soundToggle.setAttribute("aria-label", soundEnabled ? "关闭声音" : "打开声音");
@@ -1870,20 +2018,15 @@
   let records = readRecords();
 
   function readRecords() {
-    try {
-      const raw = window.localStorage.getItem(STORE_KEY);
-      const parsed = raw ? JSON.parse(raw) : null;
-      if (!parsed || typeof parsed !== "object") return {};
-      // 老版本存过已下线科目的成绩，留着会把总局数和毕业进度算错
-      const cleaned = {};
-      Object.keys(parsed).forEach((key) => {
-        const [mode, difficulty] = key.split(":");
-        if (MODE_ORDER.includes(mode) && DIFF_ORDER.includes(difficulty) && validEntry(parsed[key])) cleaned[key] = parsed[key];
-      });
-      return cleaned;
-    } catch (_) {
-      return {};
-    }
+    return cleanRecords(readData(STORE_KEY, null));
+  }
+  function cleanRecords(parsed) {
+    const cleaned = {};
+    Object.keys(parsed || {}).forEach((key) => {
+      const [mode, difficulty] = key.split(":");
+      if (MODE_ORDER.includes(mode) && DIFF_ORDER.includes(difficulty) && validEntry(parsed[key])) cleaned[key] = parsed[key];
+    });
+    return cleaned;
   }
 
   function recordFor(mode, difficulty) {
@@ -1903,7 +2046,8 @@
   function commitRun(run) {
     const key = run.levelId || `${run.vehicle}:${run.mode}:${run.difficulty}`;
     const store = run.levelId ? progress : freeRecords;
-    const entry = store[key] || { bestTime: null, bestStars: 0, clears: 0, plays: 0 };
+    const saved = run.levelId ? store[key] : freeRecordFor(run.vehicle, run.mode, run.difficulty);
+    const entry = Object.assign({ bestTime: null, bestStars: 0, clears: 0, plays: 0 }, saved);
     if (run.countPlay !== false) entry.plays += 1;
     let improved = false;
     if (run.success) {
@@ -1913,6 +2057,10 @@
         improved = true;
       }
       if (run.stars > entry.bestStars) entry.bestStars = run.stars;
+      if (run.levelId) {
+        const lastClear = { at: Date.now(), netTime: run.netTime, hits: run.hits, scrapes: run.scrapes };
+        if (validClear(lastClear)) entry.lastClear = lastClear;
+      }
       if (Number.isFinite(run.score)) entry.bestScore = Math.max(Number.isFinite(entry.bestScore) ? entry.bestScore : 0, run.score);
     }
     store[key] = entry;
@@ -1924,6 +2072,21 @@
     if (hits === 0 && scrapes === 0 && netTime <= starTime) return 3;
     if (hits === 0 && scrapes === 0) return 2;
     return 1;
+  }
+
+  function courseStarGoal(run, starTime, compact) {
+    const contacts = [];
+    if (run.hits) contacts.push("撞击 " + run.hits + " 次");
+    if (run.scrapes) contacts.push("剐蹭 " + run.scrapes + " 次");
+    const delta = run.netTime - starTime;
+    const gap = delta < 0.05 ? "不到 0.1 秒" : delta.toFixed(1) + " 秒";
+    if (compact) {
+      if (contacts.length) return "上次" + (contacts.length === 1 ? contacts[0] : "碰撞 " + (run.hits + run.scrapes) + " 次");
+      return delta > 0 ? "上次差 " + gap : "";
+    }
+    if (!contacts.length) return delta < 0.05 ? "本局零碰撞，离三星差不到 0.1 秒。" : "本局零碰撞。再快 " + gap + "，就能拿三星。";
+    const nextGoal = delta > 0 ? "，并把用时缩短 " + gap : "";
+    return (delta > 0 ? "" : "用时已达标。") + "本局" + contacts.join("、") + "。下次零撞击、零剐蹭" + nextGoal + "，即可三星。";
   }
 
   function renderStartRecord() {
@@ -1997,15 +2160,277 @@
 
   /* ---------------- 挑战计分与平台排行榜 ---------------- */
 
+  function personalChallengeRows(vehicles) {
+    const rows = [];
+    for (const vehicle of vehicles) {
+      for (const difficulty of DIFF_ORDER) {
+        for (const mode of MODE_ORDER) {
+          const entry = freeRecordFor(vehicle, mode, difficulty);
+          const score = entry && entry.clears && Number.isFinite(entry.bestScore) ? entry.bestScore : null;
+          rows.push({ vehicle, mode, difficulty, entry, score });
+        }
+      }
+    }
+    return rows;
+  }
+
+  function bestScoredRow(rows) {
+    return rows.reduce((best, row) => row.score !== null && (!best || row.score > best.score) ? row : best, null);
+  }
+
+  function renderHomeScore() {
+    const rows = personalChallengeRows(RANK_VEHICLES);
+    const best = bestScoredRow(rows);
+    const previous = best || rows.find(row => row.entry && row.entry.clears && Number.isFinite(row.entry.bestTime));
+    const clears = clearedCount();
+    const goal = (clears || previous || hasOverallRank) ? nextChallengeGoal(rows) : null;
+    const value = document.querySelector("#homeBestScore");
+    const caption = document.querySelector("#homeScoreCaption");
+    document.querySelector("#homeScoreTitle").textContent = best ? "单局最高" : previous ? "通关用时" : "我的成绩";
+    homeNextChallenge.hidden = !goal;
+    if (goal) {
+      document.querySelector("#homeNextLabel").textContent = goal.score === null ? "下一项计分挑战" :
+        goal.score < CHALLENGE_CAP[goal.difficulty] ? "计分挑战 · 刷纪录" : "再玩计分挑战";
+      document.querySelector("#homeNextCourse").textContent = challengeLabel(goal);
+    }
+    if (previous) {
+      value.textContent = best ? best.score.toFixed(2) + " 分" : previous.entry.bestTime.toFixed(1) + " 秒";
+      caption.textContent = challengeLabel(previous);
+    } else if (clears) {
+      value.textContent = totalBestStars() + " 星";
+      caption.textContent = "主线已过 " + clears + " 关";
+    } else {
+      value.textContent = hasOverallRank ? "本机暂无纪录" : "暂无成绩";
+      caption.textContent = "查看个人成绩";
+    }
+    if (typeof ResizeObserver !== "function") fitYard();
+  }
+
+  function chooseChaseGoal(bests, previousCents, previousRank, kind = "chase") {
+    const total = Object.values(bests).reduce((sum, score) => sum + Math.round(score * 100), 0);
+    // Ties are ordered by first arrival. Aim one cent higher unless the leader has a perfect total.
+    const leading = kind === "lead";
+    if (leading && previousCents >= 144000) return null;
+    const required = Math.max(leading ? 1 : 0, Math.min(144000, previousCents + 1) - total);
+    const candidates = personalChallengeRows(RANK_VEHICLES).map(row => {
+      const key = [row.vehicle, row.mode, row.difficulty].join(":");
+      const base = Math.round((bests[key] || 0) * 100);
+      const cap = CHALLENGE_CAP[row.difficulty] * 100;
+      const timeLimit = challengeTimeLimit(row.vehicle, row.difficulty);
+      const minimumTimeCost = 2000 * DIFFICULTIES[row.difficulty].stableTime / timeLimit;
+      const ceiling = Math.round(cap - minimumTimeCost);
+      const room = Math.max(0, ceiling - base);
+      // A clean finish at the time limit costs 20 points. A demonstrated higher score is better evidence.
+      const benchmark = Math.min(ceiling, Math.max(cap - 2000, Math.round((row.score || 0) * 100), base));
+      const attainable = Math.max(0, benchmark - base);
+      const clears = row.entry ? row.entry.clears : 0;
+      const plays = Math.max(clears, row.entry && row.entry.plays || 0);
+      return {
+        vehicle:row.vehicle, mode:row.mode, difficulty:row.difficulty, base, room, attainable,
+        completion: (clears + 1) / (plays + 2),
+        tier: attainable >= required ? 2 : room >= required ? 1 : 0
+      };
+    });
+    candidates.sort((a, b) => {
+      if (a.tier !== b.tier) return b.tier - a.tier;
+      if (!a.tier && a.attainable !== b.attainable) return b.attainable - a.attainable;
+      if (!a.tier && a.room !== b.room) return b.room - a.room;
+      return b.completion - a.completion || DIFF_ORDER.indexOf(a.difficulty) - DIFF_ORDER.indexOf(b.difficulty) ||
+        b.attainable - a.attainable || (a.tier === 1 ? b.room - a.room : 0);
+    });
+    const goal = candidates[0];
+    goal.target = { cents:previousCents, rank:previousRank, kind };
+    if (required && !goal.room) return null;
+    const gain = goal.tier ? required : goal.attainable || Math.ceil(goal.room / 2);
+    goal.title = required ? "目标 " + ((goal.base + gain) / 100).toFixed(2) + " 分" : "通关一次";
+    goal.hint = !required ? "提交已有综合分" : !goal.tier ? "先提高这项纪录" :
+      leading ? "刷新自己的综合分" : (previousCents === 144000 ? "追平" : "超过") + "出发时的第 " + previousRank + " 名";
+    return goal;
+  }
+
+  function overallNeighbor(list, mine) {
+    if (!list || !Array.isArray(list.data)) return null;
+    const leading = mine.rank === 1;
+    const rank = leading ? 2 : mine.rank - 1;
+    const rows = list.data.filter(row => row && row.rank === rank);
+    if (rows.length !== 1 || !Number.isFinite(rows[0].score) || rows[0].score < 0 || rows[0].score > 1440) return null;
+    const mineCents = Math.round(mine.score * 100);
+    const cents = Math.round(rows[0].score * 100);
+    if (leading ? cents > mineCents : cents < mineCents) return null;
+    if (list.data.some(row => row && row.rank === mine.rank &&
+      (!Number.isFinite(row.score) || Math.round(row.score * 100) !== mineCents))) return null;
+    return {rank, cents};
+  }
+
+  // Read at the starting signal. A result or a new lap must never supply the opening rank.
+  async function captureDeparture(snapshot) {
+    const options = {board:RANK_BOARDS.overall, period:"all"};
+    try {
+      const mine = await withTimeout(callMiniTool("getMyRank", options), 6000);
+      if (snapshot.closed) return;
+      renderMyRank(mine);
+      if (mine.status === "NO_SCORE") snapshot.unranked = true;
+      if (mine.status === "OVER_LIMIT") snapshot.outsideRank = true;
+      if (mine.status !== "EXACT" || mine.score < 0 || mine.score > 1440) return;
+      snapshot.rank = mine.rank;
+      if (mine.rank !== 1) return;
+      const list = await withTimeout(callMiniTool("getRankList", options), 6000);
+      const second = overallNeighbor(list, mine);
+      if (!snapshot.closed && second) snapshot.lead = Math.round(mine.score * 100) - second.cents;
+    } catch (_) {
+      // The game can start and settle with just the current confirmed standing.
+    }
+  }
+
+  function showRankMovement(run, mine, second) {
+    if (!run.success) return;
+    const before = run.departure || {};
+    const standing = document.querySelector("#chaseStanding");
+    if (before.rank === 1 && mine.rank === 1 && second && Number.isInteger(before.lead)) {
+      const change = Math.round(mine.score * 100) - second.cents - before.lead;
+      const movement = change === 0 ? "领先优势持平" :
+        (change > 0 ? "领先扩大 " : "领先缩小 ") + (Math.abs(change) / 100).toFixed(2) + " 分";
+      standing.textContent = "综合榜第 1 名 · " + movement;
+    } else if (before.rank && before.rank !== mine.rank) {
+      standing.textContent = "综合榜 · 第 " + before.rank + " 名 → 第 " + mine.rank + " 名";
+    } else {
+      standing.textContent = before.unranked ? "首次上榜 · 第 " + mine.rank + " 名" :
+        before.rank === mine.rank ? "守住第 " + mine.rank + " 名" : "综合榜第 " + mine.rank + " 名";
+    }
+  }
+
+  function leadMargin(cents, second) {
+    if (!second) return "暂无第二名分差";
+    const lead = cents - second.cents;
+    return lead === 0 ? "与第二名同分" : "领先第二名 " + (lead / 100).toFixed(2) + " 分";
+  }
+
+  async function readOverallNeighbor(readList, mine) {
+    try {
+      return overallNeighbor(await readList(), mine);
+    } catch (error) {
+      // A confirmed leader can still improve their own score when the runner-up is unavailable.
+      if (mine.rank !== 1 || rankForbidden(error)) throw error;
+      return null;
+    }
+  }
+
+  // The yard uses the all-time overall board. Local single-run records have a different scale.
+  async function syncHomeRank(force = false) {
+    const visible = !document.hidden && !clubHome.hidden && startOverlay.classList.contains("is-visible");
+    const view = visible ? (rankAvailable() ? "overall" : "local") : "away";
+    if (view === homeRankView && !force) return;
+    homeRankView = view;
+    const request = ++homeRankRequest;
+    homeChaseScores = null;
+    chaseButton.hidden = true;
+    if (!visible) return;
+
+    const button = document.querySelector("#homeRankBoard");
+    const place = document.querySelector("#homeRankPlace");
+    const gap = document.querySelector("#homeRankGap");
+    document.querySelector(".yard-ranking-actions").hidden = ranking.denied;
+    button.disabled = view !== "overall";
+    place.textContent = "";
+    gap.textContent = button.disabled ? "当前环境暂不支持排名" : "正在查询排名…";
+    if (button.disabled) return;
+
+    const options = {board: RANK_BOARDS.overall, period: "all"};
+    const read = name => rankRead(name, options, () => request === homeRankRequest, message => { gap.textContent = message; });
+    try {
+      const mine = await read("getMyRank");
+      if (request !== homeRankRequest) return;
+      renderMyRank(mine); // Validate the platform's status and exact-rank contract.
+      const ranked = mine.status === "EXACT" || mine.status === "OVER_LIMIT";
+      if (hasOverallRank !== ranked) {
+        hasOverallRank = ranked;
+        renderHomeScore();
+      }
+      if (mine.status === "NO_SCORE" || mine.status === "NOT_PARTICIPATING") {
+        place.textContent = "未上榜";
+        gap.textContent = homeNextChallenge.hidden ? "暂无综合成绩" : "通关停车挑战，留下首分";
+        return;
+      }
+      if (mine.status === "OVER_LIMIT") {
+        place.textContent = "500 名以外";
+        gap.textContent = "暂无上一名分差";
+        return;
+      }
+      if (mine.score < 0 || mine.score > 1440) throw new Error("invalid overall score");
+      place.textContent = "第 " + mine.rank + " 名";
+      const leading = mine.rank === 1;
+      gap.textContent = leading ? "你在榜首" : "暂无上一名分差";
+      if (mine.rank - 1 > 100) return;
+      gap.textContent = "正在查询分差…";
+      const neighbor = await readOverallNeighbor(() => read("getRankList"), mine);
+      if (request !== homeRankRequest) return;
+      gap.textContent = "暂无上一名分差";
+      const cents = Math.round(mine.score * 100);
+      if (!leading && !neighbor) return;
+      const target = leading ? {rank:1, cents, kind:"lead"} : neighbor;
+      if (leading) gap.textContent = leadMargin(cents, neighbor);
+      else {
+        const difference = neighbor.cents - cents;
+        gap.textContent = difference === 0 ? "与上一名同分" : "距上一名 " + (difference / 100).toFixed(2) + " 分";
+      }
+      if (cents === 144000) return;
+      chaseButton.hidden = false;
+      chaseButton.disabled = true;
+      chaseButton.textContent = "推荐中…";
+      try {
+        const bests = await readRankRecords();
+        if (request !== homeRankRequest) return;
+        homeChaseScores = {bests, target};
+        chaseButton.hidden = !chooseChaseGoal(bests, target.cents, target.rank, target.kind);
+        chaseButton.textContent = leading ? "扩大领先" : "去追分";
+      } catch (error) {
+        if (request !== homeRankRequest) return;
+        if (rankForbidden(error)) throw error;
+        chaseButton.textContent = "重试推荐";
+      }
+      chaseButton.disabled = false;
+    } catch (error) {
+      if (request !== homeRankRequest) return;
+      if (rankForbidden(error)) {
+        ranking.denied = true;
+        renderChallengeLeaderboardEntry();
+        syncHomeRank();
+        return;
+      }
+      if (place.textContent) gap.textContent = place.textContent === "第 1 名" ? leadMargin(0, null) : "暂无上一名分差";
+      else gap.textContent = "排名暂未查到";
+    }
+  }
+
+  function nextChallengeGoal(rows) {
+    return rows.find(row => row.score === null) ||
+      rows.find(row => row.score < CHALLENGE_CAP[row.difficulty]) || rows[0];
+  }
+
+  function renderRankGoal() {
+    const rows = personalChallengeRows(ranking.vehicle === "overall" ? RANK_VEHICLES : [ranking.vehicle]);
+    const goal = nextChallengeGoal(rows);
+    ranking.goal = goal;
+    document.querySelector("#rankGoalTitle").textContent = goal.score === null ? "下一项 · 拿到首个分数" :
+      goal.score < CHALLENGE_CAP[goal.difficulty] ? "下一局 · 超过 " + goal.score.toFixed(2) + " 分" : "全项满分 · 再跑一局";
+    document.querySelector("#rankGoalCourse").textContent = challengeLabel(goal);
+  }
+
   function challengeScore(run) {
     if (!run.success || run.levelId || !Number.isFinite(run.netTime) || run.netTime < 0 || !Number.isFinite(run.timeLimit) || !(run.timeLimit > 0)) return null;
-    const cap = { easy: 60, hard: 80, hell: 100 }[run.difficulty];
+    const cap = CHALLENGE_CAP[run.difficulty];
     if (!cap || !Number.isFinite(run.hits) || !Number.isFinite(run.scrapes)) return null;
     return Math.round(Math.max(0, cap - 20 * Math.min(1, run.netTime / run.timeLimit) - Math.max(0, run.hits) * 5 - Math.max(0, run.scrapes) * 2) * 100) / 100;
   }
 
   function rankAvailable() {
-    return !ranking.denied && xhsCan("submitScore") && xhsCan("getRankList") && xhsCan("getMyRank");
+    return !ranking.denied && xhsCan("submitScore") && xhsCan("getRankList") && xhsCan("getMyRank") && xhsCan("addCloudStorage") && xhsCan("queryCloudStorage");
+  }
+
+  function renderChallengeLeaderboardEntry() {
+    const available = rankAvailable();
+    document.querySelector("#openLeaderboardLabel").textContent = available ? "排行榜" : "个人纪录";
+    document.querySelector("#openLeaderboardCaption").textContent = available ? "看看谁停得最好" : "查看你的挑战成绩";
   }
 
   function rankForbidden(error) {
@@ -2016,44 +2441,263 @@
     document.querySelector("#challengeResult").hidden = Boolean(run.levelId);
     if (run.levelId) return;
     document.querySelector("#challengeScore").textContent = run.score === null ? "未通关" : run.score.toFixed(2) + " 分";
+    const comparison = document.querySelector("#scoreComparison");
+    const previousScore = run.previousScore;
+    if (!Number.isFinite(previousScore)) {
+      comparison.textContent = run.success ? "首个成绩已记入这一项挑战" : "通关后即可记下这一项的首个成绩";
+    } else {
+      const delta = Math.round((run.score - previousScore) * 100);
+      comparison.textContent = !run.success ? "这项挑战的个人最高是 " + previousScore.toFixed(2) + " 分" :
+        delta > 0 ? "刷新个人纪录  +" + (delta / 100).toFixed(2) + " 分" :
+        delta === 0 ? "追平这项挑战的个人纪录" : "距这项挑战的个人纪录还差 " + (-delta / 100).toFixed(2) + " 分";
+    }
     const state = run.rank ? run.rank.state : "idle";
     const messages = {
-      idle: "通关挑战后，自动提交成绩。", sending: "成绩提交中…", submitted: "成绩已提交，去看看你的排名。",
-      unknown: "成绩提交结果待确认，打开排行榜查询。", confirmed: "已查到本人榜单成绩。",
+      idle: "通关挑战后，自动提交成绩。", sending: "成绩提交中…", submitted: run.chaseTarget ? "综合成绩已提交。" : "成绩已提交，去看看你的排名。",
+      unknown: "成绩保存结果待确认，稍后再挑战可更新榜单。", confirmed: "已查到本人榜单成绩。",
       failed: "成绩提交失败，个人纪录已保留。", local: "当前暂不支持排行榜，个人纪录已保留。"
     };
+    document.querySelector("#challengeRankStatus").classList.toggle("is-confirmed", state === "submitted");
     document.querySelector("#challengeRankStatus").textContent = !run.success ? "这次未通关，再挑战一次！"
-      : run.bonusTime ? "本局使用续时，仅记个人纪录。" : (messages[state] || messages.idle) + (run.rank && run.rank.overall === "failed" ? " 综合分更新失败，下次通关后再更新。" : run.rank && run.rank.overall === "unknown" ? " 综合分提交结果待确认。" : "");
+      : run.bonusTime ? "本局使用续时，仅记个人纪录。" : (messages[state] || messages.idle);
     document.querySelector("#resultLeaderboardLabel").textContent = rankAvailable() ? "查看排行榜" : "查看个人纪录";
+  }
+
+  // Append-only improvements avoid one device overwriting another device's best.
+  // Old local records are deliberately not imported into the new scoring epoch.
+  async function readRankRecords() {
+    const bests = {}; const seenCursors = new Set(); let cursor;
+    for (;;) {
+      const options = { collection: RANK_COLLECTION, limit: 20 };
+      if (cursor) options.cursor = cursor;
+      const page = await withTimeout(callMiniTool("queryCloudStorage", options), 6000);
+      if (!page || !Array.isArray(page.items)) throw new Error("invalid cloud page");
+      page.items.forEach(function (item) {
+        const c = item && item.content;
+        if (!c || RANK_VEHICLES.indexOf(c.vehicle) < 0 || MODE_ORDER.indexOf(c.mode) < 0 || DIFF_ORDER.indexOf(c.difficulty) < 0 || !Number.isFinite(c.score) || c.score < 0 || c.score > CHALLENGE_CAP[c.difficulty]) throw new Error("invalid cloud record");
+        const key = c.vehicle + ":" + c.mode + ":" + c.difficulty;
+        if (!Object.prototype.hasOwnProperty.call(bests, key) || c.score > bests[key]) bests[key] = c.score;
+      });
+      if (page.nextCursor === undefined && page.hasMore !== true) break;
+      if (typeof page.nextCursor !== "string" || !page.nextCursor || seenCursors.has(page.nextCursor)) throw new Error("invalid cloud cursor");
+      cursor = page.nextCursor; seenCursors.add(cursor);
+    }
+    return bests;
+  }
+
+  function rankTotals(bests) {
+    return RANK_VEHICLES.map(function (vehicle) {
+      let cents = 0; let played = false;
+      MODE_ORDER.forEach(function (mode) { DIFF_ORDER.forEach(function (difficulty) {
+        const key = vehicle + ":" + mode + ":" + difficulty;
+        if (Object.prototype.hasOwnProperty.call(bests, key)) { played = true; cents += Math.round(bests[key] * 100); }
+      }); });
+      return { score: cents / 100, played: played };
+    });
+  }
+
+  async function saveRankAndSubmit(run) {
+    let writing = false;
+    try {
+      let bests = await readRankRecords();
+      const key = run.vehicle + ":" + run.mode + ":" + run.difficulty;
+      if (RANK_VEHICLES.indexOf(run.vehicle) < 0 || MODE_ORDER.indexOf(run.mode) < 0 || DIFF_ORDER.indexOf(run.difficulty) < 0 || run.score < 0 || run.score > CHALLENGE_CAP[run.difficulty]) throw new Error("invalid challenge score");
+      if (!Object.prototype.hasOwnProperty.call(bests, key) || run.score > bests[key]) {
+        writing = true;
+        const saved = await withTimeout(callMiniTool("addCloudStorage", {collection:RANK_COLLECTION, items:[{content:{vehicle:run.vehicle, mode:run.mode, difficulty:run.difficulty, score:run.score}}]}), 6000);
+        if (!saved || !Array.isArray(saved.data) || saved.data.length !== 1 || !saved.data[0] || saved.data[0].status !== "SUCCESS" || typeof saved.data[0].id !== "string" || !saved.data[0].id) {
+          if (saved && saved.data && saved.data[0] && saved.data[0].status === "FAILED") throw {errCode:2001};
+          throw {errCode:2004};
+        }
+        writing = false;
+        // Include concurrent improvements, and the confirmed write if the query lags.
+        const observed = await readRankRecords();
+        Object.keys(observed).forEach(function (recordKey) {
+          bests[recordKey] = Math.max(Object.prototype.hasOwnProperty.call(bests, recordKey) ? bests[recordKey] : 0, observed[recordKey]);
+        });
+        bests[key] = Math.max(Object.prototype.hasOwnProperty.call(bests, key) ? bests[key] : 0, run.score);
+      }
+      const totals = rankTotals(bests);
+      const total = totals.reduce(function (sum, item) { return sum + Math.round(item.score * 100); }, 0) / 100;
+      for (let i = 0; i < totals.length; i += 1) {
+        if (!totals[i].played) continue;
+        writing = true;
+        const result = await withTimeout(callMiniTool("submitScore", {board:RANK_BOARDS[RANK_VEHICLES[i]], score:totals[i].score}), 6000);
+        if (!result || !Number.isFinite(result.score) || result.score < totals[i].score || result.score > 480) throw {errCode:2004};
+        writing = false;
+      }
+      writing = true;
+      const result = await withTimeout(callMiniTool("submitScore", {board:RANK_BOARDS.overall, score:total}), 6000);
+      if (!result || !Number.isFinite(result.score) || result.score < total || result.score > 1440) throw {errCode:2004};
+      run.rank.overallCents = Math.round(result.score * 100);
+      run.rank.bests = bests;
+      run.rank.state = "submitted";
+    } catch (error) {
+      if (rankForbidden(error)) ranking.denied = true;
+      run.rank.state = rankForbidden(error) ? "local" : writing && (!error || !Number.isInteger(error.errCode) || error.errCode === 2004) ? "unknown" : "failed";
+    }
   }
 
   async function submitChallengeScore(run) {
     if (run.levelId || !run.success || run.bonusTime || !Number.isFinite(run.score) || run.rank.state !== "idle") return;
     if (!rankAvailable()) { run.rank.state = "local"; renderChallengeResult(run); return; }
-    run.rank.state = "sending";
-    renderChallengeResult(run);
-    try {
-      // Never retry a write, including a timeout whose server outcome is unknown.
-      const result = await withTimeout(callMiniTool("submitScore", { board: RANK_BOARDS[run.vehicle], score: run.score }), 6000);
-      if (!result || !Number.isFinite(result.score)) throw new Error("unknown score response");
-      run.rank.state = "submitted";
-      // Serialize totals so two finishing runs cannot overwrite a newer snapshot.
-      overallScoreQueue = overallScoreQueue.then(function () { return submitOverallScore(run, result.score); });
-      await overallScoreQueue;
-    } catch (error) {
-      if (rankForbidden(error)) ranking.denied = true;
-      run.rank.state = rankForbidden(error) ? "local" : !error || !Number.isInteger(error.errCode) || error.errCode === 2004 ? "unknown" : "failed";
-      if (run.rank.state === "unknown") ranking.pending = { board: RANK_BOARDS[run.vehicle], score: run.score, rank: run.rank };
-    }
-    document.querySelector("#openLeaderboardLabel").textContent = ranking.denied ? "个人纪录" : "排行榜";
+    run.rank.state = "sending"; renderChallengeResult(run);
+    overallScoreQueue = overallScoreQueue.then(function () { return saveRankAndSubmit(run); });
+    await overallScoreQueue;
+    rankCache.clear();
+    syncHomeRank(true);
+    renderChallengeLeaderboardEntry();
     if (game.lastRun && game.lastRun.rank === run.rank) renderChallengeResult(game.lastRun);
     if (leaderboardOverlay.classList.contains("is-visible")) loadLeaderboard();
   }
 
+  function isCurrentChaseResult(run) {
+    return game.lastRun === run && game.rankSubmission === run.rank;
+  }
+
+  function focusRankResult(run, active) {
+    resultCard.classList.toggle("rank-focused", active);
+    const slot = (normal, detail, id, move) => document.querySelector(move ? detail : normal).appendChild(document.querySelector(id));
+    slot("#scoreNoteSlot", "#detailScore", "#scoreComparison", active);
+    slot("#coachingSlot", "#detailCoaching", "#drivingNotes", active && run.success);
+    slot("#timeSlot", "#detailTime", "#timeNotes", active);
+    document.querySelector("#chaseBenchmark").hidden = !run.chaseTarget;
+  }
+
+  function compareChaseScore(run, cents) {
+    const remaining = run.chaseTarget.cents - cents;
+    const verdict = document.querySelector("#chaseVerdict");
+    if (run.chaseTarget.kind === "lead") {
+      verdict.textContent = remaining < 0 ? "综合分 +" + (-remaining / 100).toFixed(2) + " 分" : "本局未提高综合分";
+      document.querySelector("#chaseAgain").hidden = true;
+      return;
+    }
+    verdict.textContent = remaining < 0 ? "已超过出发时第 " + run.chaseTarget.rank + " 名" : remaining === 0 ? "已追平目标成绩" : "还没追上目标";
+    document.querySelector("#chaseAgain").hidden = remaining < 0;
+    document.querySelector("#chaseRemaining").textContent = remaining < 0 ? "领先 " + (-remaining / 100).toFixed(2) + " 分" :
+      remaining > 0 ? "距目标还差 " + (remaining / 100).toFixed(2) + " 分" :
+      cents < 144000 ? "再得 0.01 分即可超过" : "已达到综合榜满分";
+    document.querySelector("#continueChase").hidden = remaining < 0 || cents === 144000;
+    resultCard.classList.toggle("has-rank-action", remaining >= 0 && cents < 144000);
+  }
+
+  async function refreshChaseResult(run) {
+    const standing = document.querySelector("#chaseStanding");
+    const retry = document.querySelector("#refreshChaseStanding");
+    retry.hidden = true;
+    run.nextTarget = null;
+    document.querySelector("#nextRankRow").hidden = true;
+    document.querySelector("#chaseNext").hidden = true;
+    resultCard.classList.remove("has-rank-action");
+    const revision = run.standingRevision = (run.standingRevision || 0) + 1;
+    const current = () => isCurrentChaseResult(run) && run.standingRevision === revision;
+    const confirmed = run.rank.overallCents;
+    if (run.chaseTarget && Number.isInteger(confirmed)) compareChaseScore(run, confirmed);
+    if (!rankAvailable()) {
+      standing.textContent = "综合榜暂不可用";
+      if (!Number.isInteger(confirmed)) document.querySelector("#chaseVerdict").textContent = "追分结果暂未确认";
+      return;
+    }
+    standing.textContent = "正在查询综合榜…";
+    try {
+      const options = {board:RANK_BOARDS.overall, period:"all"};
+      rankCache.delete("getMyRank:" + options.board + ":" + options.period);
+      const mine = await rankRead("getMyRank", options, current, message => { standing.textContent = message; });
+      if (!current()) return;
+      renderMyRank(mine);
+      if (mine.status === "EXACT" && (mine.score < 0 || mine.score > 1440)) throw new Error("invalid overall score");
+      const cents = mine.status === "EXACT" ? Math.round(mine.score * 100) : null;
+      if (!run.chaseTarget) {
+        const ranked = mine.status === "EXACT";
+        focusRankResult(run, ranked);
+        document.querySelector("#chaseOutcome").hidden = !ranked;
+        if (!ranked) return;
+        document.querySelector("#chaseVerdict").textContent = "";
+        document.querySelector("#chaseAgain").hidden = true;
+      }
+      if (Number.isInteger(confirmed) && (cents === null && mine.status !== "OVER_LIMIT" || cents !== null && cents < confirmed)) {
+        standing.textContent = "成绩已提交，名次更新中";
+        retry.hidden = false;
+        return;
+      }
+      standing.textContent = mine.status === "EXACT" ? "综合榜第 " + mine.rank + " 名" :
+        mine.status === "OVER_LIMIT" ? "当前综合榜 500 名以外" : "当前尚未上榜";
+      if (mine.status === "EXACT") showRankMovement(run, mine, null);
+      const before = run.departure;
+      if (run.success && run.rank.state === "submitted" && mine.status === "EXACT" && [1, 2, 3].includes(mine.rank) &&
+          before && (before.rank > 3 || before.unranked || before.outsideRank)) {
+        if (run.podiumRank !== mine.rank) lastShareDataUrl = "";
+        run.podiumRank = mine.rank;
+        renderResultShare(run);
+      }
+      if (run.chaseTarget && run.rank.state === "unknown" && (cents === null || cents <= run.chaseTarget.cents)) {
+        resultCard.classList.remove("has-rank-action");
+        document.querySelector("#chaseVerdict").textContent = "本局成绩尚待榜单确认";
+        document.querySelector("#chaseAgain").hidden = true;
+      } else if (run.chaseTarget && cents !== null) compareChaseScore(run, cents);
+      else if (run.chaseTarget && !Number.isInteger(confirmed)) document.querySelector("#chaseVerdict").textContent = "目标成绩暂未确认";
+      if (mine.rank === 1) {
+        document.querySelector("#continueChase").hidden = true;
+        document.querySelector("#chaseAgain").hidden = true;
+        resultCard.classList.remove("has-rank-action");
+      }
+      const passedTarget = run.chaseTarget && (run.chaseTarget.kind === "lead" || cents > run.chaseTarget.cents);
+      if (cents !== null && (mine.rank === 1 || passedTarget)) {
+        await showNextRankTarget(run, mine, options, current);
+      }
+      if (current() && run.rank.state === "unknown") retry.hidden = false;
+    } catch (_) {
+      if (!current()) return;
+      if (!Number.isInteger(confirmed)) document.querySelector("#chaseVerdict").textContent = "追分结果暂未确认";
+      standing.textContent = "当前排名暂未查到";
+      retry.hidden = false;
+    }
+  }
+
+  async function showNextRankTarget(run, mine, options, current) {
+    const label = document.querySelector("#nextRankGap");
+    const button = document.querySelector("#chaseNext");
+    document.querySelector("#nextRankRow").hidden = false;
+    const leading = mine.rank === 1;
+    if (mine.rank > 101 || (!leading && mine.score === 1440)) {
+      label.textContent = mine.score === 1440 ? "已达到综合榜满分" : "暂无上一名分差";
+      return;
+    }
+    label.textContent = leading ? "正在查询领先分差…" : "正在查询新的上一名…";
+    rankCache.delete("getRankList:" + options.board + ":" + options.period);
+    try {
+      const neighbor = await readOverallNeighbor(() => rankRead("getRankList", options, current, message => { label.textContent = message; }), mine);
+      if (!current()) return;
+      const mineCents = Math.round(mine.score * 100);
+      if (leading && neighbor) showRankMovement(run, mine, neighbor);
+      const target = leading ? {rank:1, cents:mineCents, kind:"lead"} : neighbor;
+      if (target) {
+        const difference = target.cents - Math.round(mine.score * 100);
+        label.textContent = leading ? leadMargin(mineCents, neighbor) : difference ? "距第 " + target.rank + " 名还差 " + (difference / 100).toFixed(2) + " 分" :
+          "与第 " + target.rank + " 名同分，再得 0.01 分可超过";
+        if (mineCents === 144000 || (leading && run.rank.bests && !chooseChaseGoal(run.rank.bests, target.cents, target.rank, target.kind))) {
+          label.textContent += mineCents === 144000 ? " · 已满分" : " · 各项已达可提升上限";
+          return;
+        }
+        button.textContent = leading ? "扩大领先" : "追下一名";
+        resultCard.classList.add("has-rank-action");
+        run.nextTarget = target;
+        button.disabled = false;
+        button.hidden = false;
+        return;
+      }
+    } catch (_) {
+      if (!current()) return;
+    }
+    label.textContent = leading ? "暂未查到第二名成绩" : "暂未查到新的上一名";
+    document.querySelector("#refreshChaseStanding").hidden = false;
+  }
+
   function vehicleRankScore(mine) {
     renderMyRank(mine);
-    if (mine.status === "NO_SCORE") return 0;
-    if (mine.score < 0 || mine.score > 100) throw new Error("invalid vehicle score");
+    if (mine.status === "NO_SCORE" || mine.status === "NOT_PARTICIPATING") return 0;
+    if (mine.status === "OVER_LIMIT") return null;
+    if (mine.score < 0 || mine.score > 480) throw new Error("invalid vehicle score");
     return mine.score;
   }
 
@@ -2067,62 +2711,83 @@
     return scores.reduce(function (sum, score) { return sum + Math.round(score * 100); }, 0) / 100;
   }
 
-  async function submitOverallScore(run, confirmedBest) {
-    let writing = false;
-    let total = 0;
-    try {
-      const scores = await readVehicleBests(function (name, options) { return withTimeout(callMiniTool(name, options), 6000); });
-      const current = RANK_VEHICLES.indexOf(run.vehicle);
-      if (current < 0 || confirmedBest < 0 || confirmedBest > 100) throw new Error("invalid confirmed best");
-      scores[current] = Math.max(scores[current], confirmedBest);
-      total = sumVehicleBests(scores);
-      writing = true;
-      const result = await withTimeout(callMiniTool("submitScore", {board:RANK_BOARDS.overall, score:total}), 6000);
-      if (!result || !Number.isFinite(result.score) || result.score < total || result.score > 300) throw new Error("unknown overall response");
-      run.rank.overall = "submitted";
-    } catch (error) {
-      // A failed read is never treated as zero; an uncertain write is never retried.
-      run.rank.overall = writing && (!error || !Number.isInteger(error.errCode) || error.errCode === 2004) ? "unknown" : "failed";
-      if (run.rank.overall === "unknown") overallPending = {score:total, rank:run.rank};
-    }
-  }
-
   function renderRankBreakdown(scores) {
     const panel = document.querySelector("#rankBreakdown");
     panel.textContent = ""; panel.hidden = false;
     scores.forEach(function (score, i) {
       const cell = document.createElement("div");
       const label = document.createElement("span"); label.textContent = VEHICLES[RANK_VEHICLES[i]].label;
-      const value = document.createElement("strong"); value.textContent = score.toFixed(2);
+      const value = document.createElement("strong"); value.textContent = score === null ? "未提供" : score.toFixed(2);
       cell.append(label, value); panel.appendChild(cell);
     });
   }
 
-  async function rankRead(name, options, sequence) {
+  function readCachedRank(name, options) {
+    const key = name + ":" + options.board + ":" + options.period;
+    const cached = rankCache.get(key);
+    if (cached && Date.now() < cached.expires) return cached.promise;
+    const entry = { expires: Date.now() + 30000 };
+    entry.promise = withTimeout(callMiniTool(name, options), 6000).catch(error => {
+      if (rankCache.get(key) === entry) rankCache.delete(key);
+      throw error;
+    });
+    rankCache.set(key, entry);
+    return entry.promise;
+  }
+
+  async function rankRead(name, options, isCurrent, showRetry) {
     for (let attempt = 0; ; attempt += 1) {
-      if (sequence !== ranking.sequence) throw { cancelled: true };
-      try { return await withTimeout(callMiniTool(name, options), 6000); }
+      if (!isCurrent()) throw { cancelled: true };
+      try { return await readCachedRank(name, options); }
       catch (error) {
-        if (sequence !== ranking.sequence) throw { cancelled: true };
+        if (!isCurrent()) throw { cancelled: true };
         const delays = error && error.errCode === 2002 ? [500, 1000, 2000, 4000] : error && [2008, 2999].indexOf(error.errCode) >= 0 ? [1000] : [];
         if (attempt >= delays.length) throw error;
-        rankStatus.textContent = error.errCode === 2002 ? "榜单正在生成，稍后自动更新…" : "榜单暂时繁忙，正在重试…";
+        showRetry(error.errCode === 2002 ? "榜单正在生成，稍后自动更新…" : "榜单暂时繁忙，正在重试…");
         await new Promise(function (resolve) { setTimeout(resolve, delays[attempt]); });
       }
     }
   }
 
+  function createRankRow(entry, podium) {
+    const row = document.createElement("li");
+    row.className = podium ? "rank-medalist" : "rank-row";
+    row.value = entry.rank;
+    const position = document.createElement("b"); position.className = "rank-position";
+    position.textContent = podium ? "第 " + entry.rank + " 名" : String(entry.rank);
+    const name = document.createElement("span"); name.className = "rank-name"; name.textContent = entry.nickname || "停车学员";
+    const score = document.createElement("strong"); score.textContent = entry.score.toFixed(2);
+    if (podium) {
+      const medal = document.createElement("span");
+      medal.className = "rank-medal";
+      medal.setAttribute("aria-hidden", "true");
+      position.classList.add("sr-only");
+      row.appendChild(medal);
+      const unit = document.createElement("small"); unit.textContent = " 分";
+      score.appendChild(unit);
+    } else score.textContent += " 分";
+    row.append(position, name, score);
+    return row;
+  }
+
   function renderRankRows() {
+    rankPodium.textContent = "";
     rankList.textContent = "";
-    ranking.rows.slice(0, ranking.visible).forEach(function (entry) {
-      const row = document.createElement("li"); row.className = "rank-row";
-      const position = document.createElement("b"); position.className = "rank-position"; position.textContent = String(entry.rank);
-      const name = document.createElement("span"); name.className = "rank-name"; name.textContent = entry.nickname || "停车学员";
-      const score = document.createElement("strong"); score.textContent = entry.score.toFixed(2) + " 分";
-      // Remote avatar URLs cannot be loaded under the offline container's CSP.
-      row.append(position, name, score); rankList.appendChild(row);
-    });
-    rankMore.hidden = ranking.visible >= ranking.rows.length;
+    const podium = ranking.rows.filter(entry => entry.rank <= 3);
+    rankPodium.hidden = !podium.length;
+    rankPodium.append(...podium.map(entry => createRankRow(entry, true)));
+
+    const rows = ranking.rows.filter(entry => entry.rank > 3);
+    const sequence = ranking.sequence;
+    let offset = 0;
+    function appendPage() {
+      if (sequence !== ranking.sequence) return;
+      const page = rows.slice(offset, offset + 20);
+      rankList.append(...page.map(entry => createRankRow(entry, false)));
+      offset += page.length;
+      if (offset < rows.length) requestAnimationFrame(appendPage);
+    }
+    appendPage();
   }
 
   function renderLocalChallengeRecords() {
@@ -2131,9 +2796,14 @@
     document.querySelector("#rankPeriods").hidden = true;
     document.querySelector("#rankPersonalPanel").hidden = false;
     renderRecordGrid();
-    rankMine.textContent = VEHICLES[ranking.vehicle].label + " · 个人纪录";
+    const best = bestScoredRow(personalChallengeRows([ranking.vehicle]));
+    if (best) {
+      const value = document.createElement("strong");
+      value.textContent = best.score.toFixed(2) + " 分";
+      rankMine.textContent = "我的单局最高";
+      rankMine.append(value, MODES[best.mode].label + " · " + DIFFICULTIES[best.difficulty].label);
+    } else rankMine.textContent = VEHICLES[ranking.vehicle].label + " · 暂无挑战分数";
     rankStatus.textContent = rankAvailable() ? "每个配置分别保留最好分数与星级。" : ranking.denied ? "排行榜暂未开放，先挑战个人最好成绩。" : "当前环境暂不支持排行榜，先挑战个人最好成绩。";
-    rankList.textContent = ""; rankMore.hidden = true;
     let clears = 0;
     MODE_ORDER.forEach(function (mode) { DIFF_ORDER.forEach(function (difficulty) {
       const entry = freeRecordFor(ranking.vehicle, mode, difficulty);
@@ -2149,11 +2819,13 @@
   }
 
   function renderMyRank(mine) {
-    if (!mine || ["EXACT", "OVER_LIMIT", "NO_SCORE"].indexOf(mine.status) < 0) throw new Error("invalid rank response");
+    if (!mine) throw new Error("invalid rank response");
     if (mine.status === "NO_SCORE") return "本期尚未上榜 · 完成一局停车挑战吧";
+    if (mine.status === "NOT_PARTICIPATING") return "尚未参与 · 完成一局停车挑战吧";
+    if (mine.status === "OVER_LIMIT") return "我的排名 500 名以外";
+    if (mine.status !== "EXACT") throw new Error("invalid rank status");
     if (!Number.isFinite(mine.score)) throw new Error("invalid rank score");
-    if (mine.status === "OVER_LIMIT") return "我的排名 10000+ · " + mine.score.toFixed(2) + " 分";
-    if (!Number.isInteger(mine.rank) || mine.rank < 1 || mine.rank > 10000) throw new Error("invalid rank position");
+    if (!Number.isInteger(mine.rank) || mine.rank < 1 || mine.rank > 500) throw new Error("invalid rank position");
     return "我的排名 #" + mine.rank + " · " + mine.score.toFixed(2) + " 分";
   }
 
@@ -2161,13 +2833,21 @@
     const sequence = ++ranking.sequence;
     const personal = !rankAvailable() || ranking.view === "personal";
     if (personal && ranking.vehicle === "overall") ranking.vehicle = game.vehicle;
+    renderRankGoal();
+    const courseProgress = document.querySelector("#rankCourseProgress");
+    courseProgress.hidden = !personal || !clearedCount();
+    if (!courseProgress.hidden) courseProgress.textContent = "停车护照 · 已过 " + clearedCount() + " / " + LEVELS.length + " 关 · " + totalBestStars() + " 星";
     const overall = ranking.vehicle === "overall";
-    const board = RANK_BOARDS[ranking.vehicle]; const period = overall ? "all" : ranking.period;
+    const board = RANK_BOARDS[ranking.vehicle]; const period = "all";
     document.querySelector('[data-rank-vehicle="overall"]').hidden = personal;
     document.querySelector("#rankOverallRule").hidden = !overall;
     document.querySelector("#rankBreakdown").hidden = true;
-    ranking.rows = []; ranking.visible = 20;
-    rankList.textContent = ""; rankMore.hidden = true;
+    ranking.rows = [];
+    renderRankRows();
+    rankScroll.scrollTop = 0;
+    rankDetails.hidden = !personal;
+    rankDetailsToggle.hidden = personal;
+    rankDetailsToggle.setAttribute("aria-expanded", "false");
     document.querySelectorAll("[data-rank-vehicle]").forEach(function (button) { button.setAttribute("aria-pressed", String(button.dataset.rankVehicle === ranking.vehicle)); });
     document.querySelectorAll("[data-rank-period]").forEach(function (button) { button.setAttribute("aria-pressed", String(button.dataset.rankPeriod === period)); });
     document.querySelector("#rankViews").hidden = !rankAvailable();
@@ -2176,12 +2856,13 @@
     if (!rankAvailable() || ranking.view === "personal") { renderLocalChallengeRecords(); return; }
     document.querySelector("#rankPersonalPanel").hidden = true;
     document.querySelector("#leaderboardTitle").textContent = "停车排行榜";
-    document.querySelector("#rankPeriods").hidden = overall;
-    document.querySelector("#rankRule").textContent = overall ? "小轿车 + 小货车 + 大卡车的历史最高分，满分 300 分。未上榜车型按 0 分计，仅统计未使用续时的挑战成绩。通关后更新综合分，同分先达成者优先。" : "车型独立排名，展示前 100 名。高分在前，同分先达成者优先。日榜每日、周榜周一、月榜每月 1 日按北京时间 0 点更新。";
+    document.querySelector("#rankPeriods").hidden = true;
+    document.querySelector("#rankRule").textContent = overall ? "三种车型的六项最高分分别相加，综合满分 1440 分；未完成的项目按 0 分计。" : "本车型六项挑战各取最高分相加，满分 480 分；未完成的项目按 0 分计。高分在前，同分先达成者优先。";
     rankRefresh.textContent = "刷新榜单"; rankRefresh.disabled = true;
     rankStatus.textContent = "榜单加载中…"; rankMine.textContent = "正在查询我的排名…";
+    const read = (name, options) => rankRead(name, options, () => sequence === ranking.sequence, message => { rankStatus.textContent = message; });
     try {
-      const results = await Promise.all([rankRead("getRankList", { board: board, period: period }, sequence), rankRead("getMyRank", { board: board, period: period }, sequence)]);
+      const results = await Promise.all([read("getRankList", { board: board, period: period }), read("getMyRank", { board: board, period: period })]);
       if (sequence !== ranking.sequence) return;
       const response = results[0]; const mine = results[1];
       if (!response || !Array.isArray(response.data)) throw new Error("invalid leaderboard response");
@@ -2190,65 +2871,67 @@
       ranking.rows = response.data.slice(0, 100); renderRankRows();
       rankStatus.textContent = ranking.rows.length ? (overall ? "综合榜" : VEHICLES[ranking.vehicle].label) + " · 前 " + ranking.rows.length + " 名" : "本期还没有成绩，来争第一位！";
       if (overall) {
-        if (overallPending) {
-          if (mine.status !== "NO_SCORE" && mine.score >= overallPending.score) {
-            overallPending.rank.overall = "confirmed";
-            if (game.lastRun && game.lastRun.rank === overallPending.rank) renderChallengeResult(game.lastRun);
-            overallPending = null;
-          } else rankStatus.textContent += " · 上次综合分仍待确认，请稍后刷新。";
-        }
         try {
-          const scores = await readVehicleBests(function (name, options) { return rankRead(name, options, sequence); });
+          const scores = await readVehicleBests(read);
           if (sequence !== ranking.sequence) return;
           renderRankBreakdown(scores);
-          const total = sumVehicleBests(scores);
-          if (mine.status === "NO_SCORE" || mine.score < total) rankStatus.textContent += " · 三车合计 " + total.toFixed(2) + " 分，下次通关后更新综合榜。";
-        } catch (_) {
+          if (!scores.includes(null) && mine.status !== "OVER_LIMIT") {
+            const total = sumVehicleBests(scores);
+            if ((mine.status === "EXACT" ? mine.score : 0) < total) rankStatus.textContent += " · 三车合计 " + total.toFixed(2) + " 分，下次通关后更新综合榜。";
+          }
+        } catch (error) {
           if (sequence !== ranking.sequence) return;
+          if (rankForbidden(error)) throw error;
           rankStatus.textContent += " · 车型分数暂未查到，请稍后刷新。";
         }
-      }
-      const pending = ranking.pending;
-      if (pending && pending.board === board) {
-        const confirmed = period === "all" ? mine : await rankRead("getMyRank", { board: board, period: "all" }, sequence);
-        if (sequence !== ranking.sequence) return;
-        renderMyRank(confirmed);
-        if (confirmed.status !== "NO_SCORE" && confirmed.score >= pending.score) {
-          pending.rank.state = "confirmed"; ranking.pending = null;
-          if (game.lastRun && game.lastRun.rank === pending.rank) renderChallengeResult(game.lastRun);
-        } else rankStatus.textContent += " · 上次提交仍待确认，请稍后刷新。";
       }
     } catch (error) {
       if (sequence !== ranking.sequence) return;
       // Stop the other in-flight reader from changing the terminal error message.
       ranking.sequence += 1; rankRefresh.disabled = false;
-      ranking.rows = []; rankList.textContent = ""; rankMore.hidden = true;
+      ranking.rows = []; renderRankRows();
       rankMine.textContent = "本人排名暂未查到";
-      if (overall && rankForbidden(error)) {
-        rankStatus.textContent = "综合榜暂未开放，仍可查看各车型榜。";
-      } else if (rankForbidden(error)) {
-        ranking.denied = true; document.querySelector("#openLeaderboardLabel").textContent = "个人纪录"; renderLocalChallengeRecords();
+      if (rankForbidden(error)) {
+        ranking.denied = true;
+        renderChallengeLeaderboardEntry();
+        syncHomeRank();
+        await loadLeaderboard();
       } else rankStatus.textContent = error && error.errCode === 2002 ? "榜单仍在生成，请稍后刷新。" : "榜单加载失败，请稍后刷新。";
     } finally {
       if (sequence === ranking.sequence) rankRefresh.disabled = false;
     }
   }
 
-  function openLeaderboard(origin, button) {
-    if (shareBusy || rescueBusy || followBusy) return;
+  function openLeaderboard(origin, button, initialView = "public") {
+    if (shareBusy || followBusy || leaderboardOverlay.classList.contains("is-visible")) return;
     ranking.origin = origin; ranking.focus = button; ranking.vehicle = rankAvailable() ? "overall" : game.vehicle;
     ranking.view = rankAvailable() ? "public" : "personal";
-    origin.classList.remove("is-visible");
+    if (initialView === "personal") {
+      const rows = personalChallengeRows(RANK_VEHICLES);
+      const best = bestScoredRow(rows) || rows.find(row => row.entry && row.entry.clears);
+      ranking.vehicle = best ? best.vehicle : challengePreference.vehicle;
+      ranking.view = "personal";
+    }
+    origin.inert = true;
+    origin.setAttribute("aria-hidden", "true");
+    leaderboardOverlay.inert = false;
     leaderboardOverlay.classList.add("is-visible"); leaderboardOverlay.setAttribute("aria-hidden", "false");
     loadLeaderboard();
-    const close = document.querySelector("#closeLeaderboard"); if (typeof close.focus === "function") close.focus();
+    focusRevealedOverlay(leaderboardOverlay, document.querySelector("#closeLeaderboard"));
   }
 
-  function closeLeaderboard() {
+  function closeLeaderboard(restoreFocus = true) {
+    if (!leaderboardOverlay.classList.contains("is-visible")) return;
     ranking.sequence += 1;
+    const origin = ranking.origin;
+    const button = ranking.focus;
+    ranking.origin = null; ranking.focus = null;
+    origin.inert = false;
+    origin.removeAttribute("aria-hidden");
+    leaderboardOverlay.inert = true;
     leaderboardOverlay.classList.remove("is-visible"); leaderboardOverlay.setAttribute("aria-hidden", "true");
-    if (ranking.origin) ranking.origin.classList.add("is-visible");
-    if (ranking.focus && typeof ranking.focus.focus === "function") ranking.focus.focus();
+    if (origin === startOverlay && !clubHome.hidden) syncHomeRank(true);
+    if (restoreFocus) focusRevealedOverlay(origin, button.disabled ? document.querySelector("#clubRanks") : button);
   }
 
   function focusRevealedOverlay(overlay, control) {
@@ -2264,23 +2947,35 @@
     requestAnimationFrame(function () { focusWhenReady(); });
   }
 
-  function openChallengeRules() {
-    if (game.state !== "ready" || !startOverlay.classList.contains("is-visible") || shareBusy || rescueBusy || followBusy) return;
-    parkingRulesOrigin = currentLevel() ? document.querySelector("#setupRules") : challengeRulesButton;
-    startOverlay.classList.remove("is-visible");
-    challengeRulesOverlay.classList.add("is-visible");
-    challengeRulesOverlay.setAttribute("aria-hidden", "false");
-    document.querySelector("#challengeRulesContent").scrollTop = 0;
-    const close = document.querySelector("#closeChallengeRules");
-    focusRevealedOverlay(challengeRulesOverlay, close);
+  function openParkingRules() {
+    if (activeRulesOverlay || game.state !== "ready" || !startOverlay.classList.contains("is-visible")
+        || shareBusy || followBusy) return;
+    const course = currentLevel();
+    const overlay = course ? courseRulesOverlay : challengeRulesOverlay;
+    const target = game.layout.parkingTarget;
+    document.querySelector(course ? "#coursePoseSlot" : "#challengePoseSlot").appendChild(document.querySelector("#parkingExample"));
+    document.querySelector("#exampleBay").style.transform = "translate(-50%, -50%) rotate(" + target.angle + "rad)";
+    document.querySelector("#exampleCar").src = VEHICLE_ART[playerVehicleArt()].src;
+    document.querySelector("#exampleHeading").textContent = requiredHeading(target);
+    activeRulesOverlay = overlay;
+    startOverlay.inert = true;
+    startOverlay.setAttribute("aria-hidden", "true");
+    overlay.classList.add("is-visible");
+    overlay.setAttribute("aria-hidden", "false");
+    overlay.querySelector(".rules-modal-body").scrollTop = 0;
+    focusRevealedOverlay(overlay, overlay.querySelector(".dialog-close"));
   }
 
-  function closeChallengeRules() {
-    if (!challengeRulesOverlay.classList.contains("is-visible")) return;
-    challengeRulesOverlay.classList.remove("is-visible");
-    challengeRulesOverlay.setAttribute("aria-hidden", "true");
-    startOverlay.classList.add("is-visible");
-    focusRevealedOverlay(startOverlay, parkingRulesOrigin || challengeRulesButton);
+  function closeParkingRules() {
+    const overlay = activeRulesOverlay;
+    if (!overlay) return;
+    activeRulesOverlay = null;
+    overlay.classList.remove("is-visible");
+    startOverlay.inert = false;
+    startOverlay.removeAttribute("aria-hidden");
+    const trigger = overlay === courseRulesOverlay ? courseRulesButton : challengeRulesButton;
+    trigger.focus();
+    overlay.setAttribute("aria-hidden", "true");
   }
 
   /* ---------------- 流程 ---------------- */
@@ -2289,9 +2984,55 @@
     const mission = LEVELS[id - 1];
     if (!mission) return;
     game.levelId = id; game.vehicle = mission.vehicle; game.mode = mission.mode;
-    game.difficulty = BONUS_LEVELS.indexOf(id) >= 0 ? "hard" : "easy";
+    game.difficulty = "easy";
   }
+  // A passport stamp is earned from the three existing course records in a chapter.
+  const stampNames = ["入库新手", "街头好手", "送货达人", "重载高手"];
+  const passportStamps = document.querySelector("#passportStamps");
+  const stampSlots = CHALLENGES.chapters.map(function (chapter, index) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.passportChapter = String(index);
+    const seal = document.createElement("b");
+    seal.className = "passport-seal";
+    seal.textContent = stampNames[index];
+    const count = document.createElement("small");
+    button.append(seal, count);
+    passportStamps.appendChild(button);
+    return { button, count };
+  });
+
+  function chapterRecord(index) {
+    const levels = LEVELS.filter(level => level.chapter === index);
+    const clears = levels.filter(level => progress[level.id] && progress[level.id].clears > 0).length;
+    return { levels, clears, complete: clears === levels.length };
+  }
+
+  function passportTarget(levels) {
+    const playable = levels.filter(level => canPlayLevel(level.id));
+    return playable.find(level => !progress[level.id] || !progress[level.id].clears)
+      || playable.find(level => progress[level.id].bestStars < 3)
+      || playable[0] || levels[0];
+  }
+
+  function renderPassport() {
+    let earned = 0;
+    stampSlots.forEach(function (slot, index) {
+      const record = chapterRecord(index);
+      if (record.complete) earned++;
+      slot.button.classList.toggle("is-stamped", record.complete);
+      slot.count.textContent = record.complete ? "已盖章" : record.clears + " / " + record.levels.length + " 关";
+      slot.button.setAttribute("aria-label", CHALLENGES.chapters[index] + "，" + stampNames[index] + "，" + slot.count.textContent + "，进入本章");
+    });
+    document.querySelector("#passportProgress").textContent = earned === stampSlots.length
+      ? "四章印章已集齐" : "已集 " + earned + " / " + stampSlots.length + " 枚";
+  }
+
   function renderCampaign() {
+    // Rendering replaces the buttons. Keep keyboard focus on the same choice.
+    const currentFocus = document.activeElement;
+    const focusKeys = currentFocus ? currentFocus.dataset : {};
+    let replacementFocus = null;
     campaignProgress.textContent = clearedCount() + " / " + LEVELS.length + " 关 · " + totalBestStars() + " / " + LEVELS.length * 3 + " 星";
     chapterPicker.textContent = "";
     CHALLENGES.chapters.forEach(function (title, index) {
@@ -2299,20 +3040,26 @@
       button.type = "button"; button.dataset.chapter = String(index);
       button.className = "chapter-option" + (index === selectedChapter ? " is-selected" : "");
       button.setAttribute("aria-pressed", String(index === selectedChapter));
-      button.textContent = String(index + 1).padStart(2, "0") + " " + title;
+      const number = document.createElement("span");
+      number.textContent = String(index + 1).padStart(2, "0");
+      const label = document.createElement("span");
+      label.textContent = title;
+      button.append(number, " ", label);
       chapterPicker.appendChild(button);
+      if (focusKeys.chapter === button.dataset.chapter) replacementFocus = button;
     });
     levelList.textContent = "";
     LEVELS.filter(function (mission) { return mission.chapter === selectedChapter; }).forEach(function (mission) {
       const button = document.createElement("button");
-      const entry = progress[mission.id]; const locked = !canPlayLevel(mission.id);
+      const entry = progress[mission.id];
       button.type = "button"; button.dataset.level = String(mission.id);
-      button.className = "level-option" + (mission.id === game.levelId ? " is-selected" : "") + (locked && !followChecking ? " is-locked" : "");
-      button.disabled = locked && followChecking; button.setAttribute("aria-pressed", String(mission.id === game.levelId));
+      button.className = "level-option" + (mission.id === game.levelId ? " is-selected" : "");
+      button.setAttribute("aria-pressed", String(mission.id === game.levelId));
       const number = document.createElement("b"); number.textContent = String(mission.id).padStart(2, "0");
       const title = document.createElement("span"); title.textContent = mission.title;
-      const stars = document.createElement("small"); stars.textContent = locked ? (followChecking ? "确认中…" : followStatus === -1 ? "重试确认" : "关注解锁") : entry && entry.clears ? "★".repeat(entry.bestStars) + "☆".repeat(3 - entry.bestStars) : "待挑战";
+      const stars = document.createElement("small"); stars.textContent = entry && entry.clears ? "★".repeat(entry.bestStars) + "☆".repeat(3 - entry.bestStars) : "待挑战";
       button.append(number, title, stars); levelList.appendChild(button);
+      if (focusKeys.level === button.dataset.level) replacementFocus = button;
     });
     const mission = currentLevel();
     if (mission && mission.chapter !== selectedChapter) {
@@ -2322,67 +3069,110 @@
     } else if (mission) {
       levelDetail.textContent = "第 " + mission.id + " 关 · " + VEHICLES[mission.vehicle].label + " · " + mission.time + " 秒\n" + mission.hint;
       vehicleNote.textContent = VEHICLES[mission.vehicle].note;
-      if (bonusLocked(mission.id)) {
-        vehicleNote.textContent = followChecking ? "正在确认关注状态…" : followStatus === -1 ? "暂未确认关注状态，点击下方重试；其他课程可正常游玩。" : "关注后可解锁额外挑战；也可先玩其他课程。";
-        startButtonLabel.textContent = followChecking ? "正在确认关注状态…" : followStatus === -1 ? "重新确认关注状态" : "关注作者，解锁额外挑战";
-      }
     }
+    if (replacementFocus && !replacementFocus.disabled) replacementFocus.focus({ preventScroll: true });
   }
   function syncSetupUi() {
     const mission = currentLevel();
+    if (setupChaseGoal && (mission || setupChaseGoal.vehicle !== game.vehicle ||
+      setupChaseGoal.mode !== game.mode || setupChaseGoal.difficulty !== game.difficulty)) setupChaseGoal = null;
     document.querySelector("#posterCopy").textContent = mission
-      ? "进入训练场，练倒库、侧方停车和大车装卸。左手打方向，右手控制前进后退。记得在倒计时结束前停好。"
-      : "选辆车，挑战随机倒库或侧方车位。停得越快、碰撞越少，得分越高；三种车型各自排名。";
+      ? (chapterRecord(selectedChapter).complete ? "「" + stampNames[selectedChapter] + "」已盖章。点车位重跑，刷新星数。" : "停好本章三关，把「" + stampNames[selectedChapter] + "」盖进护照。")
+      : setupChaseGoal ? setupChaseGoal.hint : "选好车型和科目，在随机车位挑战最高分。";
+    const compactGoal = Boolean(setupChaseGoal && !setupChaseGoal.editing);
+    setupScreen.classList.toggle("is-custom-challenge", !mission && !setupChaseGoal);
+    setupScreen.classList.toggle("has-recommendation", compactGoal);
+    freePanel.classList.toggle("is-recommended", compactGoal);
+    document.querySelector("#recommendedRun").hidden = !setupChaseGoal;
+    document.querySelector("#challengeSetupBody").hidden = compactGoal;
+    document.querySelector("#difficultyDock").hidden = Boolean(mission);
+    if (setupChaseGoal) {
+      document.querySelector("#recommendedCar").src = VEHICLE_ART[playerVehicleArt()].src;
+      document.querySelector("#recommendedMode").textContent = MODES[game.mode].label;
+      document.querySelector("#recommendedVehicle").textContent = VEHICLES[game.vehicle].label + " · " + DIFFICULTIES[game.difficulty].label;
+      const edit = document.querySelector("#editRecommendation");
+      edit.textContent = compactGoal ? "换配置" : "收起";
+      edit.setAttribute("aria-expanded", String(!compactGoal));
+    }
     syncDifficultyBadge();
-    startStamp.textContent = mission ? (ordinaryCoursesCleared() ? "课程已毕业 · " + LEVELS.length + " 关训练场" : "停车训练场 · " + LEVELS.length + " 关主线") : "停车挑战 · 冲击车型榜";
+    startStamp.textContent = mission ? (ordinaryCoursesCleared() ? "课程已毕业" : "停车护照 · 第 " + (selectedChapter + 1) + " 章") : setupChaseGoal ? (setupChaseGoal.target.kind === "lead" ? "扩大领先" : "追分挑战") : "随机车位";
     startButtonLabel.textContent = mission ? "挑战 " + String(mission.id).padStart(2, "0") + " " + mission.title : "开始挑战";
     posterCard.classList.toggle("has-played", totalPlays() > 0);
     posterCard.classList.toggle("is-challenge", !mission);
     startOverlay.classList.toggle("is-challenge", !mission);
-    howTo.hidden = !mission || introSeen();
-    document.querySelector("#setupRules").hidden = !mission;
+    courseRulesButton.hidden = !mission;
     challengeRulesButton.hidden = Boolean(mission);
-    document.querySelector("#openLeaderboardLabel").textContent = ranking.denied ? "个人纪录" : "排行榜";
+    renderChallengeLeaderboardEntry();
     campaignPanel.hidden = !mission; freePanel.hidden = Boolean(mission);
     campaignProgress.hidden = !mission;
-    journeyButtons.forEach(function (button) { const selected = button.dataset.journey === game.journey; button.classList.toggle("is-selected", selected); button.setAttribute("aria-selected", String(selected)); });
     modeButtons.forEach(function (button) { const selected = button.dataset.mode === game.mode; button.classList.toggle("is-selected", selected); button.setAttribute("aria-checked", String(selected)); });
     difficultyButtons.forEach(function (button) {
       const selected = button.dataset.difficulty === game.difficulty; button.classList.toggle("is-selected", selected); button.setAttribute("aria-checked", String(selected));
-      const factor = game.vehicle === "truck" ? 1.8 : game.vehicle === "van" ? 1.35 : 1;
-      button.querySelector("b").textContent = Math.round(DIFFICULTIES[button.dataset.difficulty].time * factor) + " 秒";
+      button.querySelector("b").textContent = challengeTimeLimit(game.vehicle, button.dataset.difficulty) + " 秒";
       button.querySelector("small").textContent = DIFFICULTIES[button.dataset.difficulty].detail;
     });
     vehicleButtons.forEach(function (button) { const selected = button.dataset.vehicle === game.vehicle; button.classList.toggle("is-selected", selected); button.setAttribute("aria-checked", String(selected)); });
     document.querySelector("#pauseRestartLabel").textContent = mission ? "原场地重新挑战" : parkingRules().failOnContact ? "同一场地重新挑战" : "换一张随机场地";
     const rules = currentRules();
     const parking = parkingRules();
-    if (!mission) document.querySelector("#challengeDetail").textContent = VEHICLES[game.vehicle].label + " · " + MODES[game.mode].label + " · " + rules.time + " 秒\n" + DIFFICULTIES[game.difficulty].summary + " · 最高 " + ({ easy: 60, hard: 80, hell: 100 })[game.difficulty] + " 分";
-    document.querySelector("#setupRule").textContent = (mission && mission.layout === "final" ? "先过绿色检查区，再倒入卸货口。" : game.layout && game.layout.exitTarget ? "先倒入黄框停稳，再驶入绿色出口。" : "车尾先倒入，整车进框；")
-      + requiredHeading(game.layout && game.layout.parkingTarget) + "，朝向误差 < " + parking.alignDegrees + "°，停稳 " + parking.stableTime + " 秒。\n三星：" + rules.starTime + " 秒内，零撞击、零剐蹭。" + (parking.failOnContact ? "碰撞或剐蹭立即失败，不可续时。" : "正面撞击罚 " + parking.impactPenalty + " 秒。") + "\n键盘：← → 转向，↑ 前进，↓ 后退，Esc 暂停。";
-    document.querySelector("#challengeRulesContext").textContent = VEHICLES[game.vehicle].label + " · " + MODES[game.mode].label + " · " + DIFFICULTIES[game.difficulty].label + " · " + rules.time + " 秒";
-    document.querySelector("#courseRulesPanel").hidden = !mission;
-    document.querySelector("#challengeRulesPanel").hidden = Boolean(mission);
-    document.querySelector("#parkingRulesKicker").textContent = mission ? "训练课程" : "停车挑战";
-    document.querySelector("#challengeRulesTitle").textContent = mission ? "停车规则" : "玩法与计分";
-    document.querySelector("#challengeRulesReturn").textContent = mission ? "知道了，返回课程" : "知道了，返回挑战";
-    document.querySelector("#closeChallengeRules").setAttribute("aria-label", mission ? "关闭停车规则" : "关闭玩法与计分");
-    document.querySelector("#challengeRulesContent").setAttribute("aria-label", mission ? "停车规则详情" : "玩法与计分详情");
-    if (mission) {
-      document.querySelector("#challengeRulesContext").textContent = String(mission.id).padStart(2, "0") + " " + mission.title + " · " + VEHICLES[mission.vehicle].label + " · " + mission.time + " 秒";
+    const challengeLimit = document.querySelector("#challengeLimit");
+    challengeLimit.hidden = Boolean(mission);
+    if (!mission) {
+      challengeLimit.textContent = "限时 " + rules.time + " 秒";
+      document.querySelector("#challengeStartSummary").textContent = DIFFICULTIES[game.difficulty].label + " · " + challengeLimit.textContent;
+      document.querySelector("#challengeDetail").textContent = VEHICLES[game.vehicle].label + " · " + MODES[game.mode].label + " · " + rules.time + " 秒\n" + DIFFICULTIES[game.difficulty].summary + " · 最高 " + CHALLENGE_CAP[game.difficulty] + " 分";
+      document.querySelector("#challengeRulesContext").textContent = VEHICLES[game.vehicle].label + " · " + MODES[game.mode].label
+        + " · " + DIFFICULTIES[game.difficulty].label + " · " + challengeLimit.textContent;
+      document.querySelector("#challengeParkingRule").textContent = "车尾先倒入，整车进黄框，"
+        + requiredHeading(game.layout && game.layout.parkingTarget) + "。";
+      document.querySelector("#challengeRulesAngle").textContent = "小于 " + parking.alignDegrees + "°";
+      document.querySelector("#challengeRulesHold").textContent = parking.stableTime + " 秒";
+      document.querySelector("#rulesImpactPenalty").textContent = String(parking.impactPenalty);
+      document.querySelector("#challengeImpactDeduction").hidden = Boolean(parking.failOnContact);
+      document.querySelector("#challengeScrapeDeduction").hidden = Boolean(parking.failOnContact);
+      document.querySelector("#challengeHardcoreRule").hidden = !parking.failOnContact;
+    } else {
+      document.querySelector("#courseRulesContext").textContent = String(mission.id).padStart(2, "0") + " " + mission.title
+        + " · " + VEHICLES[game.vehicle].label + " · 限时 " + mission.time + " 秒";
       document.querySelector("#courseRulesMission").textContent = mission.hint;
+      document.querySelector("#courseRulesParking").textContent = "车尾先倒入，整车进黄框，"
+        + requiredHeading(game.layout && game.layout.parkingTarget) + "。";
+      const exitTarget = game.layout && game.layout.exitTarget;
+      const courseExit = document.querySelector("#courseRulesExit");
+      courseExit.hidden = !exitTarget;
+      if (exitTarget) courseExit.textContent = "驶入绿色出口时，" + requiredHeading(exitTarget) + "，整车进框并停稳。";
+      document.querySelector("#courseRulesAngle").textContent = "小于 " + parking.alignDegrees + "°";
+      document.querySelector("#courseRulesHold").textContent = parking.stableTime + " 秒";
+      document.querySelector("#courseRulesPenalty").textContent = "正面撞击罚 " + parking.impactPenalty + " 秒。";
+      document.querySelector("#courseRulesStarTime").textContent = mission.starTime + " 秒内";
     }
-    document.querySelector("#challengeParkingRule").textContent = "车尾先倒入黄框，" + requiredHeading(game.layout && game.layout.parkingTarget) + "，整车入位、摆正停稳即可。";
-    document.querySelector("#rulesImpactPenalty").textContent = String(parking.impactPenalty);
-    document.querySelector("#challengeDeductions").hidden = Boolean(parking.failOnContact);
-    document.querySelector("#challengeHardcoreRule").hidden = !parking.failOnContact;
-    if (parking.failOnContact) document.querySelector("#challengeHardcoreRule").textContent = "摆正 < " + parking.alignDegrees + "° · 停稳 " + parking.stableTime + " 秒。碰撞或剐蹭立即失败，不可续时。";
     renderCampaign(); renderStartRecord();
-    startButton.disabled = followBusy || Boolean(mission && bonusLocked(mission.id) && followChecking);
+    if (mission) {
+      const art = VEHICLE_ART[playerVehicleArt()].src;
+      document.querySelector("#courseVehicle").src = art;
+      levelList.style.setProperty("--route-car", 'url("' + art + '")');
+      document.querySelector("#courseStarGoal").textContent = "★★★  零碰撞，" + mission.starTime + " 秒内通关";
+    }
+    startButton.disabled = followBusy;
     startCloseButton.disabled = followBusy;
     startCloseButton.setAttribute("aria-label", suspendedRun ? "关闭选关，继续当前关卡" : "收起关卡选择，查看场地");
     startCloseButton.title = suspendedRun ? "继续当前关卡" : "查看场地";
-    maybeShowSkinGift();
+    document.querySelector("#sceneActionLabel").textContent = suspendedRun ? "继续本局" : "查看场地";
+    document.querySelector("#setupTitle").textContent = mission ? CHALLENGES.chapters[selectedChapter] : setupChaseGoal ? setupChaseGoal.title : "停车挑战";
+    const next = passportTarget(LEVELS);
+    const best = progress[next.id];
+    const chasing = Boolean(best && best.clears && best.bestStars < 3);
+    document.querySelector("#yardBayNumber").textContent = String(next.id).padStart(2, "0");
+    renderPassport();
+    renderHomeScore();
+    document.querySelector("#homeStars").textContent = totalBestStars() + " / " + LEVELS.length * 3;
+    document.querySelector("#quickCaption").textContent = suspendedRun ? "当前局已暂停" : chasing ? "补星目标 · " + best.bestStars + " / 3 星" : "第 " + (next.chapter + 1) + " 章 · " + CHALLENGES.chapters[next.chapter];
+    document.querySelector("#quickMission").textContent = suspendedRun ? VEHICLES[suspendedRun.game.vehicle].label : "第 " + String(next.id).padStart(2, "0") + " 关 · " + next.title;
+    if (!suspendedRun && chasing && validClear(best.lastClear)) {
+      const goal = courseStarGoal(best.lastClear, next.starTime, true);
+      if (goal) document.querySelector("#quickMission").textContent = String(next.id).padStart(2, "0") + " " + next.title + " · " + goal;
+    }
+    document.querySelector("#quickPlayLabel").textContent = suspendedRun ? "继续当前局" : chasing ? "挑战三星" : allCleared() ? "再跑一趟" : totalPlays() ? "继续闯关" : "开始闯关";
   }
   function selectSetup(mode, difficulty, autostart) {
     if (autostart && !canStartInOrientation()) return;
@@ -2394,14 +3184,16 @@
   }
 
   function resetGame(autostart = true, reuseMap = false) {
-    if (shareBusy || rescueBusy) return;
+    if (shareBusy) return;
     if (autostart && !canStartInOrientation()) return;
+    pendingResultCues.clear();
     clearSceneView();
     clearParkingHelp();
     game.parkingHelp.shown = false;
+    game.correctionWait = 0;
+    game.correction = null;
     if (autostart && currentLevel() && !canPlayLevel(game.levelId)) autostart = false;
     rescueOverlay.classList.remove("is-visible");
-    rescueMessage = "";
     game.bonusTime = 0;
     game.rescueDeadline = 0;
     game.rescueUsed = false;
@@ -2409,6 +3201,14 @@
     game.resumeCountdown = 0;
     game.resultRecorded = false;
     game.rankSubmission = null;
+    game.rankDeparture = null;
+    if (autostart && !currentLevel() && rankAvailable()) {
+      game.rankDeparture = {};
+      captureDeparture(game.rankDeparture);
+    }
+    const chase = setupChaseGoal;
+    game.chaseTarget = autostart && !currentLevel() && chase && chase.vehicle === game.vehicle &&
+      chase.mode === game.mode && chase.difficulty === game.difficulty ? chase.target : null;
     if (game.journey === "campaign") applyLevel(game.levelId);
     const level = currentRules();
     const sameSetup = game.map && game.map.mode === game.mode && game.map.difficulty === game.difficulty && game.map.vehicle === game.vehicle && game.map.levelId === (currentLevel() ? game.levelId : null);
@@ -2424,11 +3224,15 @@
     game.stage = currentLevel() && currentLevel().layout === "final" ? "checkpoint" : "park";
     game.reverseEntered = false;
     game.lastParkingOverlap = false;
+    game.firstBayReached = false;
+    game.rearEntryHintUntil = null;
     game.actualSteer = 0;
     game.penalty = 0;
     game.hits = 0;
     game.scrapes = 0;
     game.stableTime = 0;
+    game.skidCueCooldown = 0;
+    game.ringCueCooldown = 0;
     clearDirectionWarning();
     game.collisionCooldown = 0;
     game.scrapeCooldown = 0;
@@ -2437,8 +3241,11 @@
     game.driveDirection = -1;
     game.successFx = 0;
     game.failureFx = null;
-    // 首次游玩的正式局前先做三步操作教学，教学期间不计时
-    game.guide.active = autostart && !introSeen();
+    game.contactHistory.length = 0;
+    game.guide.earlyRelease = "ready";
+    const needsIntro = autostart && !introSeen();
+    game.guide.firstDrive = needsIntro && currentLevel() && game.levelId === 1 ? "ready" : "";
+    game.guide.active = needsIntro && !game.guide.firstDrive;
     game.guide.step = 0;
     game.guide.holdTimer = 0;
     lastCountdownSecond = null;
@@ -2467,6 +3274,7 @@
     resetCar();
     refreshParkStatus();
     pauseOverlay.classList.remove("is-visible");
+    drivingHelpOverlay.classList.remove("is-visible");
     resultOverlay.classList.remove("is-visible");
     controlsEl.classList.toggle("is-disabled", !autostart);
     pauseButton.hidden = !autostart;
@@ -2482,13 +3290,9 @@
   }
 
   async function startGame(confirmed = false) {
-    if (shareBusy || rescueBusy || followBusy) return;
+    if (shareBusy || followBusy) return;
     if (!canStartInOrientation()) return;
-    if (currentLevel() && !canPlayLevel(game.levelId)) {
-      await unlockBonus();
-      if (!canPlayLevel(game.levelId)) return;
-    }
-    if (!canStartInOrientation()) return;
+    if (currentLevel() && !canPlayLevel(game.levelId)) return;
     if (suspendedRun && confirmed !== true) {
       const previous = suspendedRun.game;
       const same = previous.journey === game.journey && (game.journey === "campaign" ? previous.levelId === game.levelId : previous.vehicle === game.vehicle && previous.mode === game.mode && previous.difficulty === game.difficulty);
@@ -2529,12 +3333,13 @@
     else pauseSummary.textContent = `${challengeLabel({ levelId: currentLevel() ? game.levelId : null, vehicle: game.vehicle, mode: game.mode, difficulty: game.difficulty })} · 剩余 ${game.timeLeft.toFixed(1)} 秒`;
     hideToast();
     pauseOverlay.classList.add("is-visible");
+    if (contactBus) contactBus.gain.setValueAtTime(0, audioCtx.currentTime);
     setEngine(false);
     setTankRumble(false);
   }
 
   function resumeGame() {
-    if (game.state !== "paused") return;
+    if (game.state !== "paused" || drivingHelpOverlay.classList.contains("is-visible")) return;
     if (!canStartInOrientation()) return;
     game.state = "playing";
     pauseOverlay.classList.remove("is-visible");
@@ -2545,17 +3350,43 @@
     setEngine(Math.abs(game.car.speed) > 1);
   }
 
+  function showDrivingHelpMode(keyboard) {
+    document.querySelector("#touchHelp").hidden = keyboard;
+    document.querySelector("#keyboardHelp").hidden = !keyboard;
+    touchHelpButton.setAttribute("aria-pressed", String(!keyboard));
+    keyboardHelpButton.setAttribute("aria-pressed", String(keyboard));
+  }
+
+  function openDrivingHelp() {
+    if (game.state !== "paused" || !pauseOverlay.classList.contains("is-visible")) return;
+    showDrivingHelpMode(keyboardDriving);
+    document.querySelector("#drivingHelpSummary").textContent = pauseSummary.textContent;
+    pauseOverlay.classList.remove("is-visible");
+    drivingHelpOverlay.classList.add("is-visible");
+    drivingHelpOverlay.querySelector(".rules-modal-body").scrollTop = 0;
+    focusRevealedOverlay(drivingHelpOverlay, keyboardDriving ? keyboardHelpButton : touchHelpButton);
+  }
+
+  function returnToPause() {
+    if (!drivingHelpOverlay.classList.contains("is-visible")) return;
+    drivingHelpOverlay.classList.remove("is-visible");
+    pauseOverlay.classList.add("is-visible");
+    focusRevealedOverlay(pauseOverlay, drivingHelpButton);
+  }
+
   function exitPausedGame() {
     if (game.state !== "paused") return;
     returnToLevelSelect();
   }
 
   function returnToLevelSelect() {
-    if (shareBusy || rescueBusy || followBusy) return;
+    if (shareBusy || followBusy) return;
     if (!suspendedRun && ["playing", "paused", "rescue", "resuming"].includes(game.state)) {
       if (game.state === "playing") pauseGame();
-      suspendedRun = { game: JSON.parse(JSON.stringify(game)), steer: input.steer, chapter: selectedChapter, width: W, height: H, rescueMessage: rescueMessage };
+      suspendedRun = { game: JSON.parse(JSON.stringify(game)), steer: input.steer, chapter: selectedChapter, width: W, height: H };
+      suspendedRun.game.rankDeparture = game.rankDeparture;
     }
+    showSetupScreen(true);
     resetGame(false);
     hideToast();
     startOverlay.classList.add("is-visible");
@@ -2569,13 +3400,12 @@
   }
 
   function continueSuspendedRun() {
-    if (!suspendedRun || shareBusy || rescueBusy || followBusy) return;
+    if (!suspendedRun || shareBusy || followBusy) return;
     const saved = suspendedRun;
     suspendedRun = null;
     Object.keys(game).forEach(function (key) { delete game[key]; });
     Object.assign(game, saved.game);
     selectedChapter = saved.chapter;
-    rescueMessage = saved.rescueMessage;
     input.steer = saved.steer;
     input.steerTarget = 0;
     input.steerDragDegrees = input.steer * 360;
@@ -2599,12 +3429,15 @@
 
   function clearSceneView() {
     dismissedOverlay = null;
+    reviewPose = null;
+    contactTimeline.hidden = true;
     sceneReturn.hidden = true;
     gameEl.classList.remove("is-viewing-scene");
   }
 
   function closeSceneDialog(overlay, copy, label) {
-    if (shareBusy || rescueBusy || followBusy || !overlay.classList.contains("is-visible")) return;
+    if (shareBusy || followBusy || !overlay.classList.contains("is-visible")) return;
+    if (overlay === resultOverlay) pendingResultCues.clear();
     dismissedOverlay = overlay;
     overlay.classList.remove("is-visible");
     sceneReturnCopy.textContent = copy;
@@ -2622,6 +3455,7 @@
     if (overlay === rescueOverlay) renderRescue();
     if (overlay === resultOverlay) renderGrowthActions();
     overlay.classList.add("is-visible");
+    if (overlay === resultOverlay) refreshResultSkinGift();
     const closeButton = overlay === startOverlay ? startCloseButton : overlay === rescueOverlay ? rescueCloseButton : resultCloseButton;
     if (typeof closeButton.focus === "function") closeButton.focus();
   }
@@ -2636,7 +3470,24 @@
   }
 
   function closeResultDialog() {
-    if (game.state === "success" || game.state === "failed") closeSceneDialog(resultOverlay, game.failureFx && game.failureFx.contact ? "接触现场回看 · 红圈为首次接触点" : "本局已结束 · 正在查看现场", "查看结算");
+    if (game.state !== "success" && game.state !== "failed") return;
+    const contact = game.failureFx && game.failureFx.contact;
+    closeSceneDialog(resultOverlay, contact ? "接触现场回看 · 红圈为首次接触点" : "本局已结束 · 正在查看现场", "查看结算");
+    if (!contact || dismissedOverlay !== resultOverlay || !contact.before.length) return;
+    contactTimeline.hidden = false;
+    selectContactTime(2);
+  }
+
+  function selectContactTime(index) {
+    const before = game.failureFx.contact.before;
+    reviewPose = before[index] || null;
+    contactTimes.forEach(function (button, i) {
+      const frame = before[i];
+      button.hidden = i < 2 && !frame;
+      button.setAttribute("aria-pressed", String(i === index));
+      if (frame) button.textContent = "前 " + frame.seconds + " 秒";
+    });
+    sceneReturnCopy.textContent = reviewPose ? "接触前 " + reviewPose.seconds + " 秒 · 观察车身间距" : "接触现场回看 · 红圈为首次接触点";
   }
 
   function closeRotateDialog() {
@@ -2663,8 +3514,10 @@
 
   /* ---------------- HUD ---------------- */
 
-    const hudCache = {
+  const hudCache = {
+    stars: null,
     speed: null,
+    pedalMotion: null,
     moving: null,
     timer: null,
     timerLabel: null,
@@ -2675,11 +3528,34 @@
     alignment: null,
     wheel: null,
     steer: null,
+    turnWheelState: null,
+    turnWheelRemaining: null,
   };
+
+  function brakingAgainstMotion(speed) {
+    return (speed > 0 && input.brake && !input.gas) || (speed < 0 && input.gas && !input.brake);
+  }
+
+  function pedalMotionText(speed, braking) {
+    if (Math.abs(speed) < 0.1) return "已停稳";
+    if (braking) return speed > 0 ? "向前减速" : "向后减速";
+    return speed > 0 ? "正在前进" : "正在倒车";
+  }
 
   function updateHud() {
     syncFailureActions();
-    const speedKmh = Math.round(Math.abs(game.car.speed) / (game.layout ? game.layout.scale : 1) * SPEED_TO_KMH);
+    const hideDetourHint = game.state !== "playing" || game.guide.active || !game.layout || game.layout.kind !== "street-detour";
+    if (detourHint.hidden !== hideDetourHint) detourHint.hidden = hideDetourHint;
+    const speed = game.car.speed / (game.layout ? game.layout.scale : 1);
+    const driving = game.state === "playing" && !game.guide.active && game.guide.firstDrive !== "ready";
+    const braking = driving && Math.abs(speed) >= 0.1 && brakingAgainstMotion(speed);
+    const motionText = driving ? pedalMotionText(speed, braking) : "右手 · 速度";
+    if (hudCache.pedalMotion !== motionText) {
+      hudCache.pedalMotion = motionText;
+      pedalMotion.textContent = motionText;
+      pedalMotion.classList.toggle("is-braking", braking);
+    }
+    const speedKmh = Math.round(Math.abs(speed) * SPEED_TO_KMH);
     if (hudCache.speed !== speedKmh) {
       hudCache.speed = speedKmh;
       speedValue.textContent = String(speedKmh);
@@ -2695,8 +3571,18 @@
       hudCache.timer = timerText;
       timerEl.textContent = timerText;
     }
-    const guiding = Boolean(game.guide.active);
-    const labelText = guiding ? "教学中" : game.failureFx && game.failureFx.contact && (game.state === "assessment" || game.state === "failed") ? "接触时剩余" : "考核剩余";
+    const waitingForPedal = game.guide.firstDrive === "ready";
+    const guiding = game.guide.active || waitingForPedal;
+    const course = currentLevel();
+    const possibleStars = course && !guiding && game.state === "playing" && game.timeLeft > 0
+      ? rateRun(game.elapsed, game.hits, game.scrapes, course.starTime) : 0;
+    if (hudCache.stars !== possibleStars) {
+      hudCache.stars = possibleStars;
+      liveStars.hidden = possibleStars === 0;
+      liveStars.textContent = "可拿 " + "★".repeat(possibleStars) + "☆".repeat(3 - possibleStars);
+      liveStars.setAttribute("aria-label", "通关最高可得 " + possibleStars + " 星");
+    }
+    const labelText = waitingForPedal ? "踩下踏板计时" : guiding ? "教学中" : game.failureFx && game.failureFx.contact && (game.state === "assessment" || game.state === "failed") ? "接触时剩余" : "考核剩余";
     if (hudCache.timerLabel !== labelText) {
       hudCache.timerLabel = labelText;
       timerLabel.textContent = labelText;
@@ -2720,7 +3606,11 @@
     }
     syncParkingHelp();
     missionEl.classList.toggle("is-entry-warning", invalidCompletedEntry());
-    const mission = missionMessage();
+    const wheelCue = firstTurnWheelState();
+    if (game.guide.earlyRelease === "showing" && (wheelCue !== "turn" || input.brake)) game.guide.earlyRelease = "done";
+    syncTurnWheelCue(wheelCue);
+    const mission = missionMessage(wheelCue);
+    missionEl.classList.toggle("is-early-release", game.guide.earlyRelease === "showing" && mission === earlyReleaseCopy());
     if (hudCache.mission !== mission) {
       hudCache.mission = mission;
       missionText.textContent = mission;
@@ -2793,7 +3683,7 @@
       playParkingHelpSound();
     }
     const active = available && game.parkingHelp.timeLeft > 0;
-    missionEl.classList.toggle("is-help", active);
+    missionEl.classList.toggle("is-help", active || (game.state === "playing" && Boolean(game.correction)));
   }
 
   function parkingHelpMessage() {
@@ -2821,25 +3711,34 @@
       dock: "先留出转弯空间，让车尾对准卸货口",
       final: "检查已通过，让车尾对准黄色卸货口",
       pillar: "先向外借出空间，绕过立柱再倒库",
-      "street-detour": "提前向上借道，绕过货车后再摆正倒入",
+      "street-detour": "向上绕过货车，摆正倒入",
     };
     return tips[game.layout.kind] || "先留出转弯空间，让车尾对准黄框";
   }
 
   function syncThumbHints() {
     const active = game.state === "playing" && !game.car.destroyed;
-    const leftHidden = !active || controlHintSeen.steer;
-    const rightHidden = !active || controlHintSeen.pedals;
+    const firstDrive = game.guide.firstDrive;
+    const leftHidden = !active || controlHintSeen.steer || Boolean(firstDrive);
+    const rightHidden = !active || controlHintSeen.pedals || firstDrive === "driving";
+    rightThumbHint.classList.toggle("points-to-reverse", firstDrive === "ready");
+    if ((leftThumbHint.hidden && !leftHidden) || (rightThumbHint.hidden && !rightHidden)) {
+      loadPanelImages(".thumb-hint");
+    }
     if (leftThumbHint.hidden !== leftHidden) leftThumbHint.hidden = leftHidden;
     if (rightThumbHint.hidden !== rightHidden) rightThumbHint.hidden = rightHidden;
   }
 
-  function dismissThumbHint(control) {
+  function noteDrivingInput(control) {
+    if (control === "pedals" && game.guide.firstDrive === "ready") {
+      game.guide.firstDrive = "driving";
+      markIntroSeen();
+    }
     controlHintSeen[control] = true;
     syncThumbHints();
   }
 
-  function missionMessage() {
+  function missionMessage(wheelCue) {
     if (game.state === "rescue" || game.state === "resuming") return "现场已暂停 · 教练，再给几秒";
     if (game.state === "assessment") return game.failureFx && game.failureFx.reason === "contact" ? "地狱模式 · 碰撞或剐蹭，挑战失败" : "时间到 · 考核不通过";
     if (game.state === "tank") return "没停进去。坦克来了。";
@@ -2848,8 +3747,17 @@
     if (game.state === "paused") return "游戏已暂停";
     if (game.state === "playing") {
       if (game.guide.active) return "教学中 · 暂不计时";
+      if (game.guide.firstDrive === "ready") return keyboardDriving ? "按住 ↓ 后退，倒到黄线" : "按住后退，倒到黄线";
       if (invalidCompletedEntry()) return "车头先入无效！驶出后车尾倒入";
       if (game.park.wrongDirection) return parkingHint();
+      if (game.correction) return game.correction.coast ? "松开踏板，让车滑到箭头处" : game.correction.message;
+      if (game.guide.firstDrive === "driving") {
+        const coastHint = firstDriveCoastHint();
+        if (coastHint) return coastHint;
+      }
+      if (game.rearEntryHintUntil > game.elapsed) return "车尾进库了，回正慢慢倒";
+      const turnHint = firstTurnPathHint() || firstTurnControlHint(wheelCue);
+      if (turnHint) return turnHint;
       const streetHint = streetMissionHint();
       if (streetHint) return streetHint;
       if (game.parkingHelp.timeLeft > 0) return game.parkingHelp.message;
@@ -2871,7 +3779,7 @@
       return "车头不能先入！驶出后让车尾倒进黄框";
     }
     if (!park.inside && pointInTarget(game.layout.target, game.car.x, game.car.y, 0)) {
-      return "车身还没完全进框，低速微调";
+      return "车身还没完全进框 · 看描亮的车角";
     }
     if (game.stage === "exit") {
       if (park.inside && !park.aligned) return "摆正车身 · " + requiredHeading();
@@ -2897,12 +3805,38 @@
   // the existing task line while driving and never changes the course or input.
   function lessonParkingHint() {
     const mission = currentLevel();
-    if (!mission || (mission.id !== 2 && mission.id !== 3)) return "";
+    if (!mission || mission.id > 3) return "";
     const layout = game.layout, target = layout.parkingTarget;
     const dx = game.car.x - target.cx, dy = game.car.y - target.cy;
     const along = dx * target.fx + dy * target.fy;
     const across = Math.abs(dx * target.sx + dy * target.sy);
     const headingError = angleDistance(game.car.angle, target.angle);
+    if (mission.id === 1) {
+      if (game.reverseEntered) return headingError < ALIGN_TOLERANCE
+        ? "3/3 回正方向，慢慢倒入黄框" : "3/3 轻转方向摆正车身";
+      const showRoute = firstApproachHelp();
+      if (headingError < ALIGN_TOLERANCE && across < target.halfWidth) {
+        return showRoute ? "回正方向，沿虚线倒进黄框" : "3/3 回正方向，慢慢倒入黄框";
+      }
+      if (showRoute) {
+        const { spawn, carLength, lessonTurnX, scale } = layout;
+        const farFromRoute = game.car.x < target.cx - carLength || game.car.y > spawn.y + carLength ||
+          (game.car.x > lessonTurnX + carLength && (Math.abs(game.car.y - spawn.y) > 32 * scale ||
+          angleDistance(game.car.angle, spawn.angle) > Math.PI / 3));
+        if (farFromRoute) return "开回虚线起点，车头朝右再倒";
+      }
+      if (nearFirstTurnLane()) {
+        const distance = (game.car.x - layout.lessonTurnX) / layout.scale;
+        if (distance > FIRST_TURN_BEFORE_LINE) {
+          const speed = game.car.speed / layout.scale;
+          const coast = speed * speed / (2 * VEHICLES[game.vehicle].drag);
+          if (speed < 0 && coast >= distance - 4) return "1/3 松开踏板，滑到黄色打方向线";
+          return showRoute ? "按住后退，沿虚线倒到打方向线" : "1/3 直倒到黄色打方向线";
+        }
+        if (distance < -FIRST_TURN_PAST_LINE) return "1/3 向前挪回黄色打方向线";
+      }
+      return showRoute ? "方向盘向左打满，沿弯线后退" : "2/3 方向向左打满，慢慢倒";
+    }
     if (mission.id === 2) {
       if (game.reverseEntered || (along > 0 && across < target.halfWidth && headingError < ALIGN_TOLERANCE)) {
         return headingError < ALIGN_TOLERANCE ? "3/3 回正方向，慢慢倒入黄框" : "3/3 轻转方向摆正，继续慢慢倒入";
@@ -2915,6 +3849,105 @@
     if (game.reverseEntered) return "3/3 反向修正车头，再回正慢慢倒入";
     if (headingError > Math.PI / 8 || across < layout.carWidth * 2.2) return "2/3 慢慢后退，让车尾斜着进入黄框";
     return "1/3 先靠近前车侧面，再回正朝右";
+  }
+
+  function nearFirstTurnLane() {
+    const { lessonTurnX, spawn, scale } = game.layout;
+    return Number.isFinite(lessonTurnX) && Math.abs(game.car.y - spawn.y) < 32 * scale &&
+      angleDistance(game.car.angle, spawn.angle) < Math.PI / 8;
+  }
+
+  // The drawn quarter turn and the driving hint use the same car-center path.
+  function firstTurnArcPoint(layout, angle) {
+    const axle = layout.carLength * .30;
+    const x = layout.parkingTarget.cx;
+    const radius = layout.lessonTurnX - x - axle;
+    return {
+      x: x + radius * (1 - Math.sin(angle)) + axle * Math.cos(angle),
+      y: layout.spawn.y - radius * (1 - Math.cos(angle)) + axle * Math.sin(angle),
+    };
+  }
+
+  function firstTurnPathHint() {
+    const { car, layout } = game;
+    if (!Number.isFinite(layout.lessonTurnX) || game.lastParkingOverlap || input.gas || car.speed > 0) return "";
+    const angle = normalizeAngle(car.angle - layout.spawn.angle);
+    const target = layout.parkingTarget;
+    const headingError = angleDistance(car.angle, target.angle);
+    if (headingError < ALIGN_TOLERANCE && Math.abs(car.x - target.cx) < target.halfWidth && car.y > target.cy) {
+      return "车尾已对准，回正方向继续倒";
+    }
+    if (angle < 3 * Math.PI / 180 || angle >= Math.PI / 2) return "";
+    const path = firstTurnArcPoint(layout, angle);
+    if (Math.hypot(car.x - path.x, car.y - path.y) > layout.carWidth) return "";
+    if (angle < Math.PI / 4 && input.steer > -.5) return "方向盘继续向左打，慢慢后退";
+    return "保持左转，慢慢后退";
+  }
+
+  function firstDriveCoastHint() {
+    const { car, layout } = game;
+    if (input.gas || car.speed >= -layout.scale) return "";
+    const bay = layout.parkingTarget;
+    const coast = car.speed * car.speed / (2 * VEHICLES.car.drag * layout.scale);
+    const headingError = angleDistance(car.angle, bay.angle);
+    const stopMargin = (input.brake ? 2 : 5) * layout.scale;
+    if (headingError < ALIGN_TOLERANCE && Math.abs(car.x - bay.cx) < bay.halfWidth &&
+        Math.abs(game.actualSteer) < .1 && car.y >= bay.cy - bay.halfLength && car.y - coast <= bay.cy + stopMargin) {
+      return "松开后退，让车滑进黄框停稳";
+    }
+    if (game.lastParkingOverlap || game.actualSteer > -.9 || car.angle <= 0 || car.angle >= bay.angle) return "";
+    const path = firstTurnArcPoint(layout, car.angle);
+    if (Math.hypot(car.x - path.x, car.y - path.y) > layout.carWidth) return "";
+    const end = CHALLENGES.advance(car, -coast, game.actualSteer, VEHICLES.car, layout.scale);
+    return end.angle >= bay.angle - .035 ? "松开后退，保持左转滑到对准" : "";
+  }
+
+  function firstTurnWheelState() {
+    if (game.state !== "playing" || game.guide.active || game.lastParkingOverlap ||
+        input.gas || !nearFirstTurnLane()) return "";
+    const offset = (game.car.x - game.layout.lessonTurnX) / game.layout.scale;
+    if (offset < -FIRST_TURN_PAST_LINE || offset > FIRST_TURN_BEFORE_LINE) return "";
+    if (angleDistance(game.car.angle, game.layout.spawn.angle) >= 3 * Math.PI / 180) return "";
+    const holdingLeft = keyboardDriving ? heldSteerKeys.ArrowLeft : input.steerPointer !== null;
+    return holdingLeft && input.steer <= -.99 ? "hold" : "turn";
+  }
+
+  function firstTurnControlHint(state) {
+    if (!state || !game.park.stopped || input.brake) return "";
+    if (state === "hold") {
+      return keyboardDriving ? "按住 ← 别松，再按住 ↓ 后退" : "左手别松，右手按住后退";
+    }
+    if (game.guide.earlyRelease === "showing") return earlyReleaseCopy();
+    if (keyboardDriving) return "按住 ←，把方向盘向左打满";
+    return game.guide.firstDrive ? "左手沿轮缘向左转到头" : "左手把方向盘向左打满";
+  }
+
+  function earlyReleaseCopy() {
+    return keyboardDriving ? "方向键松早了。再按住 ← 打满" : "方向盘松早了。再向左打满并按住";
+  }
+
+  function noteFirstTurnAction(nextState) {
+    if (game.journey === "campaign" && game.levelId === 1 && game.guide.earlyRelease === "ready" &&
+        game.park.stopped && !input.brake && firstTurnWheelState() === "hold") game.guide.earlyRelease = nextState;
+  }
+
+  function syncTurnWheelCue(state) {
+    const held = state === "hold";
+    if (hudCache.turnWheelState !== state) {
+      hudCache.turnWheelState = state;
+      turnWheelCue.hidden = !state;
+      wheelPad.classList.toggle("is-turn-guided", Boolean(state));
+      turnWheelCue.classList.toggle("is-held", held);
+      brakeButton.classList.toggle("is-turn-target", held);
+      if (!state) turnWheelLabel.textContent = "";
+      hudCache.turnWheelRemaining = null;
+    }
+    if (!state) return;
+    const remaining = held ? 0 : Math.round(360 * (1 + input.steer));
+    if (hudCache.turnWheelRemaining === remaining) return;
+    hudCache.turnWheelRemaining = remaining;
+    turnWheelFill.setAttribute("stroke-dashoffset", String(Math.min(100, remaining / 360 * 100)));
+    turnWheelLabel.textContent = held ? "保持" : remaining ? "还差 " + remaining + "°" : "按住方向盘";
   }
 
   function requiredHeading(target) {
@@ -2984,6 +4017,8 @@
     game.stage = currentLevel() && currentLevel().layout === "final" ? "checkpoint" : "park";
     game.reverseEntered = false;
     game.lastParkingOverlap = false;
+    game.firstBayReached = false;
+    game.rearEntryHintUntil = null;
     game.actualSteer = 0;
     game.penalty = 0;
     game.hits = 0;
@@ -3146,7 +4181,7 @@
     tankOsc.frequency.setTargetAtTime(34 + Math.sin(now / 85) * 2.5, audioCtx.currentTime, 0.08);
   }
 
-  function playTone(frequency, duration, type = "sine", volume = 0.04, delay = 0, endFrequency = frequency) {
+  function playTone(frequency, duration, type = "sine", volume = 0.04, delay = 0, endFrequency = frequency, output = null) {
     if (!soundEnabled || !audioCtx) return;
     resumeAudioContext();
     const osc = audioCtx.createOscillator();
@@ -3158,7 +4193,8 @@
     osc.frequency.exponentialRampToValueAtTime(Math.max(1, endFrequency), end);
     gain.gain.setValueAtTime(volume, start);
     gain.gain.exponentialRampToValueAtTime(0.001, end);
-    osc.connect(gain).connect(audioCtx.destination);
+    osc.connect(gain).connect(output || audioCtx.destination);
+    osc.onended = function () { osc.disconnect(); gain.disconnect(); };
     osc.start(start);
     osc.stop(end + 0.02);
   }
@@ -3191,6 +4227,89 @@
     } catch (_) { /* The visual hint remains available if audio cannot play. */ }
   }
 
+  function effectsOutput() {
+    if (!contactBus) { contactBus = audioCtx.createGain(); contactBus.connect(audioCtx.destination); }
+    contactBus.gain.setValueAtTime(1, audioCtx.currentTime);
+    return contactBus;
+  }
+
+  function frictionNoise() {
+    if (!contactNoise) {
+      const buffer = audioCtx.createBuffer(1, Math.ceil(audioCtx.sampleRate * 0.22), audioCtx.sampleRate);
+      const samples = buffer.getChannelData(0);
+      for (let i = 0; i < samples.length; i += 1) samples[i] = Math.random() * 2 - 1;
+      contactNoise = buffer;
+    }
+    return contactNoise;
+  }
+
+  function playDrivingCue(kind) {
+    if (!soundEnabled || !audioCtx || audioCtx.state !== "running" || document.hidden || orientationBlocked || game.state !== "playing") return;
+    try {
+      const output = effectsOutput();
+      if (kind === "ring") {
+        playTone(588, .11, "sine", .045 * HINT_SOUND_GAIN, 0, 660, output);
+        return;
+      }
+      const buffer = frictionNoise();
+      const source = audioCtx.createBufferSource();
+      const filter = audioCtx.createBiquadFilter();
+      const gain = audioCtx.createGain();
+      const now = audioCtx.currentTime;
+      source.buffer = buffer;
+      filter.type = "bandpass";
+      filter.Q.value = 1.4;
+      filter.frequency.setValueAtTime(2300, now);
+      filter.frequency.exponentialRampToValueAtTime(950, now + .13);
+      gain.gain.setValueAtTime(.001, now);
+      gain.gain.linearRampToValueAtTime(.055, now + .014);
+      gain.gain.exponentialRampToValueAtTime(.001, now + .14);
+      source.connect(filter).connect(gain).connect(output);
+      source.onended = function () { source.disconnect(); filter.disconnect(); gain.disconnect(); };
+      source.start(now); source.stop(now + .15);
+    } catch (_) { /* Driving and visual cues remain available without audio. */ }
+  }
+
+  function finishResultCue(target) {
+    if (!pendingResultCues.delete(target) || !soundEnabled || !audioCtx || audioCtx.state !== "running" ||
+        document.hidden || orientationBlocked || resultOverlay.inert || !resultOverlay.classList.contains("is-visible")) return;
+    try {
+      const output = effectsOutput();
+      if (target !== rewardSeal) {
+        playTone(1319, .32, "sine", .026, 0, 1319, output);
+        playTone(2637, .10, "sine", .008, 0, 2637, output);
+        return;
+      }
+      // A short low tap gives the stamp weight; filtered noise adds the paper snap.
+      playTone(180, .055, "triangle", .055, 0, 78, output);
+      const buffer = frictionNoise();
+      const noise = audioCtx.createBufferSource();
+      const filter = audioCtx.createBiquadFilter();
+      const gain = audioCtx.createGain();
+      const now = audioCtx.currentTime;
+      noise.buffer = buffer;
+      filter.type = "bandpass";
+      filter.frequency.value = 1850;
+      filter.Q.value = .72;
+      gain.gain.setValueAtTime(.08, now);
+      gain.gain.exponentialRampToValueAtTime(.001, now + .045);
+      noise.connect(filter).connect(gain).connect(output);
+      noise.onended = function () { noise.disconnect(); filter.disconnect(); gain.disconnect(); };
+      noise.start(now); noise.stop(now + .05);
+    } catch (_) { /* The result card also works without Web Audio. */ }
+  }
+
+  function armResultCue(target, animationName) {
+    if (!soundEnabled || !audioCtx || audioCtx.state !== "running" || document.hidden || orientationBlocked) return;
+    pendingResultCues.add(target);
+    // Reduced motion and older WebViews may show the finished artwork immediately.
+    if (window.getComputedStyle(target).animationName !== animationName) finishResultCue(target);
+  }
+
+  resultOverlay.addEventListener("animationend", function (event) {
+    if (event.animationName === "parking-stamp" || event.animationName === "earn-star") finishResultCue(event.target);
+  });
+
   function playContactSound(scrape, strength) {
     if (!soundEnabled || !audioCtx) return;
     // A cached noise buffer adds a soft friction texture without media downloads.
@@ -3200,29 +4319,20 @@
     }
     try {
       resumeAudioContext();
-      if (!contactBus) {
-        contactBus = audioCtx.createGain();
-        contactBus.connect(audioCtx.destination);
-      }
-      contactBus.gain.setValueAtTime(1, audioCtx.currentTime);
-      if (!contactNoise) {
-        contactNoise = audioCtx.createBuffer(1, Math.ceil(audioCtx.sampleRate * 0.22), audioCtx.sampleRate);
-        const samples = contactNoise.getChannelData(0);
-        for (let i = 0; i < samples.length; i += 1) samples[i] = Math.random() * 2 - 1;
-      }
+      const output = effectsOutput();
       const now = audioCtx.currentTime;
       const duration = scrape ? 0.15 : 0.18;
       const noise = audioCtx.createBufferSource();
       const filter = audioCtx.createBiquadFilter();
       const gain = audioCtx.createGain();
-      noise.buffer = contactNoise;
+      noise.buffer = frictionNoise();
       filter.type = scrape ? "bandpass" : "lowpass";
       filter.frequency.value = scrape ? 1450 : 620;
       filter.Q.value = 0.65;
       gain.gain.setValueAtTime(0.001, now);
       gain.gain.linearRampToValueAtTime((scrape ? 0.055 : 0.1) * strength, now + 0.008);
       gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-      noise.connect(filter).connect(gain).connect(contactBus);
+      noise.connect(filter).connect(gain).connect(output);
       noise.onended = function () { noise.disconnect(); filter.disconnect(); gain.disconnect(); };
       noise.start(now); noise.stop(now + duration);
       if (!scrape) {
@@ -3319,7 +4429,8 @@
       if (activePointer !== null && input[key]) return;
       activePointer = event.pointerId;
       keyboardDriving = false; syncGuideUi();
-      dismissThumbHint("pedals");
+      noteDrivingInput("pedals");
+      if (key === "brake") noteFirstTurnAction("done");
       if (button.setPointerCapture) button.setPointerCapture(event.pointerId);
       input[key] = true;
       if (key === "gas") game.driveDirection = 1;
@@ -3379,7 +4490,7 @@
     event.preventDefault();
     if (game.state !== "playing" || input.steerPointer !== null) return;
     keyboardDriving = false; syncGuideUi();
-    dismissThumbHint("steer");
+    noteDrivingInput("steer");
     input.steerPointer = event.pointerId;
     input.steerPointerAngle = getSteerPointerAngle(event);
     input.steerDragDegrees = input.steer * 360;
@@ -3400,7 +4511,10 @@
     input.steerReturnRate = 0;
     if (wheelPad.hasPointerCapture && wheelPad.hasPointerCapture(event.pointerId)) wheelPad.releasePointerCapture(event.pointerId);
   };
-  wheelPad.addEventListener("pointerup", releaseSteer);
+  wheelPad.addEventListener("pointerup", event => {
+    if (event.pointerId === input.steerPointer && !keyboardDriving) noteFirstTurnAction("showing");
+    releaseSteer(event);
+  });
   wheelPad.addEventListener("pointercancel", releaseSteer);
   wheelPad.addEventListener("lostpointercapture", releaseSteer);
 
@@ -3412,6 +4526,7 @@
     ArrowRight: () => { heldSteerKeys.ArrowRight = true; input.steerTarget = 1; },
     ArrowUp: () => { input.gas = true; game.driveDirection = 1; gasButton.classList.add("is-pressed"); },
     ArrowDown: () => {
+      noteFirstTurnAction("done");
       input.brake = true;
       if (Math.abs(game.car.speed) < 2) {
         game.driveDirection = -1;
@@ -3423,13 +4538,18 @@
     if (event.key === "Escape") {
       if (event.defaultPrevented) return;
       if (skinGiftOverlay.classList.contains("is-visible")) dismissSkinGift();
+      else if (yardTrip) clearYardTrip();
       else if (skinOverlay.classList.contains("is-visible")) closeSkins();
-      else if (challengeRulesOverlay.classList.contains("is-visible")) closeChallengeRules();
       else if (leaderboardOverlay.classList.contains("is-visible")) closeLeaderboard();
       else if (rotateOverlay.classList.contains("is-visible")) closeRotateDialog();
+      else if (drivingHelpOverlay.classList.contains("is-visible")) returnToPause();
+      else if (activeRulesOverlay) closeParkingRules();
       else if (switchLevelOverlay.classList.contains("is-visible")) cancelLevelSwitch();
       else if (dismissedOverlay) reopenSceneDialog();
-      else if (startOverlay.classList.contains("is-visible")) closeSetupDialog();
+      else if (startOverlay.classList.contains("is-visible")) {
+        if (!setupScreen.hidden) returnToClub();
+        else if (suspendedRun) continueSuspendedRun();
+      }
       else if (rescueOverlay.classList.contains("is-visible")) closeRescueDialog();
       else if (resultOverlay.classList.contains("is-visible")) closeResultDialog();
       else if (game.state === "playing") pauseGame();
@@ -3439,14 +4559,20 @@
     if (keyMap[event.key] && game.state === "playing") {
       event.preventDefault();
       keyboardDriving = true; syncGuideUi();
-      dismissThumbHint(event.key === "ArrowLeft" || event.key === "ArrowRight" ? "steer" : "pedals");
+      noteDrivingInput(event.key === "ArrowLeft" || event.key === "ArrowRight" ? "steer" : "pedals");
       keyMap[event.key]();
     }
   });
-  challengeRulesButton.addEventListener("click", openChallengeRules);
-  openSkinsButton.addEventListener("click", openSkins);
-  document.querySelector("#closeSkinGift").addEventListener("click", dismissSkinGift);
-  document.querySelector("#claimSkinGift").addEventListener("click", claimPandaSkin);
+  openSkinsButton.addEventListener("click", () => driveAcrossYard("garage", openSkinsButton, openSkins));
+  resultSkinGift.addEventListener("click", () => {
+    if (!resultSkinGift.hidden && !shareBusy && !commentSharePending && resultOverlay.classList.contains("is-visible") && canOfferSkinGift()) openSkinGift(resultOverlay);
+  });
+  skinGiftClose.addEventListener("click", dismissSkinGift);
+  document.querySelector("#claimSkinGift").addEventListener("click", claimChampionSkin);
+  document.addEventListener("focusin", function (event) {
+    if (skinGiftOrigin && skinGiftOrigin.contains(event.target)) skinGiftClose.focus();
+    else if (activeRulesOverlay && startOverlay.contains(event.target)) activeRulesOverlay.querySelector(".dialog-close").focus();
+  });
   skinGiftOverlay.addEventListener("keydown", function (event) {
     if (event.key !== "Tab" || typeof skinGiftOverlay.querySelectorAll !== "function") return;
     const stops = [...skinGiftOverlay.querySelectorAll("button")].filter(function (element) { return !element.disabled && element.getClientRects().length; });
@@ -3455,8 +4581,14 @@
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   });
   document.querySelector("#closeSkins").addEventListener("click", closeSkins);
-  document.querySelector("#classicSkinCard").addEventListener("click", function () { if (!classicSkinButton.disabled) equipSkin("classic"); });
-  document.querySelector("#pandaSkinCard").addEventListener("click", function () { if (!pandaSkinButton.disabled) claimPandaSkin(); });
+  Object.keys(CAR_SKINS).forEach(function (id) {
+    const skin = CAR_SKINS[id];
+    skin.card.addEventListener("click", function () {
+      if (skin.button.disabled) return;
+      if (id === "champion") claimChampionSkin();
+      else equipSkin(id);
+    });
+  });
   skinOverlay.addEventListener("keydown", function (event) {
     if (event.key !== "Tab" || typeof skinOverlay.querySelectorAll !== "function") return;
     const stops = [...skinOverlay.querySelectorAll("button")].filter(function (element) { return !element.disabled && element.getClientRects().length; });
@@ -3464,19 +4596,36 @@
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   });
-  document.querySelector("#setupRules").addEventListener("click", openChallengeRules);
-  document.querySelector("#closeChallengeRules").addEventListener("click", closeChallengeRules);
-  document.querySelector("#challengeRulesReturn").addEventListener("click", closeChallengeRules);
-  challengeRulesOverlay.addEventListener("keydown", function (event) {
-    if (event.key !== "Tab" || typeof challengeRulesOverlay.querySelectorAll !== "function") return;
-    const stops = [...challengeRulesOverlay.querySelectorAll("button, [tabindex='0']")].filter(function (element) { return !element.disabled && element.getClientRects().length; });
+  courseRulesButton.addEventListener("click", openParkingRules);
+  drivingHelpButton.addEventListener("click", openDrivingHelp);
+  touchHelpButton.addEventListener("click", () => showDrivingHelpMode(false));
+  keyboardHelpButton.addEventListener("click", () => showDrivingHelpMode(true));
+  document.querySelector("#returnToPause").addEventListener("click", returnToPause);
+  drivingHelpOverlay.addEventListener("keydown", trapOverlayFocus);
+  challengeRulesButton.addEventListener("click", openParkingRules);
+  document.querySelector("#closeCourseRules").addEventListener("click", closeParkingRules);
+  document.querySelector("#courseRulesDone").addEventListener("click", closeParkingRules);
+  document.querySelector("#closeChallengeRules").addEventListener("click", closeParkingRules);
+  document.querySelector("#challengeRulesReturn").addEventListener("click", closeParkingRules);
+  function trapOverlayFocus(event) {
+    if (event.key !== "Tab" || typeof this.querySelectorAll !== "function") return;
+    const stops = [...this.querySelectorAll("button, [tabindex='0']")].filter(function (element) { return !element.disabled && element.getClientRects().length; });
     const first = stops[0]; const last = stops[stops.length - 1];
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  }
+  [courseRulesOverlay, challengeRulesOverlay].forEach(function (overlay) {
+    overlay.addEventListener("keydown", trapOverlayFocus);
+    overlay.addEventListener("click", function (event) {
+      if (event.target === overlay) closeParkingRules();
+    });
   });
   document.querySelector("#openLeaderboard").addEventListener("click", function () { openLeaderboard(startOverlay, this); });
   document.querySelector("#resultLeaderboard").addEventListener("click", function () { openLeaderboard(resultOverlay, this); });
-  document.querySelector("#closeLeaderboard").addEventListener("click", closeLeaderboard);
+  document.querySelector("#closeLeaderboard").addEventListener("click", function () { closeLeaderboard(); });
+  leaderboardOverlay.addEventListener("click", function (event) {
+    if (event.target === leaderboardOverlay) closeLeaderboard();
+  });
   document.querySelector("#rankVehicles").addEventListener("click", function (event) {
     const button = event.target.closest("[data-rank-vehicle]");
     if (!button || !RANK_BOARDS[button.dataset.rankVehicle]) return;
@@ -3492,17 +4641,15 @@
     if (!button || ["public", "personal"].indexOf(button.dataset.rankView) < 0) return;
     ranking.view = button.dataset.rankView; loadLeaderboard();
   });
-  rankRefresh.addEventListener("click", function () { loadLeaderboard(); });
-  rankMore.addEventListener("click", function () { ranking.visible += 20; renderRankRows(); });
-  leaderboardOverlay.addEventListener("keydown", function (event) {
-    if (event.key !== "Tab" || typeof leaderboardOverlay.querySelectorAll !== "function") return;
-    const buttons = [...leaderboardOverlay.querySelectorAll("button")].filter(function (button) { return !button.disabled && button.getClientRects().length; });
-    const first = buttons[0]; const last = buttons[buttons.length - 1];
-    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  rankRefresh.addEventListener("click", function () { rankCache.clear(); loadLeaderboard(); });
+  rankDetailsToggle.addEventListener("click", function () {
+    rankDetails.hidden = !rankDetails.hidden;
+    rankDetailsToggle.setAttribute("aria-expanded", String(!rankDetails.hidden));
   });
+  leaderboardOverlay.addEventListener("keydown", trapOverlayFocus);
   window.addEventListener("keyup", (event) => {
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      if (event.key === "ArrowLeft" && keyboardDriving) noteFirstTurnAction("showing");
       heldSteerKeys[event.key] = false;
       input.steerTarget = heldSteerKeys.ArrowRight ? 1 : heldSteerKeys.ArrowLeft ? -1 : 0;
     }
@@ -3510,13 +4657,340 @@
     if (event.key === "ArrowDown") { input.brake = false; brakeButton.classList.remove("is-pressed"); }
   });
 
+  function showSetupScreen(open) {
+    if (!open) setupChaseGoal = null;
+    if (open && game.journey === "free") loadPanelImages("#freePanel");
+    clubHome.hidden = open;
+    setupScreen.hidden = !open;
+    if (!open) fitYard();
+    startOverlay.scrollTop = 0;
+    document.querySelector(".setup-body").scrollTop = 0;
+  }
+
+  // Stops and approach curves follow the landmarks painted in the yard.
+  const portraitYardStops = {
+    entrance: {
+      point: [33, 77.5], departure: "C 33 73.5 31 68 27 64 C 23 60 25 51 30 46",
+      lead: [35, 41], heading: -90
+    },
+    campaign: {
+      point: [40.5, 22.6], approach: [43.8, 36], bend: [45, 32], finish: [43.8, 26.6],
+      exit: "C 43.8 26.6 50 41 43 44", road: [43, 44], lead: [50, 41], reverse: true
+    },
+    garage: {
+      point: [75.85, 30.85], approach: [57.5, 45.7], bend: [65.5, 45.7], finish: [73.15, 37],
+      // Follow the entry curve backwards until the car has cleared the doorway and ramp.
+      exit: "C 73.15 37 65.5 45.7 57.5 45.7 C 53.5 45.7 53 43.7 48 44",
+      road: [48, 44], lead: [53, 43.7], reverse: true, settle: 260
+    },
+    free: {
+      point: [75.5, 65.65], approach: [34.5, 67], bend: [35, 71.5], finish: [71.5, 68.8],
+      laneTurn: "S 38.5 79 42.5 80.5",
+      fromEntrance: "M 33 77.5 C 33.2 75.5 35 74.8 36.3 75.3 S 38.5 79 42.5 80.5",
+      gateRun: "C 48 82.5625 54 81.9 59 78.5 S 68 71.5 71.5 68.8 L",
+      exit: "L 71.5 68.8 C 68 71.5 64 75.1 59 78.5 C 54 81.9 48 82.5625 42.5 80.5 C 39 79.19 33.5 76 38.5 77.5",
+      road: [38.5, 77.5], lead: [33.5, 76], reverse: true, settle: 260
+    }
+  };
+  // The painted bay, workshop threshold and gate feet sit at different points in the square map.
+  const compactYardStops = {
+    entrance: portraitYardStops.entrance,
+    campaign: Object.assign({}, portraitYardStops.campaign, {
+      point: [37.2, 22.5], finish: [40.8, 27.6], exit: "C 40.8 27.6 48 41 43 44"
+    }),
+    garage: Object.assign({}, portraitYardStops.garage, {
+      point: [74.3, 29.6], finish: [72, 36], exit: "C 72 36 65.5 45.7 57.5 45.7 C 53.5 45.7 53 43.7 48 44"
+    }),
+    free: Object.assign({}, portraitYardStops.free, {
+      point: [74, 61.6], finish: [70, 67],
+      gateRun: "C 48 82.6 54 81.9 59 78.5 S 66 72.4 70 67 L",
+      exit: "L 70 67 C 66 72.4 64 75.1 59 78.5 C 54 81.9 48 82.6 42.5 80.5 C 39 79.2 33.5 76 38.5 77.5"
+    })
+  };
+  const yardScene = document.querySelector(".yard-scene");
+  const yardViewport = document.querySelector(".yard-viewport");
+  const yardCar = document.querySelector("#currentSkinPreview");
+  const yardWorld = document.querySelector(".yard-world");
+  const yardRouteLine = document.querySelector("#yardRouteLine");
+  let parkedAt = "entrance";
+  let yardTrip = null;
+  let yardStops = portraitYardStops;
+  let yardWidth = 0, yardHeight = 0;
+
+  function fitYard() {
+    const width = yardScene.clientWidth, height = yardScene.clientHeight;
+    if (!width || !height || (width === yardWidth && height === yardHeight)) return;
+    yardWidth = width;
+    yardHeight = height;
+    const compact = height / width <= (width <= 380 ? 1.39 : 1.23);
+    const ratio = compact ? 1 : 2 / 3;
+    // A height-limited illustration fills the scene, so keep the start sign on the map.
+    const startOnMap = height <= width / ratio;
+    yardScene.classList.toggle("start-on-map", startOnMap);
+    const actionHeight = startOnMap ? 0 : parseFloat(getComputedStyle(quickPlay).minHeight);
+    const availableHeight = Math.max(0, height - actionHeight);
+    // Both paintings have scenery to spare at the edges. Keep the central 92% of
+    // the width and the band from 1% to 87% height for signs, landmarks and routes.
+    const coverWidth = Math.max(width, availableHeight * ratio);
+    const artWidth = Math.min(coverWidth, width / 0.92, availableHeight * ratio / 0.86);
+    const artHeight = artWidth / ratio;
+    const viewportHeight = Math.min(availableHeight, artHeight);
+    yardViewport.style.height = viewportHeight + "px";
+    yardWorld.style.top = -Math.min((artHeight - viewportHeight) / 2, artHeight * 0.01) + "px";
+    yardWorld.style.width = artWidth + "px";
+    yardWorld.style.height = artHeight + "px";
+    yardScene.classList.toggle("is-compact", compact);
+    yardScene.classList.toggle("is-tight", artWidth < 300);
+    document.querySelector("#compactYardArt").media = compact ? "all" : "not all";
+    const stops = compact ? compactYardStops : portraitYardStops;
+    if (yardStops !== stops) {
+      yardStops = stops;
+      document.querySelector(".yard-details").setAttribute("viewBox", compact ? "0 0 366 366" : "0 0 366 550");
+      document.querySelector("#yardBayStamp").setAttribute("transform", compact
+        ? "translate(136 82) matrix(.81 -.21 .43 .72 0 0)" : "translate(148 129) matrix(.94 -.28 .48 .83 0 0)");
+      document.querySelector(".yard-bay-trace").setAttribute("d", compact
+        ? "M132 108 166 98 136 57 109 64" : "M145 165 189 150 147 84 110 96");
+      if (yardTrip) {
+        // Finish the selected journey at its new landmark if the layout changes mid-drive.
+        parkedAt = yardTrip.destination;
+        if (yardTrip.button) {
+          yardTrip.legs.length = 0;
+          yardRouteLine.setAttribute("d", "");
+        } else clearYardTrip();
+      }
+    }
+    if (!yardTrip || !yardTrip.legs.length) showParkedCar();
+  }
+
+  function yardLeg(curve, reverse) {
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", curve);
+    const length = path.getTotalLength();
+    return { path, length, reverse, duration: clamp(length * 18, 280, 880) };
+  }
+
+  function placeYardCar(x, y, angle) {
+    const depthScale = 0.62 + 0.38 * clamp((y - 23.5) / 41.5, 0, 1);
+    const raceLane = clamp((x - 40) / 18, 0, 1) * clamp((y - 54) / 10, 0, 1);
+    const scale = depthScale * (1 - 0.2 * raceLane);
+    yardCar.style.left = x + "%";
+    yardCar.style.top = y + "%";
+    yardCar.style.transform = "translate(-50%,-50%) rotate(" + angle + "deg) scale(" + scale + ")";
+  }
+
+  function showParkedCar() {
+    const stop = yardStops[parkedAt];
+    const angle = stop.finish
+      ? Math.atan2((stop.point[1] - stop.finish[1]) * yardWorld.clientHeight,
+          (stop.point[0] - stop.finish[0]) * yardWorld.clientWidth) * 180 / Math.PI
+      : stop.heading;
+    placeYardCar(stop.point[0], stop.point[1], angle);
+  }
+
+  function placeYardCarOnLeg(leg, progress) {
+    const distance = leg.length * progress * progress * (3 - 2 * progress);
+    const point = leg.path.getPointAtLength(distance);
+    const before = leg.path.getPointAtLength(Math.max(0, distance - 0.1));
+    const after = leg.path.getPointAtLength(Math.min(leg.length, distance + 0.1));
+    const angle = Math.atan2((after.y - before.y) * yardWorld.clientHeight,
+      (after.x - before.x) * yardWorld.clientWidth) * 180 / Math.PI;
+    placeYardCar(point.x, point.y, angle + (leg.reverse ? 180 : 0));
+  }
+
+  function startYardArrival() {
+    if (orientationBlocked || document.hidden || !(yardWorld.clientWidth > 0)
+      || (markerMotionPreference && markerMotionPreference.matches)) return;
+    const entry = yardStops === compactYardStops ? "M 25 104 C 26 94 27 87 30 83" : "M 16.5 104 C 19 93 21 89 27 84";
+    const leg = yardLeg(entry + " S 33 80.8 " + yardStops.entrance.point, false);
+    yardTrip = { destination: "entrance", legs: [leg], since: performance.now() };
+    placeYardCarOnLeg(leg, 0);
+  }
+
+  function driveAcrossYard(destination, button, enter) {
+    if ((yardTrip && yardTrip.button) || clubHome.hidden || !startOverlay.classList.contains("is-visible")) return;
+    const from = yardStops[parkedAt];
+    const to = yardStops[destination];
+    const legs = [];
+    let since = performance.now();
+    if (destination !== parkedAt && !(markerMotionPreference && markerMotionPreference.matches)) {
+      if (yardTrip) {
+        // A tap during arrival carries on from the current gate pose.
+        legs.push(...yardTrip.legs);
+        since = yardTrip.since;
+      }
+      if (from.exit) legs.push(yardLeg("M " + from.point + " " + from.exit, from.reverse));
+      const approachControl = to.approach.map((value, i) => 2 * value - to.bend[i]);
+      const roadStart = from.departure ? from.point + " " + from.departure : from.road;
+      const approach = "M " + roadStart + " C " + from.lead + " " + approachControl + " " + to.approach;
+      const arrival = to.gateRun
+        ? (parkedAt === "entrance" ? to.fromEntrance : approach + " " + to.laneTurn) + " " + to.gateRun
+        : approach + " S " + to.finish;
+      legs.push(yardLeg(arrival + " " + to.point, false));
+    }
+    button.classList.add("is-target");
+    yardRouteLine.setAttribute("d", legs.map(leg => leg.path.getAttribute("d")).join(" "));
+    yardWorld.dataset.drivingTo = destination;
+    clubHome.setAttribute("aria-busy", "true");
+    yardTrip = { destination, button, enter, legs, since };
+    if (!legs.length) {
+      parkedAt = destination;
+      showParkedCar();
+    }
+  }
+
+  function clearYardTrip() {
+    if (!yardTrip) return;
+    if (yardTrip.button) {
+      delete yardWorld.dataset.drivingTo;
+      yardWorld.dataset.parkedAt = parkedAt;
+      yardTrip.button.classList.remove("is-target");
+      clubHome.setAttribute("aria-busy", "false");
+    }
+    yardTrip = null;
+    showParkedCar();
+  }
+
+  function advanceYardTrip(now) {
+    const trip = yardTrip;
+    if (clubHome.hidden || document.hidden || !startOverlay.classList.contains("is-visible")) {
+      clearYardTrip();
+      return;
+    }
+    const elapsed = Math.max(0, now - trip.since);
+    const leg = trip.legs[0];
+    if (!leg) {
+      if (elapsed < (yardStops[trip.destination].settle || 140)) return;
+      clearYardTrip();
+      trip.enter();
+      return;
+    }
+    const t = Math.min(1, elapsed / leg.duration);
+    placeYardCarOnLeg(leg, t);
+    if (t === 1) {
+      trip.legs.shift();
+      trip.since = now;
+      if (!trip.legs.length) {
+        parkedAt = trip.destination;
+        if (!trip.button) {
+          clearYardTrip();
+        }
+      }
+    }
+  }
+
+  // A second tap must not launch another destination behind the arriving car.
+  clubHome.addEventListener("click", function (event) {
+    if (yardTrip && yardTrip.button && !clubSound.contains(event.target)) event.stopImmediatePropagation();
+  }, true);
+
+  function selectJourney(journey) {
+    game.journey = journey;
+    if (currentLevel()) { applyLevel(game.levelId); selectedChapter = currentLevel().chapter; }
+    else applyChallengePreference();
+    showSetupScreen(true);
+    resetGame(false);
+    focusRevealedOverlay(startOverlay, document.querySelector("#setupTitle"));
+  }
+
+  function returnToClub() {
+    showSetupScreen(false);
+    showParkedCar();
+    focusRevealedOverlay(startOverlay, document.querySelector('[data-journey="' + game.journey + '"]'));
+  }
+
   journeyButtons.forEach(function (button) {
-    button.addEventListener("click", function () {
-      game.journey = button.dataset.journey;
-      if (currentLevel()) { applyLevel(game.levelId); selectedChapter = currentLevel().chapter; }
-      else applyChallengePreference();
-      resetGame(false);
-    });
+    button.addEventListener("click", () => driveAcrossYard(button.dataset.journey, button, () => selectJourney(button.dataset.journey)));
+  });
+  document.querySelector("#backToClub").addEventListener("click", returnToClub);
+  passportStamps.addEventListener("click", function (event) {
+    const button = event.target.closest("[data-passport-chapter]");
+    if (!button) return;
+    applyLevel(passportTarget(chapterRecord(Number(button.dataset.passportChapter)).levels).id);
+    selectJourney("campaign");
+  });
+  quickPlay.addEventListener("click", function () {
+    if (suspendedRun) { continueSuspendedRun(); return; }
+    applyLevel(passportTarget(LEVELS).id);
+    selectJourney("campaign");
+    startGame();
+  });
+  viewGift.addEventListener("click", function () {
+    if (!viewGift.hidden && skinOverlay.classList.contains("is-visible")) openSkinGift(skinOverlay);
+  });
+  document.querySelector("#playRankGoal").addEventListener("click", function () {
+    const goal = ranking.goal;
+    if (!goal || shareBusy || followBusy) return;
+    const fromYard = ranking.origin === startOverlay && !clubHome.hidden;
+    closeLeaderboard(false);
+    if (fromYard) driveToChallengeGoal(goal);
+    else prepareChallengeGoal(goal);
+  });
+
+  document.querySelector("#editRecommendation").addEventListener("click", function () {
+    if (!setupChaseGoal) return;
+    setupChaseGoal.editing = !setupChaseGoal.editing;
+    syncSetupUi();
+  });
+
+  function prepareChallengeGoal(goal) {
+    setupChaseGoal = goal.hint ? goal : null;
+    game.journey = "free";
+    game.vehicle = goal.vehicle;
+    showSetupScreen(true);
+    startOverlay.classList.add("is-visible");
+    selectSetup(goal.mode, goal.difficulty, false);
+    focusRevealedOverlay(startOverlay, document.querySelector("#startButton"));
+  }
+
+  function driveToChallengeGoal(goal) {
+    driveAcrossYard("free", document.querySelector('[data-journey="free"]'), () => prepareChallengeGoal(goal));
+  }
+
+  document.querySelector("#refreshChaseStanding").addEventListener("click", function () {
+    const run = game.lastRun;
+    if (run && !run.levelId && isCurrentChaseResult(run)) refreshChaseResult(run);
+  });
+  const continueChase = document.querySelector("#continueChase");
+  async function selectResultChallenge(run, target, button) {
+    if (!run || !target || !isCurrentChaseResult(run) || shareBusy || followBusy) return;
+    button.disabled = true;
+    try {
+      const bests = run.rank.bests || await readRankRecords();
+      if (!isCurrentChaseResult(run) || !resultOverlay.classList.contains("is-visible") || shareBusy || followBusy) return;
+      if (target !== run.chaseTarget && target !== run.nextTarget) return;
+      const goal = chooseChaseGoal(bests, target.cents, target.rank, target.kind);
+      if (goal) prepareChallengeGoal(goal);
+      else {
+        button.hidden = true;
+        button.previousElementSibling.textContent += " · 各项已达可提升上限";
+      }
+    } catch (_) {
+      if (isCurrentChaseResult(run)) showToast("推荐暂未读到，请再试一次", 2);
+    } finally { if (isCurrentChaseResult(run)) button.disabled = false; }
+  }
+  continueChase.addEventListener("click", function () {
+    const run = game.lastRun;
+    selectResultChallenge(run, run && run.chaseTarget, this);
+  });
+  document.querySelector("#chaseNext").addEventListener("click", function () {
+    const run = game.lastRun;
+    selectResultChallenge(run, run && run.nextTarget, this);
+  });
+  chaseButton.addEventListener("click", function () {
+    if ((yardTrip && yardTrip.button) || shareBusy || followBusy) return;
+    if (!homeChaseScores) { syncHomeRank(true); return; }
+    // Personal history may finish restoring after the overall board is already visible.
+    const {bests, target} = homeChaseScores;
+    const goal = chooseChaseGoal(bests, target.cents, target.rank, target.kind);
+    if (goal) driveToChallengeGoal(goal);
+  });
+  document.querySelector("#headerLeaderboard").addEventListener("click", function () { openLeaderboard(startOverlay, this, "personal"); });
+  document.querySelector("#homeRankBoard").addEventListener("click", function () { openLeaderboard(startOverlay, this); });
+  document.querySelector("#clubRanks").addEventListener("click", function () { openLeaderboard(startOverlay, this, "personal"); });
+  homeNextChallenge.addEventListener("click", function () {
+    if (shareBusy || followBusy) return;
+    const goal = nextChallengeGoal(personalChallengeRows(RANK_VEHICLES));
+    if (goal) driveToChallengeGoal(goal);
   });
   vehicleButtons.forEach(function (button) {
     button.addEventListener("click", function () { game.vehicle = button.dataset.vehicle; rememberChallengePreference(); resetGame(false); });
@@ -3553,6 +5027,7 @@
     if (game.state !== "paused" || !canStartInOrientation()) return;
     resetGame(true, true);
     if (game.state !== "playing") return;
+    game.guide.firstDrive = "";
     game.guide.active = true;
     game.guide.step = 0;
     game.guide.holdTimer = 0;
@@ -3567,7 +5042,14 @@
   resultCloseButton.addEventListener("click", closeResultDialog);
   rotateCloseButton.addEventListener("click", closeRotateDialog);
   sceneReturnButton.addEventListener("click", reopenSceneDialog);
-  document.querySelector("#skipFailureButton").addEventListener("click", skipFailureAnimation);
+  contactTimes.forEach((button, index) => button.addEventListener("click", () => selectContactTime(index)));
+  skipFailureButton.addEventListener("click", skipFailureAnimation);
+  retryAssessmentButton.addEventListener("click", function () {
+    if (!canRetryAssessment() || shareBusy || !canStartInOrientation()) return;
+    finishAssessment();
+    resetGame(true, true);
+    wheelPad.focus({ preventScroll: true });
+  });
   continueButton.addEventListener("click", resumeGame);
   pauseRestartButton.addEventListener("click", () => resetGame(true, Boolean(parkingRules().failOnContact)));
   pauseExitButton.addEventListener("click", exitPausedGame);
@@ -3577,15 +5059,18 @@
   nextDifficultyButton.addEventListener("click", () => {
     if (!canStartInOrientation()) return;
     if (game.journey === "campaign") {
-      if (nextPlayableLevel(game.levelId)) { applyLevel(nextPlayableLevel(game.levelId).id); selectedChapter = currentLevel().chapter; resetGame(true); }
-      else { game.journey = "free"; applyChallengePreference(); resetGame(false); startOverlay.classList.add("is-visible"); }
+      const next = nextPlayableLevel(game.levelId);
+      if (next) { applyLevel(next.id); selectedChapter = currentLevel().chapter; resetGame(true); }
+      else { selectJourney("free"); startOverlay.classList.add("is-visible"); }
     } else selectSetup(nextDifficultyButton.dataset.mode, nextDifficultyButton.dataset.difficulty, true);
   });
   changeDifficultyButton.addEventListener("click", returnToLevelSelect);
   shareXhsButton.addEventListener("click", postShareNote);
-  rescueAction.addEventListener("click", useOrShareRescue);
+  shareCommentButton.addEventListener("click", openCrashComment);
+  authorRewardButtons.forEach(button => button.addEventListener("click", openAuthorReward));
+  rescueAction.addEventListener("click", useRescue);
   rescueDecline.addEventListener("click", function () {
-    if (rescueBusy || game.state !== "rescue") return;
+    if (game.state !== "rescue") return;
     rescueOverlay.classList.remove("is-visible");
     failAssessment();
   });
@@ -3594,11 +5079,12 @@
     restoreRescueScene();
     openRescue(false);
   });
-  soundToggle.addEventListener("click", () => {
+  function toggleSound() {
     soundEnabled = !soundEnabled;
     writeSoundPref();
     syncSoundToggle();
     if (!soundEnabled) {
+      pendingResultCues.clear();
       setAudioSession(false);
       if (contactBus) contactBus.gain.setValueAtTime(0, audioCtx.currentTime);
       setEngine(false);
@@ -3608,7 +5094,9 @@
       if (game.state === "playing") setEngine(Math.abs(game.car.speed) > 1);
       if (game.state === "tank") setTankRumble(true);
     }
-  });
+  }
+  soundToggle.addEventListener("click", toggleSound);
+  clubSound.addEventListener("click", toggleSound);
   document.addEventListener("click", (event) => {
     const button = event.target.closest("button");
     if (!button || button.classList.contains("pedal")) return;
@@ -3692,11 +5180,12 @@
   }
 
   function updatePlaying(dt) {
+    if (!game.guide.active && parkingRules().failOnContact) recordContactPose();
     if (game.guide.active) {
       // 教学期不计时也不罚时，撞了只提示
       game.penaltyGrace = Math.max(game.penaltyGrace, 0.5);
       updateGuide(dt);
-    } else {
+    } else if (game.guide.firstDrive !== "ready") {
       game.elapsed += dt;
     }
     game.penaltyGrace = Math.max(0, game.penaltyGrace - dt);
@@ -3709,8 +5198,7 @@
     updateStreet(dt);
     const previousPose = { x: car.x, y: car.y, angle: car.angle };
     const previousSpeed = car.speed;
-    const braking = (previousSpeed > 0 && input.brake && !input.gas)
-      || (previousSpeed < 0 && input.gas && !input.brake);
+    const braking = brakingAgainstMotion(previousSpeed);
     const skidSpeed = (previousSpeed > 0 ? vehicle.forward : vehicle.reverse) * BRAKE_SKID_SPEED_RATIO * scale;
     if (input.gas && !input.brake) car.speed += (car.speed < 0 ? vehicle.brake : vehicle.accel) * scale * dt;
     else if (input.brake && !input.gas) car.speed -= (car.speed > 0 ? vehicle.brake : vehicle.reverseAccel) * scale * dt;
@@ -3742,17 +5230,29 @@
 
     if (braking && contact === CONTACT_CLEAR && previousSpeed * car.speed > 0
       && Math.abs(previousSpeed) > skidSpeed && Math.abs(car.speed) > skidSpeed) {
-      addBrakeSkids(previousPose, car);
-    }
+      if (addBrakeSkids(previousPose, car)) {
+        if (game.skidCueCooldown <= 0) playDrivingCue("skid");
+        game.skidCueCooldown = .3;
+      }
+    } else game.skidCueCooldown = Math.max(0, game.skidCueCooldown - dt);
 
     updatePlayerMarker(dt);
     updateMissionStage(dt);
     refreshParkStatus();
+    updateFirstBayCorrection(dt);
+    if (game.rearEntryHintUntil > game.elapsed &&
+        (game.park.inside || game.park.wrongDirection || game.correction ||
+         !game.reverseEntered || car.speed > scale)) game.rearEntryHintUntil = 0;
     const validEntry = game.stage === "exit" || game.reverseEntered;
     const crossing = game.layout.street && game.layout.street.crossing;
     const validParking = (!crossing || crossing.phase === "clear") && game.stage !== "checkpoint" && validEntry && game.park.inside && game.park.aligned && game.park.stopped;
-    if (validParking) game.stableTime += dt;
-    else game.stableTime = 0;
+    const ringStart = parkingRules().stableTime * RING_VISIBLE_PROGRESS;
+    const previousStableTime = game.stableTime;
+    game.stableTime = validParking ? previousStableTime + dt : 0;
+    if (game.stableTime > ringStart) {
+      if (previousStableTime <= ringStart && game.ringCueCooldown <= 0) playDrivingCue("ring");
+      game.ringCueCooldown = .3;
+    } else game.ringCueCooldown = Math.max(0, game.ringCueCooldown - dt);
     const wrongDirection = !game.guide.active && game.park.wrongDirection;
     if (wrongDirection && !game.wrongDirectionWarned) showToast("方向反了！" + requiredHeading() + "，驶出后调头再停", 2.5);
     if (wrongDirection) game.wrongDirectionWarned = true;
@@ -3785,12 +5285,22 @@
     const box = makeObb(game.car.x, game.car.y, layout.carLength * 0.96, layout.carWidth * 0.94, game.car.angle);
     const overlapping = obbOverlap(box, targetObb(target, 1));
     if (!overlapping) { game.reverseEntered = false; }
+    if (overlapping && !game.guide.active) game.firstBayReached = true;
     if (overlapping && !game.lastParkingOverlap) {
       // Crossing the bay boundary backwards, with the rear facing the intended end.
       const rearTowardBay = (target.cx - game.car.x) * Math.cos(game.car.angle) + (target.cy - game.car.y) * Math.sin(game.car.angle) < 0;
       game.reverseEntered = game.car.speed < -1 * layout.scale && rearTowardBay;
       if (!game.reverseEntered && game.car.speed > 1 * layout.scale) {
         showToast("车头不能先入！驶出后让车尾倒进黄框", 3);
+      }
+    }
+    if (game.rearEntryHintUntil === null && game.reverseEntered && !game.guide.active &&
+        game.journey === "campaign" && game.levelId === 1 && game.car.speed < -layout.scale) {
+      const car = game.car;
+      const rear = layout.carLength * .5;
+      if (angleDistance(car.angle, target.angle) < Math.PI / 2 &&
+          pointInTarget(target, car.x - rear * Math.cos(car.angle), car.y - rear * Math.sin(car.angle), 0)) {
+        game.rearEntryHintUntil = game.elapsed + 2;
       }
     }
     game.lastParkingOverlap = overlapping;
@@ -3865,23 +5375,109 @@
     writeObb(probePark, car.x, car.y, carLength, carWidth, car.angle);
     const limitAlong = target.halfLength - 1 * game.layout.scale;
     const limitAcross = target.halfWidth - 1 * game.layout.scale;
-    let inside = true;
+    let outsideCorners = 0;
     for (let i = 0; i < 4; i += 1) {
       const point = probePark.points[i];
       const dx = point.x - target.cx;
       const dy = point.y - target.cy;
       if (Math.abs(dx * target.fx + dy * target.fy) > limitAlong
         || Math.abs(dx * target.sx + dy * target.sy) > limitAcross) {
-        inside = false;
-        break;
+        outsideCorners |= 1 << i;
       }
     }
-    game.park.inside = inside;
+    game.park.outsideCorners = outsideCorners;
+    game.park.inside = outsideCorners === 0;
     const headingError = angleDistance(car.angle, target.angle);
     // Exclude the exact tier threshold despite rounding when angles wrap.
     game.park.aligned = headingError < parkingRules().alignDegrees * Math.PI / 180 - 1e-10;
     game.park.wrongDirection = game.stage !== "checkpoint" && pointInTarget(target, car.x, car.y, 0) && headingError > Math.PI / 2;
     game.park.stopped = Math.abs(car.speed) < STOP_SPEED * game.layout.scale;
+  }
+
+  // Compare short nudges in the same bay coordinates and with the same
+  // one-unit inset as the win check. A legal pose scores zero.
+  function firstBayError(pose) {
+    const { target, carLength, carWidth, scale } = game.layout;
+    const dx = pose.x - target.cx, dy = pose.y - target.cy;
+    const angle = angleDistance(pose.angle, target.angle);
+    const cos = Math.abs(Math.cos(angle)), sin = Math.abs(Math.sin(angle));
+    const along = Math.abs(dx * target.fx + dy * target.fy) + (carLength * cos + carWidth * sin) / 2;
+    const across = Math.abs(dx * target.sx + dy * target.sy) + (carLength * sin + carWidth * cos) / 2;
+    const tilt = Math.max(0, angle - parkingRules().alignDegrees * Math.PI / 180 + 1e-8);
+    return (Math.max(0, along - target.halfLength + scale) +
+      Math.max(0, across - target.halfWidth + scale) + carLength * tilt) / scale;
+  }
+
+  function firstBayProblem() {
+    const mask = game.park.outsideCorners;
+    if (!mask) return "车身偏斜";
+    // writeObb orders the corners clockwise in the vehicle's own frame.
+    const names = ["右前角", "左前角", "左后角", "右后角"];
+    for (let i = 0; i < 4; i++) if (mask === (1 << i)) return names[i] + "压线";
+    if (mask === 3) return "车头压线";
+    if (mask === 12) return "车尾压线";
+    if (mask === 6) return "左侧压线";
+    if (mask === 9) return "右侧压线";
+    return "车身越线";
+  }
+
+  function planFirstBayNudge() {
+    const { scale } = game.layout;
+    let best = firstBayError(game.car);
+    let choice = null;
+    // Look one move ahead: a parallel offset can require pulling out a
+    // little before reversing back. Only search when the car has stalled.
+    function search(start, first, cost) {
+      for (const dir of [1, -1]) for (const steer of [0, -1, 1]) {
+        let pose = start;
+        for (let step = 1; step <= 8; step++) {
+          pose = CHALLENGES.advance(pose, dir * 3 * scale, steer, VEHICLES.car, scale);
+          if (!carFits(pose.x, pose.y, pose.angle)) break;
+          if (step % 2) continue;
+          const distance = step * 3;
+          const effort = cost + distance * 0.008 + Math.abs(steer) * 0.035;
+          const error = firstBayError(pose);
+          const score = error === 0 ? effort - 1 : error + effort;
+          if (score < best) {
+            best = score;
+            choice = first || { dir, steer, distance };
+          }
+          if (!first && error > 0 && effort + 0.15 - 1 < best) search(pose, { dir, steer, distance }, effort + 0.15);
+        }
+      }
+    }
+    search(game.car, null, 0);
+    const problem = firstBayProblem();
+    if (!choice) return { message: problem + " · 先驶出再对准" };
+    const wheel = choice.steer === 0 ? "回正" : choice.steer < 0 ? "左打" : "右打";
+    choice.start = normalizedCarPos(game.layout);
+    choice.angle = game.car.angle;
+    choice.message = problem + " · " + wheel + (choice.dir > 0 ? "轻点前进" : "轻点后退");
+    return choice;
+  }
+
+  function updateFirstBayCorrection(dt) {
+    const park = game.park, car = game.car, layout = game.layout;
+    const active = game.journey === "campaign" && game.levelId === 1 && !game.guide.active &&
+      game.stage === "park" && !park.wrongDirection && game.reverseEntered;
+    const near = active && pointInTarget(layout.target, car.x, car.y, 0);
+    const moving = Math.abs(car.speed) > 0.2 * layout.scale || input.gas || input.brake;
+    const move = game.correction;
+    if (near && move && move.dir && moving && !((move.dir > 0 && input.brake) || (move.dir < 0 && input.gas))) {
+      const traveled = Math.hypot((car.x - layout.ox) / layout.scale - move.start.u,
+        (car.y - layout.oy) / layout.scale - move.start.v);
+      const speed = car.speed / layout.scale;
+      move.coast = traveled + speed * speed / (2 * VEHICLES.car.drag) >= move.distance;
+      move.started = true;
+      if (traveled < move.distance + 5) return;
+    }
+    if (!near || moving || (park.inside && park.aligned) || (move && move.started)) {
+      game.correctionWait = 0;
+      game.correction = null;
+      return;
+    }
+    game.correctionWait += dt;
+    if (!game.correction && game.correctionWait >= 1.25) game.correction = planFirstBayNudge();
   }
 
   function updateDrivingSoundCues() {
@@ -3924,7 +5520,7 @@
 
   function addBrakeSkids(from, to) {
     const distance = Math.hypot(to.x - from.x, to.y - from.y);
-    if (distance < .001 * game.layout.scale) return;
+    if (distance < .001 * game.layout.scale) return false;
     const angle = Math.atan2(Math.sin(to.angle - from.angle), Math.cos(to.angle - from.angle));
     // Subdivide actual movement by distance so every tire follows a connected path.
     const steps = Math.max(1, Math.ceil(distance / (2 * game.layout.scale)));
@@ -3936,6 +5532,7 @@
       previous = wheels;
     }
     if (game.skidMarks.length > MAX_SKID_SAMPLES) game.skidMarks.splice(0, game.skidMarks.length - MAX_SKID_SAMPLES);
+    return true;
   }
 
   function decaySkidMarks(dt) {
@@ -3988,8 +5585,32 @@
     });
   }
 
+  function recordContactPose() {
+    const history = game.contactHistory, at = game.elapsed;
+    if (history.length && at - history[history.length - 1].at < .045) return;
+    const layout = game.layout, car = game.car;
+    history.push({ at: at, carX: (car.x - layout.ox) / layout.scale,
+      carY: (car.y - layout.oy) / layout.scale, angle: car.angle });
+    while (history.length && at - history[0].at > 1) history.shift();
+  }
+
+  function contactLeadUp() {
+    const history = game.contactHistory, at = game.elapsed;
+    if (!history.length) return [];
+    const span = Math.min(.8, at - history[0].at), frames = [];
+    [span, span / 2].forEach(function (offset) {
+      const target = at - offset;
+      const pose = history.reduce((best, sample) => Math.abs(sample.at - target) < Math.abs(best.at - target) ? sample : best);
+      const seconds = (at - pose.at).toFixed(1);
+      if (Number(seconds) > 0 && (!frames.length || seconds !== frames[0].seconds)) frames.push(Object.assign({ seconds: seconds }, pose));
+    });
+    return frames;
+  }
+
   function failAssessment(reason) {
     if (game.state === "assessment" || game.state === "failed") return;
+    loadSprite(ASSESSMENT_ART.weight);
+    loadSprite(ASSESSMENT_ART[game.vehicle]);
     let contact = null;
     if (reason === "contact") {
       const layout = game.layout, fx = game.contactFx, car = game.car;
@@ -3999,7 +5620,7 @@
       const part = along > layout.carLength * .28 ? "车头" : along < -layout.carLength * .28 ? "车尾" : across < 0 ? "车身左侧" : "车身右侧";
       contact = { x: (fx.x - layout.ox) / layout.scale, y: (fx.y - layout.oy) / layout.scale,
         carX: (car.x - layout.ox) / layout.scale, carY: (car.y - layout.oy) / layout.scale, angle: car.angle,
-        part: part, label: fx.label || "障碍物", scrape: fx.scrape, remaining: game.timeLeft };
+        part: part, label: fx.label || "障碍物", scrape: fx.scrape, remaining: game.timeLeft, before: contactLeadUp() };
     }
     game.state = "assessment";
     if (!contact) game.timeLeft = 0;
@@ -4011,14 +5632,26 @@
   }
 
   function syncFailureActions() {
-    const available = game.state === "assessment" && Boolean(parkingRules().failOnContact);
-    failureActions.hidden = !available;
-    gameEl.classList.toggle("is-reviewing-failure", available);
+    const skip = game.state === "assessment" && Boolean(parkingRules().failOnContact);
+    const retry = canRetryAssessment();
+    skipFailureButton.hidden = !skip;
+    retryAssessmentButton.hidden = !retry;
+    failureActions.hidden = !skip && !retry;
+    gameEl.classList.toggle("is-reviewing-failure", skip || retry);
+  }
+
+  function canRetryAssessment() {
+    const fx = game.failureFx;
+    if (game.state !== "assessment" || !fx || fx.reason !== "timeout" || parkingRules().failOnContact) return false;
+    const reducedMotion = markerMotionPreference && markerMotionPreference.matches;
+    return fx.impacted && (game.journey === "campaign" || reducedMotion ||
+      fx.age >= ASSESSMENT_VERDICT_START + ASSESSMENT_VERDICT_SETTLE);
   }
 
   function finishAssessment() {
     if (game.state !== "assessment" || !game.failureFx) return;
     const fx = game.failureFx;
+    const retryFocused = document.activeElement === retryAssessmentButton;
     const reducedMotion = markerMotionPreference && markerMotionPreference.matches;
     fx.age = Math.max(fx.age, reducedMotion ? ASSESSMENT_IMPACT + ASSESSMENT_RESULT_DELAY : ASSESSMENT_DURATION);
     fx.reviewLeft = 0;
@@ -4028,10 +5661,11 @@
     game.state = "failed";
     showResult(false);
     updateHud();
+    if (retryFocused) restartButton.focus({ preventScroll: true });
   }
 
   function skipFailureAnimation() {
-    if (game.state !== "assessment" || !parkingRules().failOnContact || shareBusy || rescueBusy) return;
+    if (game.state !== "assessment" || !parkingRules().failOnContact || shareBusy) return;
     // Settle the failed scene without scheduling an impact sound or a second result.
     finishAssessment();
     // The overlay needs a paint before its retry button can receive focus.
@@ -4274,6 +5908,7 @@
   function runCoachingAdvice(run) {
     if (run.failureReason === "contact") return "地狱档一碰即败：提前收脚，给车头和车尾都留出余量，不能贴着障碍硬挤。";
     if (run.success) {
+      if (run.levelId && run.stars < 3) return courseStarGoal(run, LEVELS[run.levelId - 1].starTime, false);
       if (run.hits || run.scrapes) return "下次目标：提前松开踏板，零撞击、零剐蹭再挑战三星。";
       if (run.stars < 3) return "下次目标：保持零碰撞，把用时缩短到 " + currentRules().starTime + " 秒内。";
       return "已达三星目标，试试其他关卡或车型。";
@@ -4283,19 +5918,25 @@
     if (game.park.inside && game.stage !== "exit" && !game.reverseEntered) return "下次让车尾先倒进车位，正向开入不能通关。";
     if (game.park.inside && !game.park.aligned) return "已经进框！下次轻转方向摆正车身，再松开踏板。";
     if (game.park.inside) return "已经进框！下次提前松开踏板，留出 " + parkingRules().stableTime + " 秒停稳。";
+    if (pointInTarget(game.layout.target, game.car.x, game.car.y, 0)) return "车身还有一角越线。下次看清描亮的车角，再低速微调。";
     if (run.hits || run.scrapes) return "下次在障碍前提前松开踏板，多分几次前进后退。";
     if (game.stage === "exit") return "倒库已完成！下次驶到绿色出口，按要求朝向停稳。";
     return "下次试试：" + parkingHelpMessage() + "。";
   }
 
   function showResult(success) {
+    pendingResultCues.clear();
+    setupChaseGoal = null;
     clearSceneView();
+    resultOverlay.scrollTop = 0;
+    document.querySelector("#runDetails").open = false;
     const mode = MODES[game.mode];
     const level = currentRules();
     const netTime = game.elapsed;
     const stars = success ? rateRun(netTime, game.hits, game.scrapes, level.starTime) : 0;
     const previous = recordFor(game.mode, game.difficulty);
     const previousBest = previous ? previous.bestTime : null;
+    const firstClear = !previous || !previous.clears;
     const run = {
       levelId: currentLevel() ? game.levelId : null,
       vehicle: game.vehicle,
@@ -4314,6 +5955,10 @@
       almostIn: !success && game.park.inside,
       seed: game.map ? game.map.seed : 0,
     };
+    run.departure = game.rankDeparture;
+    if (run.departure) run.departure.closed = true;
+    run.chaseTarget = game.chaseTarget;
+    run.previousScore = previous && Number.isFinite(previous.bestScore) ? previous.bestScore : null;
     run.score = challengeScore(run);
     run.rank = game.rankSubmission || (game.rankSubmission = { state: "idle" });
     markIntroSeen();
@@ -4321,21 +5966,39 @@
     game.resultRecorded = true;
     run.improved = improved;
     run.previousBest = previousBest;
+    run.firstHighThreeStars = success && !run.levelId && run.difficulty !== "easy" && stars === 3 && (!previous || previous.bestStars < 3);
     const verdict = runVerdict(run);
     run.title = verdict.title;
     run.quip = verdict.quip;
     run.beat = 0;
     game.lastRun = run;
     renderChallengeResult(run);
-    submitChallengeScore(run);
+    const chasePanel = document.querySelector("#chaseOutcome");
+    focusRankResult(run, Boolean(run.chaseTarget));
+    resultCard.classList.remove("has-rank-action");
+    chasePanel.hidden = !run.chaseTarget;
+    if (run.chaseTarget) {
+      document.querySelector("#chaseBenchmark").textContent = (run.chaseTarget.kind === "lead" ? "扩大领先 · 出发时综合分 " : "追分目标 · 出发时第 " + run.chaseTarget.rank + " 名 · ") + (run.chaseTarget.cents / 100).toFixed(2) + " 分";
+      document.querySelector("#chaseVerdict").textContent = run.success ? "正在核对综合成绩…" : "本局未计分";
+      document.querySelector("#chaseStanding").textContent = "正在查询综合榜…";
+      document.querySelector("#refreshChaseStanding").hidden = true;
+      document.querySelector("#chaseAgain").hidden = true;
+      continueChase.disabled = false;
+      document.querySelector("#nextRankRow").hidden = true;
+    }
+    submitChallengeScore(run).then(() => {
+      if (!run.levelId && (run.chaseTarget || rankAvailable()) && isCurrentChaseResult(run)) refreshChaseResult(run);
+    });
 
     resultCard.classList.toggle("is-fail", !success);
     resultStarRule.textContent = `三星：零撞击、零剐蹭且 ${Number(level.starTime.toFixed(1))} 秒内`;
     resultStarRule.hidden = !success;
     resultKicker.textContent = challengeLabel(run) + (success ? " · 通关" : " · 考核不通过") + (run.bonusTime ? " · 使用续时 +" + run.bonusTime + " 秒" : "");
-    resultTitle.textContent = run.title;
-    resultCopy.textContent = `教练点评：${run.quip}`;
+    resultTitle.textContent = success ? "本局通关" : run.failureReason === "contact" ? "碰撞失败" :
+      run.failureReason === "timeout" ? "超时未通关" : "考核不通过";
+    resultCopy.textContent = `教练点评：${run.title}。 ${run.quip}`;
     document.querySelector("#resultAdvice").textContent = runCoachingAdvice(run);
+    document.querySelector("#resultAdvice").classList.toggle("has-star-goal", Boolean(success && run.levelId && stars < 3));
     const failureContact = !success && game.failureFx && game.failureFx.contact;
     document.querySelector("#contactSummary").hidden = !failureContact;
     document.querySelector("#reviewContactButton").hidden = !failureContact;
@@ -4345,7 +6008,7 @@
       : `据不完全统计，${run.beat}% 的学员也倒在这一关`;
     resultBeat.hidden = true;
     renderStars(stars);
-    resultTime.textContent = success ? `${netTime.toFixed(1)} 秒` : "没停进去";
+    resultTime.textContent = `${netTime.toFixed(1)} 秒`;
     resultPenalty.textContent = game.penalty.toFixed(1);
     resultHits.textContent = String(game.hits);
     resultScrapes.textContent = String(game.scrapes);
@@ -4367,6 +6030,17 @@
     resultRecord.classList.toggle("is-best", isBest);
 
     const mission = currentLevel();
+    const reward = document.querySelector("#stampReward");
+    const chapter = success && firstClear && mission && chapterRecord(mission.chapter);
+    reward.hidden = !chapter || !chapter.complete;
+    authorRewardButton.hidden = reward.hidden || mission.chapter !== 0 || !authorRewardAvailable();
+    authorRewardStatus.textContent = "";
+    if (!reward.hidden) {
+      reward.dataset.stamp = String(mission.chapter);
+      rewardSeal.textContent = stampNames[mission.chapter];
+      document.querySelector("#rewardTitle").textContent = "新章入册！";
+      document.querySelector("#rewardProgress").textContent = CHALLENGES.chapters[mission.chapter] + " · " + chapter.clears + " / " + chapter.levels.length + " 关全通";
+    }
     const graduated = success && mission && ordinaryCoursesCleared();
     const next = success && mission ? nextPlayableLevel(game.levelId) : success && !mission ? nextChallenge(game.mode, game.difficulty) : null;
     nextLevel.hidden = !next && !graduated;
@@ -4385,15 +6059,53 @@
       nextDifficultyButton.querySelector("span").textContent = next ? "挑战下一关" : "去停车挑战";
     } else if (next) {
       nextLevelTitle.textContent = MODES[next.mode].label + " · " + DIFFICULTIES[next.difficulty].label;
-      const timeFactor = game.vehicle === "truck" ? 1.8 : game.vehicle === "van" ? 1.35 : 1;
-      nextLevelCopy.textContent = "随机新场地 · " + Math.round(DIFFICULTIES[next.difficulty].time * timeFactor) + " 秒";
+      nextLevelCopy.textContent = "随机新场地 · " + challengeTimeLimit(game.vehicle, next.difficulty) + " 秒";
       nextDifficultyButton.dataset.mode = next.mode; nextDifficultyButton.dataset.difficulty = next.difficulty;
       nextDifficultyButton.querySelector("span").textContent = "继续挑战";
     }
     resetShareActions();
+    renderResultShare(run);
+    resultComment.hidden = success || !game.car.destroyed || !game.failureFx || !game.failureFx.impacted ||
+      !xhsCan("interactionOpenApi") || !xhsCan("writeTempFile");
     renderGrowthActions();
     hideToast();
     resultOverlay.classList.add("is-visible");
+    if (!reward.hidden) armResultCue(rewardSeal, "parking-stamp");
+    const beatTime = improved && Number.isFinite(previousBest);
+    const beatScore = Number.isFinite(run.previousScore) && run.score > run.previousScore;
+    if (success && (beatTime || beatScore)) armResultCue(resultStars.querySelector("i:nth-child(" + stars + ")"), "earn-star");
+    refreshResultSkinGift();
+  }
+
+  function authorRewardAvailable() {
+    return gameEl.dataset.authorRewardEnabled === "true" && xhsCan("rewardAuthor");
+  }
+
+  function isClubVisible() {
+    return !clubHome.hidden && startOverlay.classList.contains("is-visible");
+  }
+
+  async function openAuthorReward(event) {
+    const button = event.currentTarget;
+    const fromClub = button === clubRewardButton;
+    if (button.hidden || authorRewardPending || !authorRewardAvailable()) return;
+    if (!(fromClub ? isClubVisible() : resultOverlay.classList.contains("is-visible"))) return;
+    const run = game.lastRun;
+    authorRewardPending = true;
+    authorRewardButtons.forEach(entry => entry.setAttribute("aria-disabled", "true"));
+    if (!fromClub) authorRewardStatus.textContent = "";
+    try {
+      const result = await withTimeout(callMiniTool("rewardAuthor"), 120000);
+      if (!result || result.errMsg !== "rewardAuthor:ok") throw new Error("reward panel unavailable");
+    } catch (_) {
+      const message = "暂时无法打开赞赏";
+      if (fromClub) {
+        if (isClubVisible()) showToast(message, 2);
+      } else if (game.lastRun === run) authorRewardStatus.textContent = message;
+    } finally {
+      authorRewardPending = false;
+      authorRewardButtons.forEach(entry => entry.setAttribute("aria-disabled", "false"));
+    }
   }
 
   /* ---------------- 分享 ---------------- */
@@ -4422,8 +6134,35 @@
     return clipChars(`${challengeLabel(run)}${run.success ? "停进去了" : "考核不通过"}`, 20);
   }
 
-  function shareNoteBody() {
-    return clipChars(`${shareSummaryText()}\n\n#会停车吗你 #停车游戏 #倒车入库`, 1000);
+  function shareAchievement(run) {
+    if (!run || !run.success) return "";
+    if (run.podiumRank) return "进入停车综合榜前三 · 第 " + run.podiumRank + " 名";
+    if (run.firstHighThreeStars) return "首次" + DIFFICULTIES[run.difficulty].label + "三星";
+    if (Number.isFinite(run.previousScore) && run.score > run.previousScore) return "挑战分刷新个人纪录";
+    if (run.improved && Number.isFinite(run.previousBest)) return "用时刷新个人纪录";
+    return "";
+  }
+
+  function resultNoteLabel(state) {
+    if (state === "timeout" || state === "failed" || state === "cancelled") return "重新分享战绩";
+    return resultShare.classList.contains("is-featured") ? "发笔记晒战绩" : "分享战绩";
+  }
+
+  function renderResultShare(run) {
+    const featured = Boolean(shareAchievement(run) && xhsCan("postNote"));
+    const slot = document.querySelector(featured ? "#featuredShareSlot" : "#normalShareSlot");
+    resultShare.classList.toggle("is-featured", featured);
+    if (resultShare.parentNode !== slot) {
+      const focused = document.activeElement === shareXhsButton;
+      slot.appendChild(resultShare);
+      if (focused) shareXhsButton.focus();
+    }
+    if (!shareBusy) shareXhsLabel.textContent = resultNoteLabel(shareStatus.dataset.state);
+  }
+
+  function shareNoteBody(run) {
+    const achievement = shareAchievement(run);
+    return clipChars(`${achievement ? achievement + "！\n" : ""}${shareSummaryText()}\n\n#会停车吗你 #停车游戏 #倒车入库`, 1000);
   }
 
   function xhsMiniTool() {
@@ -4437,7 +6176,7 @@
 
   function xhsCan(name) {
     const api = xhsMiniTool();
-    return Boolean(api && typeof api[name] === "function");
+    return Boolean(api && typeof api[name] === "function" && platformVersion >= (MIN_CLIENT_VERSION[name] || 0));
   }
 
   function callMiniTool(name, options) {
@@ -4459,10 +6198,6 @@
         }));
         if (result && typeof result.then === "function") {
           result.then(done(resolve), done(reject));
-        } else if (result !== undefined && result !== null) {
-          Promise.resolve().then(() => {
-            if (!settled) done(resolve)(result);
-          });
         }
       } catch (err) {
         done(reject)(err);
@@ -4489,6 +6224,8 @@
   // Keep editing time separate from the short wait after returning to the game.
   // Deadlines use wall time: suspended WebView timers must not accept late success.
   function waitForNotePublish(options, onState) {
+    // The photo itself selects the legacy publishing flow before pageType was supported.
+    if (platformVersion >= 9430) options.pageType = "photo_publish";
     return new Promise(function (resolve, reject) {
       const hardDeadline = Date.now() + NOTE_PUBLISH_MAX_WAIT;
       let returnDeadline = 0;
@@ -4538,35 +6275,25 @@
     return error && error.code === "publish_timeout" ? "timeout" : error && error.errCode === 20002 ? "cancelled" : "failed";
   }
 
-  function setNotePublishState(target, state, seconds) {
+  function setNotePublishState(state, seconds) {
     const labels = {
       preparing: "正在准备分享…", publishing: "等待发布返回…",
-      confirming: "正在确认 · " + seconds + " 秒", saving: "正在保存续时…"
+      confirming: "正在确认 · " + seconds + " 秒"
     };
     const messages = {
       preparing: "正在生成分享图片，请稍候。",
       publishing: "请完成笔记发布后返回，最多等待 3 分钟。",
       confirming: "正在确认发布结果，返回后最多等待 15 秒。",
-      saving: "已收到发布结果，正在保存续时机会。",
-      success: "已提交笔记发布，点击使用续时后继续当前现场。",
-      timeout: "确认超时，未获得续时，机会未扣除。可重试，也可接受失败。",
-      cancelled: "已取消发布，未获得续时，机会未扣除。可重新分享。",
-      failed: "未完成发布，未获得续时，机会未扣除。可重试，也可接受失败。"
+      success: "已提交笔记发布。",
+      timeout: "确认超时，可重新分享。",
+      cancelled: "已取消发布，可重新分享。",
+      failed: "未完成发布，可重新分享。"
     };
-    if (target === "rescue") {
-      rescuePublishState = state;
-      rescueBusyLabel = labels[state] || "";
-      rescueMessage = messages[state] || "";
-      renderRescue();
-    } else {
-      shareStatus.dataset.state = state;
-      shareStatus.hidden = state === "idle";
-      const message = state === "success"
-        ? (dailyGrowth().used ? "已提交笔记发布。今日续时已使用。" : "已提交笔记发布，今日续时已备好。")
-        : (messages[state] || "").replace("可重试，也可接受失败。", "可重新分享。");
-      if (shareStatus.textContent !== message) shareStatus.textContent = message;
-      shareXhsLabel.textContent = labels[state] || (state === "timeout" || state === "failed" || state === "cancelled" ? "重新分享战绩" : "分享战绩");
-    }
+    shareStatus.dataset.state = state;
+    shareStatus.hidden = state === "idle";
+    const message = messages[state] || "";
+    if (shareStatus.textContent !== message) shareStatus.textContent = message;
+    shareXhsLabel.textContent = labels[state] || resultNoteLabel(state);
   }
 
   function extractFilePath(res) {
@@ -4592,7 +6319,10 @@
 
   function resetShareActions() {
     lastShareDataUrl = "";
-    setNotePublishState("result", "idle");
+    commentSharePending = null;
+    shareCommentButton.setAttribute("aria-busy", "false");
+    shareCommentStatus.textContent = "将离开游戏并打开评论区";
+    setNotePublishState("idle");
     setShareBusy(false);
   }
 
@@ -4601,7 +6331,8 @@
     shareXhsButton.disabled = busy;
     shareXhsButton.classList.toggle("is-loading", busy);
     shareXhsButton.setAttribute("aria-busy", String(busy));
-    if (busy && pendingLabel === "xhs") setNotePublishState("result", "preparing");
+    shareCommentButton.disabled = busy || Boolean(commentSharePending);
+    if (busy && pendingLabel === "xhs") setNotePublishState("preparing");
     [restartButton, nextDifficultyButton, changeDifficultyButton, resultCloseButton, document.querySelector("#hellNewMapButton"), document.querySelector("#reviewContactButton")].forEach(function (button) { button.disabled = busy; });
     renderGrowthActions();
   }
@@ -4648,18 +6379,44 @@
     exportCtx.fillStyle = "#f5f1df"; exportCtx.fillRect(0, 0, bitmap.width, bitmap.height);
     exportCtx.setTransform(frame.paintScale, 0, 0, frame.paintScale,
       -frame.left * frame.paintScale, -frame.top * frame.paintScale);
-    const liveCtx = ctx;
-    try {
-      ctx = exportCtx;
-      // Keep the result pose and failure verdict; omit the live camera zoom.
-      draw({share:true});
-    } finally {
-      ctx = liveCtx;
-    }
+    drawShareScene(exportCtx);
     g.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height,
       x + (width - frame.drawWidth) / 2, y + (height - frame.drawHeight) / 2,
       frame.drawWidth, frame.drawHeight);
     return true;
+  }
+
+  function drawShareScene(exportCtx, options) {
+    const liveCtx = ctx;
+    try {
+      ctx = exportCtx;
+      // Keep the result pose while omitting the live camera zoom.
+      draw(Object.assign({share:true}, options));
+    } finally {
+      ctx = liveCtx;
+    }
+  }
+
+  function buildCrashSceneImage() {
+    const bitmap = document.createElement("canvas");
+    bitmap.width = 720;
+    bitmap.height = 540;
+    const g = bitmap.getContext("2d");
+    if (!g) return "";
+    const layout = game.layout, car = game.car, bounds = layout.bounds;
+    const footprint = assessmentFootprint();
+    const width = Math.max(footprint.extentX * 2.45, footprint.extentY * 3.25, 190 * layout.scale);
+    const scale = bitmap.width / width;
+    const height = bitmap.height / scale;
+    const left = clamp(car.x - width / 2, Math.min(bounds.left, car.x - footprint.extentX), Math.max(bounds.right - width, car.x + footprint.extentX - width));
+    const top = clamp(car.y - height * .58, Math.min(bounds.top, car.y - footprint.extentY), Math.max(bounds.bottom - height, car.y + footprint.extentY - height));
+    g.setTransform(scale, 0, 0, scale, -left * scale, -top * scale);
+    drawShareScene(g, { hideAssessmentStamp: true });
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = "destination-over";
+    g.fillStyle = "#f5f1df";
+    g.fillRect(0, 0, bitmap.width, bitmap.height);
+    return bitmap.toDataURL("image/png");
   }
 
   function buildShareImage(run) {
@@ -4739,9 +6496,10 @@
       cursorY += 56;
     }
 
-    if (run.quip) {
+    const achievement = shareAchievement(run);
+    if (achievement || run.quip) {
       g.fillStyle = "#4a4b45";
-      fitLine(`教练点评：${run.quip}`, sceneX, cursorY + 46, 22, sceneW, 800);
+      fitLine(achievement || `教练点评：${run.quip}`, sceneX, cursorY + 46, 22, sceneW, 800);
     }
 
     if (run.beat) {
@@ -4799,50 +6557,88 @@
   }
 
   async function postShareNote() {
-    if (shareBusy || rescueBusy) return;
-    if (!growthReady) { showToast("正在读取今日续时状态，请稍后重试", 2); return; }
+    if (shareBusy) return;
     const run = game.lastRun;
     if (!run) return;
     setShareBusy(true, "xhs");
     try {
       if (!xhsMiniTool()) {
-        setNotePublishState("result", "idle");
+        setNotePublishState("idle");
         showToast("在小红书里打开才能一键发布", 1.8);
         return;
       }
       if (!xhsCan("postNote")) {
-        setNotePublishState("result", "idle");
+        setNotePublishState("idle");
         showToast("当前版本还不支持发笔记", 1.6);
         return;
       }
-      if (!ensureShareImage(run)) {
-        setNotePublishState("result", "failed");
+      const image = ensureShareImage(run);
+      if (!image) {
+        setNotePublishState("failed");
         showToast("战绩图没画出来，再试一次", 1.6);
         return;
       }
       let path = "";
       try {
-        path = await writeShareTempFile(lastShareDataUrl);
+        path = await writeShareTempFile(image);
       } catch (_) {
         path = "";
       }
-      const url = path || lastShareDataUrl;
+      const url = path || image;
       await waitForNotePublish({
         title: shareNoteTitle(run),
-        pageType: "photo_publish",
-        content: shareNoteBody(),
+        content: shareNoteBody(run),
         mediaInfo: {
           image_resources: [{ url }],
         },
-      }, function (state, seconds) { setNotePublishState("result", state, seconds); });
-      setNotePublishState("result", "saving");
-      await earnDailyRescue();
-      setNotePublishState("result", "success");
-      showToast(dailyGrowth().used ? "已提交笔记发布" : "已提交笔记发布 · 今日续时已备好", 2);
+      }, function (state, seconds) { setNotePublishState(state, seconds); });
+      setNotePublishState("success");
+      showToast("已提交笔记发布", 2);
     } catch (err) {
-      setNotePublishState("result", notePublishFailureState(err));
+      setNotePublishState(notePublishFailureState(err));
     } finally {
       setShareBusy(false);
+    }
+  }
+
+  async function openCrashComment() {
+    if (resultComment.hidden || commentSharePending || shareBusy ||
+        !resultOverlay.classList.contains("is-visible")) return;
+    const run = game.lastRun;
+    commentSharePending = run;
+    shareCommentButton.disabled = true;
+    shareCommentButton.setAttribute("aria-busy", "true");
+    shareCommentStatus.textContent = "正在准备翻车现场…";
+    const current = () => commentSharePending === run && game.lastRun === run && resultOverlay.classList.contains("is-visible");
+    try {
+      const image = buildCrashSceneImage();
+      if (!image) throw new Error("missing crash image");
+      const [path] = await Promise.all([writeShareTempFile(image), storageQueue]);
+      if (!current() || shareBusy) return;
+      if (!path) throw new Error("missing crash image file");
+      const crash = run.failureReason === "contact" ? "碰一下就变汽车饼了" : "时间到，车也被压成饼了";
+      const result = await withTimeout(callMiniTool("interactionOpenApi", {
+        payload: {
+          action: "post_comment",
+          content: "我在《会停车吗你》玩「" + challengeLabel(run) + "」，" + crash + "。这关你们怎么停的？",
+          media_bean: [{ media_type: "image", cover_image_url: path }]
+        },
+        saveToAlbum: false
+      }), 6000);
+      if (!result || result.routed !== true) throw new Error("comment route unavailable");
+    } catch (error) {
+      if (current() && error && error.errCode !== 20002) {
+        shareCommentStatus.textContent = "没能打开评论区，点按钮可重试";
+      }
+    } finally {
+      if (commentSharePending === run) {
+        commentSharePending = null;
+        shareCommentButton.disabled = shareBusy;
+        shareCommentButton.setAttribute("aria-busy", "false");
+        if (shareCommentStatus.textContent === "正在准备翻车现场…") {
+          shareCommentStatus.textContent = "将离开游戏并打开评论区";
+        }
+      }
     }
   }
 
@@ -4949,7 +6745,7 @@
     ctx.scale(pose.pancakeX, pose.pancakeY);
     ctx.fillStyle = "rgba(23,24,21,.18)";
     ctx.beginPath(); ctx.ellipse(0, layout.carWidth * .12, footprint.length * .51, footprint.width * .45, 0, 0, Math.PI * 2); ctx.fill();
-    if (playerVehicleArt() !== "carPanda" && art.image && art.image.complete && art.image.naturalWidth > 0) {
+    if (playerVehicleArt() === game.vehicle && art.image && art.image.complete && art.image.naturalWidth > 0) {
       // Uniform scaling preserves the approved folded body and face-up tire discs.
       const height = footprint.length * art.image.naturalHeight / art.image.naturalWidth;
       ctx.drawImage(art.image, -footprint.length / 2, -height / 2, footprint.length, height);
@@ -5036,9 +6832,27 @@
     ctx.restore();
   }
 
+  function drawChampionUnderglow() {
+    const car = game.car, layout = game.layout;
+    ctx.save();
+    ctx.translate(car.x, car.y);
+    ctx.rotate(car.angle);
+    ctx.scale(layout.carLength * .68, layout.carWidth * .94);
+    const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    glow.addColorStop(0, "#ffcc39");
+    glow.addColorStop(.62, "rgba(255, 179, 20, .85)");
+    glow.addColorStop(1, "rgba(255, 179, 20, 0)");
+    ctx.globalAlpha = .55 + game.successFx * .35;
+    ctx.fillStyle = glow;
+    ctx.fillRect(-1, -1, 2, 2);
+    ctx.restore();
+  }
+
   function draw(options) {
     const forShare = Boolean(options && options.share);
+    const playerArt = playerVehicleArt();
     const contactReview = !forShare && game.failureFx && game.failureFx.contact && dismissedOverlay === resultOverlay;
+    const pastPose = contactReview && reviewPose;
     ctx.clearRect(0, 0, W, H);
     const stampShake = !forShare && game.state === "assessment" && game.failureFx
       ? assessmentPose(game.failureFx.age, markerMotionPreference && markerMotionPreference.matches).shake : 0;
@@ -5055,18 +6869,24 @@
       ctx.translate(-focus.cx, -focus.cy);
     }
     drawScene();
-    drawSkids();
+    if (!pastPose) drawSkids();
     drawParkingTarget();
-    drawSmokeParticles();
+    const parkingGuidance = !forShare && game.state === "playing" && !game.guide.active && game.stage !== "checkpoint";
+    if (parkingGuidance && detourGuideOn && game.layout.kind === "street-detour") drawDetourGuide();
+    if (parkingGuidance && firstApproachHelp()) drawFirstApproach();
+    if (parkingGuidance && nearFirstTurnLane() && !game.lastParkingOverlap) drawFirstTurnLine();
+    if (!pastPose) drawSmokeParticles();
     drawParkedCars();
     drawStreetLife();
     if (game.state === "playing" && game.difficulty !== "hell" && !game.car.destroyed) {
       drawTrajectoryPrediction();
     }
     if (contactReview) {
-      const contact = game.failureFx.contact, layout = game.layout;
+      const contact = pastPose || game.failureFx.contact, layout = game.layout;
       drawCar(layout.ox + contact.carX * layout.scale, layout.oy + contact.carY * layout.scale, contact.angle, playerVehicleColor(), "", game.vehicle, undefined, undefined, playerVehicleArt());
+      if (pastPose) { ctx.restore(); return; }
     } else if (!game.car.destroyed) {
+      if (game.state === "success" && playerArt === "carChampion") drawChampionUnderglow();
       const fx = game.contactFx;
       const progress = 1 - fx.life / fx.duration;
       const wobble = fx.life > 0 ? Math.sin(progress * Math.PI * (fx.scrape ? 8 : 3)) * Math.pow(1 - progress, 1.5) * fx.strength : 0;
@@ -5080,11 +6900,16 @@
         const pose = assessmentPose(game.failureFx.age, markerMotionPreference && markerMotionPreference.matches);
         ctx.rotate(game.car.angle); ctx.scale(pose.bodyX, pose.bodyY); ctx.rotate(-game.car.angle);
       }
-      drawCar(0, 0, game.car.angle, playerVehicleColor(), "", game.vehicle, undefined, undefined, playerVehicleArt());
+      drawCar(0, 0, game.car.angle, playerVehicleColor(), "", game.vehicle, undefined, undefined, playerArt);
       ctx.restore();
-      drawPlayerMarker();
+      if (!game.correction || !parkingGuidance) drawPlayerMarker();
     } else if (game.failureFx && game.failureFx.impacted) drawAssessmentPancake(forShare);
-    else drawCrushedCar(game.car, game.layout.carLength, game.layout.carWidth, playerVehicleColor(), game.vehicle, playerVehicleArt() === "carPanda" ? "carPanda" : undefined);
+    else drawCrushedCar(game.car, game.layout.carLength, game.layout.carWidth, playerVehicleColor(), game.vehicle, playerArt !== game.vehicle ? playerArt : undefined);
+    if (parkingGuidance) {
+      if (!game.correction) drawTargetHeading();
+      if (pointInTarget(game.layout.target, game.car.x, game.car.y, 0)) drawOutsideCorners();
+      if (game.correction && game.correction.dir) drawCorrectionArrow(game.correction);
+    }
     drawStabilityRing();
     if (game.state === "tank" || (game.state === "failed" && game.car.destroyed && !game.failureFx)) drawTank();
     drawContactFx();
@@ -5098,7 +6923,8 @@
       ctx.fillRect(0, 0, W, H);
       ctx.restore();
     }
-    if (!contactReview && (!game.failureFx || !(game.failureFx.reviewLeft > 0)) && (!forShare || game.state === "failed")) drawAssessmentStamp();
+    if (!(options && options.hideAssessmentStamp) && !contactReview &&
+        (!game.failureFx || !(game.failureFx.reviewLeft > 0)) && (!forShare || game.state === "failed")) drawAssessmentStamp();
     if (!forShare) drawFailureContact();
   }
 
@@ -5244,13 +7070,43 @@
     ctx.restore();
   }
 
+  function drawDetourGuide() {
+    const layout = game.layout;
+    ctx.save();
+    ctx.translate(layout.ox, layout.oy);
+    ctx.scale(layout.scale, layout.scale);
+    ctx.strokeStyle = "#fff0aa";
+    ctx.lineWidth = 2;
+    roundedRectPath(199, 230, 90, 44, 8);
+    ctx.stroke();
+
+    ctx.globalAlpha = 0.65;
+    ctx.strokeStyle = ctx.fillStyle = "#fff";
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = "round";
+    ctx.setLineDash([5, 13]);
+    ctx.beginPath();
+    ctx.moveTo(332, 233);
+    ctx.bezierCurveTo(316, 227, 315, 209, 298, 197);
+    ctx.bezierCurveTo(281, 185, 252, 174, 221, 174);
+    ctx.lineTo(137, 174);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(129, 174);
+    ctx.lineTo(142, 167);
+    ctx.lineTo(142, 181);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
   function drawStreetScene() {
     const layout = game.layout, scale = layout.scale;
     const street = layout.street, lower = street.lowerCurb || 284;
     // Reuse the existing paper print, then replace only the training board.
     drawTrainingSurface();
     ctx.save(); ctx.translate(layout.ox, layout.oy); ctx.scale(scale, scale);
-    ctx.fillStyle = "#939b98"; ctx.fillRect(4, 5, 382, 340);
+    ctx.fillStyle = ROAD_SURFACE; ctx.fillRect(4, 5, 382, 340);
     ctx.strokeStyle = "#171815"; ctx.lineWidth = 2;
     ctx.fillStyle = "#e4dcc2";
     ctx.fillRect(4, 5, 382, 55); ctx.fillRect(4, lower + 4, 382, Math.max(0, 341 - lower));
@@ -5335,7 +7191,7 @@
     ctx.strokeStyle = "#171815"; ctx.lineWidth = 2; ctx.strokeRect(4, 5, 382, 340);
     ctx.restore();
     drawParkingBays();
-    if (layout.exitTarget && game.stage !== "exit") drawZone(layout.exitTarget, "出口", true);
+    if (layout.exitTarget && game.stage !== "exit") drawZone(layout.exitTarget, "稍后驶出", "upcoming");
     if (street.dock) drawBrickWallGroups(layout);
   }
 
@@ -5435,8 +7291,8 @@
     ctx.fillStyle = "#263f37";
     ctx.fillText((topClear ? "低速练习" : exercise + "训练区") + " · " + VEHICLES[game.vehicle].label, b.left + 13 * scale, b.bottom - 12 * scale);
     ctx.restore();
-    if (layout.checkpoint) drawZone(layout.checkpoint, "检查区", game.stage === "checkpoint");
-    if (layout.exitTarget && game.stage !== "exit") drawZone(layout.exitTarget, "出口", true);
+    if (layout.checkpoint) drawZone(layout.checkpoint, "检查区", game.stage === "checkpoint" ? "active" : "inactive");
+    if (layout.exitTarget && game.stage !== "exit") drawZone(layout.exitTarget, "出口", "active");
     drawBrickWallGroups(layout);
     for (const item of layout.obstacles) {
       if (item.type === "cone") { drawCone(item.x, item.y, scale * 0.7); continue; }
@@ -5762,7 +7618,7 @@
     const outerX = b.left - curb / 2, outerY = b.top - curb / 2;
     ctx.fillStyle = "#171815";
     ctx.fillRect(outerX + 4 * scale, outerY + 5 * scale, width + curb, height + curb);
-    ctx.fillStyle = "#959995"; ctx.fillRect(b.left, b.top, width, height);
+    ctx.fillStyle = ROAD_SURFACE; ctx.fillRect(b.left, b.top, width, height);
     ctx.save();
     ctx.beginPath(); ctx.rect(b.left, b.top, width, height); ctx.clip();
     // A quiet drafting grid keeps the flat color readable behind vehicles.
@@ -5827,10 +7683,13 @@
     ctx.restore();
   }
 
-  function drawZone(target, label, active) {
+  function drawZone(target, label, state) {
     ctx.save(); ctx.translate(target.cx, target.cy); ctx.rotate(target.angle);
-    ctx.fillStyle = active ? "rgba(158,224,176,.26)" : "rgba(158,224,176,.1)";
-    ctx.strokeStyle = "#263f37"; ctx.lineWidth = 2; ctx.setLineDash([7, 5]);
+    const upcoming = state === "upcoming";
+    ctx.fillStyle = upcoming ? "rgba(236,235,212,.04)" : state === "active" ? "rgba(158,224,176,.26)" : "rgba(158,224,176,.1)";
+    ctx.strokeStyle = upcoming ? "rgba(41,51,47,.45)" : "#263f37";
+    ctx.lineWidth = upcoming ? 1 : 2;
+    ctx.setLineDash([7, 5]);
     ctx.fillRect(-target.halfLength, -target.halfWidth, target.halfLength * 2, target.halfWidth * 2);
     ctx.strokeRect(-target.halfLength, -target.halfWidth, target.halfLength * 2, target.halfWidth * 2);
     ctx.setLineDash([]); ctx.rotate(-target.angle); ctx.fillStyle = "#171815"; ctx.font = "900 11px PingFang SC,sans-serif"; ctx.textAlign = "center"; ctx.fillText(label, 0, 4); ctx.restore();
@@ -5861,7 +7720,7 @@
 
     drawParkingHelpHighlight();
     const markerY = clamp(target.cy - target.hy - 19, playTop + 14, controlTop - 18);
-    drawTargetMarker(target.cx, markerY);
+    drawTargetMarker(target.cx, markerY, game.stage === "exit" && game.layout.street);
   }
 
   function drawParkingHelpHighlight() {
@@ -5885,11 +7744,11 @@
     ctx.restore();
   }
 
-  function drawTargetMarker(centerX, baseY) {
+  function drawTargetMarker(centerX, baseY, streetExit) {
     const arrowTop = baseY;
     ctx.save();
     ctx.globalAlpha = 0.8;
-    ctx.fillStyle = "#e6d66b";
+    ctx.fillStyle = streetExit ? "#b4ebba" : "#e6d66b";
     ctx.strokeStyle = "#171815";
     ctx.lineWidth = 1;
     ctx.lineJoin = "round";
@@ -5905,12 +7764,133 @@
     ctx.fill();
     ctx.stroke();
 
+    if (streetExit) {
+      const bounds = game.layout.bounds;
+      const badgeX = centerX + 46 <= bounds.right ? centerX + 28 : centerX - 28;
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#d7ebcd";
+      ctx.fillRect(badgeX - 16, baseY - 1, 32, 16);
+      ctx.strokeStyle = "#465841";
+      ctx.strokeRect(badgeX - 16, baseY - 1, 32, 16);
+      ctx.font = "800 11px PingFang SC,sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#263f37";
+      ctx.fillText("出口", badgeX, baseY + 11);
+    }
+    ctx.restore();
+  }
+
+  function firstApproachHelp() {
+    return game.state === "playing" && !game.guide.active && !game.firstBayReached &&
+      game.elapsed >= 12 && Number.isFinite(game.layout.lessonTurnX);
+  }
+
+  function drawFirstApproach() {
+    const { spawn, lessonTurnX, parkingTarget, scale } = game.layout;
+    const x = parkingTarget.cx;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(spawn.x, spawn.y);
+    ctx.lineTo(lessonTurnX, spawn.y);
+    // Trace the car center around the rear axle through a full-lock quarter turn.
+    for (let step = 1; step <= 12; step++) {
+      const point = firstTurnArcPoint(game.layout, step * Math.PI / 24);
+      ctx.lineTo(point.x, point.y);
+    }
+    ctx.lineTo(x, parkingTarget.cy);
+    ctx.setLineDash([6 * scale, 5 * scale]);
+    ctx.lineWidth = 4 * scale; ctx.strokeStyle = "#24271e"; ctx.stroke();
+    ctx.lineWidth = 2 * scale; ctx.strokeStyle = "#ffeb72"; ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(spawn.x, spawn.y, 4 * scale, 0, Math.PI * 2);
+    ctx.fillStyle = "#24271e"; ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawFirstTurnLine() {
+    const { lessonTurnX: x, spawn, scale, carWidth } = game.layout;
+    const y = spawn.y;
+    const half = carWidth * .85;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(x, y - half); ctx.lineTo(x, y + half);
+    ctx.lineWidth = 5; ctx.strokeStyle = "#171815"; ctx.stroke();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = "#f3df42";
+    ctx.setLineDash([5, 3]); ctx.stroke(); ctx.setLineDash([]);
+    ctx.font = "900 " + Math.max(10, 11 * scale) + "px PingFang SC,sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const labelY = y - half - 12;
+    ctx.fillStyle = "#171815"; ctx.fillRect(x - 24, labelY - 8, 48, 16);
+    ctx.fillStyle = "#f3df42"; ctx.fillText("打方向", x, labelY + .5);
+    ctx.restore();
+  }
+
+  function drawTargetHeading() {
+    const { target, bounds } = game.layout;
+    const reach = target.halfLength + 11;
+    const x = clamp(target.cx + target.fx * reach, bounds.left + 12, bounds.right - 12);
+    const y = clamp(target.cy + target.fy * reach, bounds.top + 12, bounds.bottom - 12);
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(target.angle);
+    ctx.beginPath();
+    ctx.moveTo(-8, -4); ctx.lineTo(0, -4); ctx.lineTo(0, -8); ctx.lineTo(9, 0);
+    ctx.lineTo(0, 8); ctx.lineTo(0, 4); ctx.lineTo(-8, 4); ctx.closePath();
+    ctx.lineJoin = "round"; ctx.lineWidth = 2;
+    ctx.strokeStyle = "#171815"; ctx.fillStyle = "#f3df42";
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+    const labelOnRight = x + 34 < bounds.right;
+    ctx.save();
+    ctx.font = "900 10px PingFang SC,sans-serif";
+    ctx.textBaseline = "middle"; ctx.textAlign = labelOnRight ? "left" : "right";
+    const labelX = x + (labelOnRight ? 12 : -12);
+    ctx.lineWidth = 3; ctx.lineJoin = "round"; ctx.strokeStyle = "#171815";
+    ctx.strokeText("车头", labelX, y);
+    ctx.fillStyle = "#f5f1df"; ctx.fillText("车头", labelX, y);
+    ctx.restore();
+  }
+
+  function drawCorrectionArrow(move) {
+    const scale = game.layout.scale;
+    const car = {x: game.layout.ox + move.start.u * scale, y: game.layout.oy + move.start.v * scale, angle: move.angle};
+    const tip = move.dir * game.layout.carLength / 2;
+    const next = CHALLENGES.advance(car, move.dir * move.distance * scale, move.steer, VEHICLES.car, scale);
+    const x = car.x + Math.cos(car.angle) * tip, y = car.y + Math.sin(car.angle) * tip;
+    const dx = next.x + Math.cos(next.angle) * tip - x, dy = next.y + Math.sin(next.angle) * tip - y;
+    const length = Math.max(8 * scale, Math.hypot(dx, dy));
+    ctx.save();
+    ctx.translate(x + dx, y + dy); ctx.rotate(Math.atan2(dy, dx));
+    ctx.beginPath();
+    ctx.moveTo(-length, 0); ctx.lineTo(0, 0);
+    ctx.moveTo(-5 * scale, -4 * scale); ctx.lineTo(0, 0); ctx.lineTo(-5 * scale, 4 * scale);
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.strokeStyle = "#171815"; ctx.lineWidth = 6 * scale; ctx.stroke();
+    ctx.strokeStyle = "#fff09a"; ctx.lineWidth = 3 * scale; ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawOutsideCorners() {
+    const mask = game.park.outsideCorners;
+    if (!mask) return;
+    const points = probePark.points;
+    ctx.save();
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+    ctx.beginPath();
+    for (let i = 0; i < points.length; i += 1) {
+      if (!(mask & (1 << i))) continue;
+      const point = points[i], before = points[(i + 3) % 4], after = points[(i + 1) % 4];
+      ctx.moveTo(lerp(point.x, before.x, .36), lerp(point.y, before.y, .36));
+      ctx.lineTo(point.x, point.y);
+      ctx.lineTo(lerp(point.x, after.x, .36), lerp(point.y, after.y, .36));
+    }
+    ctx.lineWidth = 6; ctx.strokeStyle = "#171815"; ctx.stroke();
+    ctx.lineWidth = 3; ctx.strokeStyle = "#ffc19d"; ctx.stroke();
     ctx.restore();
   }
 
   function drawStabilityRing() {
     const progress = clamp(game.stableTime / parkingRules().stableTime, 0, 1);
-    if (progress <= 0.02) return;
+    if (progress <= RING_VISIBLE_PROGRESS) return;
     const { target } = game.layout;
     const radius = Math.max(12, Math.min(target.halfLength, target.halfWidth) * 0.6);
     const start = -Math.PI / 2;
@@ -6028,6 +8008,7 @@
 
   function drawVehicleArt(x, y, length, width, label, type) {
     const art = VEHICLE_ART[type];
+    loadSprite(art);
     if (!art || !art.image || !art.image.complete || !art.image.naturalWidth) {
       return false;
     }
@@ -6143,20 +8124,67 @@
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(scale, scale);
-    ctx.fillStyle = "#171815";
-    ctx.fillRect(-10, 10, 20, 4);
+    ctx.fillStyle = "rgba(35, 31, 26, .26)";
     ctx.beginPath();
-    ctx.moveTo(0, -13);
-    ctx.lineTo(-8, 10);
-    ctx.lineTo(8, 10);
-    ctx.closePath();
-    ctx.fillStyle = "#f05b32";
+    ctx.ellipse(3, 9, 11, 4.8, -.12, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = "#171815";
-    ctx.lineWidth = 2;
+
+    // Show both the top and the front lip of the rubber foot.
+    ctx.save();
+    ctx.translate(0, 6.6);
+    ctx.rotate(-.14);
+    roundedRectPath(-10, -4.8, 20, 11.4, 2.8);
+    ctx.fillStyle = "#332f2b";
+    ctx.fill();
+    roundedRectPath(-10, -6.2, 20, 10.5, 2.8);
+    ctx.fillStyle = "#696660";
+    ctx.fill();
+    ctx.strokeStyle = "#36332e";
+    ctx.lineWidth = 1.1;
     ctx.stroke();
-    ctx.fillStyle = "#f5f1df";
-    ctx.fillRect(-5.5, 1, 11, 4);
+    ctx.restore();
+
+    // The stripe edges follow the curvature of the tapered body.
+    ctx.beginPath();
+    ctx.moveTo(-.8, -14);
+    ctx.lineTo(7.5, 5.7);
+    ctx.bezierCurveTo(8.2, 10.2, -7.7, 10.4, -7.8, 5.6);
+    ctx.closePath();
+    ctx.fillStyle = "#fa782f";
+    ctx.fill();
+    ctx.strokeStyle = "#783d29";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 1.25;
+    ctx.stroke();
+    ctx.save();
+    ctx.clip();
+    ctx.beginPath();
+    ctx.moveTo(-.8, -14);
+    ctx.quadraticCurveTo(3.5, 4, 1.6, 9.4);
+    ctx.lineTo(9, 11);
+    ctx.lineTo(9, -14);
+    ctx.closePath();
+    ctx.fillStyle = "#c04e26";
+    ctx.fill();
+    ctx.beginPath();
+    for (let band = 0; band < 2; band++) {
+      const top = -7.1 + band * 7.15;
+      const bottom = top + 2.8 + band * .7;
+      const halfWidth = 3.8 + band * 2.8;
+      const curve = 1.8 + band * 1.1;
+      ctx.moveTo(-halfWidth, top);
+      ctx.quadraticCurveTo(-.5, top + curve, halfWidth, top);
+      ctx.lineTo(halfWidth + 1, bottom);
+      ctx.quadraticCurveTo(-.5, bottom + curve + .3, -halfWidth - 1, bottom);
+      ctx.closePath();
+    }
+    ctx.fillStyle = "#fff3d6";
+    ctx.fill();
+    ctx.clip();
+    ctx.fillStyle = "#d4bc99";
+    ctx.fillRect(2.1, -9, 7, 18);
+    ctx.restore();
+
     ctx.restore();
   }
 
@@ -6429,11 +8457,13 @@
     ctx.closePath();
   }
 
+  const opaqueMenus = [startOverlay, skinOverlay];
   function frame(now) {
     const dt = Math.min((now - lastFrame) / 1000, 0.034);
     lastFrame = now;
+    if (yardTrip) advanceYardTrip(now);
     update(dt, now);
-    draw();
+    if (!opaqueMenus.some(function (screen) { return screen.classList.contains("is-visible"); })) draw();
     requestAnimationFrame(frame);
   }
 
@@ -6446,13 +8476,19 @@
   window.addEventListener("orientationchange", () => window.setTimeout(resize, 120));
   document.addEventListener("visibilitychange", () => {
     lastFrame = performance.now();
+    syncHomeRank();
+    if (resultOverlay.classList.contains("is-visible") && !skinGiftOrigin) refreshResultSkinGift();
     if (document.hidden) {
+      pendingResultCues.clear();
+      clearYardTrip();
       if (game.state === "playing") pauseGame();
       setEngine(false);
       setTankRumble(false);
       setAudioSession(false);
     } else {
+      refreshWindowInfo();
       if (audioCtx && soundEnabled) initAudio();
+      if (skinGiftOrigin || skinOverlay.classList.contains("is-visible")) skinMessage = "";
       refreshFollowStatus();
       if (game.state === "rescue") renderRescue();
       renderGrowthActions();
@@ -6460,12 +8496,34 @@
     }
   });
 
+  if (typeof MutationObserver === "function") {
+    function syncDrivingSurface() {
+      const covered = Boolean(document.querySelector(".overlay.is-visible"));
+      gameEl.classList.toggle("has-active-screen", covered);
+      syncHomeRank();
+    }
+    const observer = new MutationObserver(syncDrivingSurface);
+    document.querySelectorAll(".overlay").forEach(function (screen) {
+      observer.observe(screen, { attributes: true, attributeFilter: ["class"] });
+    });
+    observer.observe(clubHome, { attributes: true, attributeFilter: ["hidden"] });
+    syncDrivingSurface();
+  }
+
   progress = cleanProgress(progress);
   applyLevel(unlockedLevel()); selectedChapter = currentLevel().chapter;
   syncSoundToggle();
 
+  gameEl.classList.toggle("has-native-chrome", Boolean(xhsMiniTool()));
+  if (typeof ResizeObserver === "function") new ResizeObserver(fitYard).observe(yardScene);
   resize();
   resetGame(false);
   initializeStorage();
   requestAnimationFrame(frame);
+  document.querySelectorAll("[data-startup-control]").forEach(function (button) { button.disabled = false; });
+  document.querySelector("#startupStatus").hidden = true;
+  document.querySelector("#homeScoreCaption").hidden = false;
+  clubHome.setAttribute("aria-busy", "false");
+  fitYard();
+  startYardArrival();
 })();

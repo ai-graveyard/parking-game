@@ -68,8 +68,9 @@ for (const vehicle of Object.keys(t.vehicles)) for (const mode of ['reverse','pa
   } else assert.equal(g.timeLeft, g.timeLimit - penalty);
   t.registerImpact(30*g.layout.scale); assert.equal(g.penalty, penalty, 'cooldown blocks duplicate penalty');
   t.syncSetupUi();
-  const copy = t.elements.get('#challengeParkingRule').textContent;
-  assert(copy.includes('整车入位、摆正停稳'));
+  assert.match(t.elements.get('#challengeParkingRule').textContent, /车尾先倒入.*整车进黄框.*车头应朝/);
+  assert.equal(t.elements.get('#challengeRulesAngle').textContent, '小于 ' + angle + '°');
+  assert.equal(t.elements.get('#challengeRulesHold').textContent, hold + ' 秒');
   assert.equal(t.elements.get('#rulesImpactPenalty').textContent, String(penalty));
 }
 for (const level of t.levels) {

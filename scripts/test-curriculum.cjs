@@ -35,7 +35,7 @@ function nativeFixture({current=null, failLegacy=false}={}) {
   const state={failLegacy};
   const t=harness({},'', 'https:',null,{xhs:{launchOptions:{miniToolEnv:{buildVersion:9500000}},miniTool:{
     getStorage(o) { if(state.failLegacy && o.key===legacyKey)o.fail(new Error('legacy read failed')); else o.success({data:native[o.key]||null}); },
-    setStorage(o) { writes.push(o.key); native[o.key]=o.data; o.success({}); },
+    setStorage(o) { writes.push(o.key); native[o.key]=o.data; o.success({errMsg:'setStorage:ok'}); },
   }}});
   return {...t,native,writes,state};
 }

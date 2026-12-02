@@ -5,10 +5,11 @@ import { spawnSync } from "node:child_process";
 
 const projectDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const releaseVersion = readFileSync(resolve(projectDir, "VERSION"), "utf8").trim();
-const gameDir = resolve(projectDir, "src");
+const gameDir = process.argv[2] ? resolve(process.argv[2]) : resolve(projectDir, "src");
+const artifactLabel = process.argv[2] ? "打包目录" : "src/";
 const failures = [];
 
-const requiredFiles = ["index.html", "app.js", "challenges.js", "style.css", "favicon.svg"];
+const requiredFiles = ["index.html", "app.js", "challenges.js", "style.css", "club.css", "favicon.svg"];
 const supportedExtensions = new Set([
   ".html",
   ".css",
@@ -36,13 +37,13 @@ function walk(directory) {
 }
 
 if (!existsSync(gameDir)) {
-  console.error(`校验失败：源码目录不存在：src/`);
+  console.error(`校验失败：目录不存在：${gameDir}`);
   process.exit(1);
 }
 
 for (const file of requiredFiles) {
   if (!existsSync(resolve(gameDir, file))) {
-    fail(`缺少运行文件：src/${file}`);
+    fail(`缺少运行文件：${file}`);
   }
 }
 
@@ -55,13 +56,13 @@ for (const file of runtimeFiles) {
 
 const htmlFiles = runtimeFiles.filter((file) => extname(file) === ".html");
 if (htmlFiles.length !== 1 || htmlFiles[0] !== resolve(gameDir, "index.html")) {
-  fail(`src/ 中必须有且只有一个 index.html`);
+  fail(`${artifactLabel} 中必须有且只有一个 index.html`);
 }
 
 const indexHtml = readFileSync(resolve(gameDir, "index.html"), "utf8");
 const jsFiles = runtimeFiles.filter((file) => extname(file) === ".js");
 const appJs = jsFiles.map((file) => readFileSync(file, "utf8")).join("\n");
-const styleCss = readFileSync(resolve(gameDir, "style.css"), "utf8");
+const styleCss = runtimeFiles.filter(file => extname(file) === ".css").map(file => readFileSync(file, "utf8")).join("\n");
 const packageJson = JSON.parse(readFileSync(resolve(projectDir, "package.json"), "utf8"));
 
 if (packageJson.version !== releaseVersion) {
@@ -140,6 +141,8 @@ const bridgeCalls = [
 const allowedBridgeCalls = new Set([
   // Public platform APIs verified against the 2026-10-22 container contract.
   // Leaderboard beta contract supplied by the user (App 9.51+, appId allowlist).
+  "addCloudStorage",
+  "queryCloudStorage",
   "submitScore",
   "getRankList",
   "getMyRank",
@@ -149,21 +152,26 @@ const allowedBridgeCalls = new Set([
   "setStorage",
   "vibrateShort",
   "postNote",
+  "interactionOpenApi", // 容器文档 §3.9，客户端 9.49+。
   "saveImageToPhotosAlbum",
   "writeTempFile",
-  "followAuthor",
+  // Existing project integration for the champion skin.
   "getFollowStatus",
+  "rewardAuthor", // 2026-11-19 容器文档，客户端 9.53.3+。
 ]);
 for (const call of bridgeCalls) {
   if (!allowedBridgeCalls.has(call)) fail(`使用了未记录的 Native Bridge：${call}`);
 }
 
 const resourceReferences = [];
-for (const match of appJs.matchAll(/["'](\.\/assets\/[^"']+)["']/g)) {
+for (const match of appJs.matchAll(/["'](\.\/(?:assets|critical)\/[^"']+)["']/g)) {
   resourceReferences.push(match[1]);
 }
 for (const match of indexHtml.matchAll(/\b(?:src|href)\s*=\s*["']([^"']+)["']/gi)) {
   resourceReferences.push(match[1]);
+}
+for (const match of indexHtml.matchAll(/\bsrcset\s*=\s*["']([^"']+)["']/gi)) {
+  for (const candidate of match[1].split(",")) resourceReferences.push(candidate.trim().split(/\s+/)[0]);
 }
 // 引号内允许出现 ")"，data: URI 里的嵌套 url() 才不会被截断
 for (const source of [indexHtml, styleCss]) {
@@ -182,7 +190,7 @@ for (const reference of resourceReferences) {
   const cleanReference = reference.split(/[?#]/, 1)[0];
   const resourcePath = resolve(gameDir, cleanReference);
   if (resourcePath !== gameDir && !resourcePath.startsWith(`${gameDir}${sep}`)) {
-    fail(`资源路径越出 src/：${reference}`);
+    fail(`资源路径越出 ${artifactLabel}：${reference}`);
   } else if (!existsSync(resourcePath)) {
     fail(`资源不存在：${reference}`);
   }
@@ -195,5 +203,5 @@ if (failures.length > 0) {
 }
 
 console.log(
-  `校验通过：src/ 共 ${runtimeFiles.length} 个运行文件，${resourceReferences.length} 个资源引用。`,
+  `校验通过：${artifactLabel} 共 ${runtimeFiles.length} 个运行文件，${resourceReferences.length} 个资源引用。`,
 );

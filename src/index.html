@@ -3,47 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#f3df42" />
+    <meta name="theme-color" content="#f5edcf" />
     <meta name="description" content="《会停车吗你》——12 关停车主线，小轿车、小货车、大卡车，随机停车挑战。" />
     <title>会停车吗你</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href="./assets/ui/tutorial-hand.png" as="image" />
-    <link rel="preload" href="./assets/effects/iron-weight.png" as="image" />
-    <link rel="preload" href="./assets/effects/flat-car.png" as="image" />
-    <link rel="preload" href="./assets/effects/flat-van.png" as="image" />
-    <link rel="preload" href="./assets/effects/flat-truck.png" as="image" />
 
-    <link rel="stylesheet" href="./style.css?v=skins-1.3.0" />
-    <link rel="preload" href="./assets/vehicles/mirror-car.png" as="image" />
-    <link rel="preload" href="./assets/vehicles/panda-car-cream.png" as="image" />
-    <link rel="preload" href="./assets/vehicles/mirror-car-blue.png" as="image" />
-    <link rel="preload" href="./assets/vehicles/mirror-car-sage.png" as="image" />
-    <link rel="preload" href="./assets/vehicles/mirror-car-cream.png" as="image" />
-    <link rel="preload" href="./assets/vehicles/mirror-car-lavender.png" as="image" />
-    <link rel="preload" href="./assets/vehicles/seam-van.png?v=opaque-roof-20261026" as="image" />
-    <link rel="preload" href="./assets/vehicles/mirror-truck.png" as="image" />
-    <link rel="preload" href="./assets/vehicles/seam-van-blue.png" as="image" />
-    <link rel="preload" href="./assets/vehicles/seam-van-sage.png" as="image" />
-    <link rel="preload" href="./assets/vehicles/seam-van-lavender.png?v=opaque-roof-20261026" as="image" />
-    <link rel="preload" href="./assets/vehicles/mirror-truck-coral.png" as="image" />
-    <link rel="preload" href="./assets/vehicles/mirror-truck-sage.png" as="image" />
-    <link rel="preload" href="./assets/vehicles/mirror-truck-ochre.png" as="image" />
+    <link rel="stylesheet" href="./style.css?v=1.4.13" />
+    <link rel="stylesheet" href="./club.css?v=1.4.13" />
   </head>
   <body>
-    <main id="game" aria-label="会停车吗你，倒车入库小游戏">
+    <main id="game" aria-label="会停车吗你，倒车入库小游戏" data-author-reward-enabled="true">
       <canvas id="gameCanvas" aria-hidden="true"></canvas>
 
-      <header class="hud">
-        <div class="brand" aria-label="游戏与当前关卡">
-          <strong class="brand-title">会停车吗你</strong>
-          <span class="brand-kicker" id="difficultyBadge">倒车入库 · 简单 · 100 秒</span>
-        </div>
+      <header class="hud" id="drivingHud">
+        <button class="hud-icon-button level-select-toggle" id="levelSelectButton" type="button" aria-label="暂停并选择关卡" title="选择关卡">
+          <svg class="hud-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M20 12H5m6-6-6 6 6 6" />
+          </svg><span>选关</span>
+        </button>
         <div class="hud-actions">
-          <button class="hud-icon-button level-select-toggle" id="levelSelectButton" type="button" aria-label="暂停并选择关卡" title="选择关卡">
-            <svg class="hud-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path class="hud-icon-body" d="M4 5h16v3H4zM4 10.5h16v3H4zM4 16h16v3H4z" />
-            </svg>
-          </button>
           <button class="hud-icon-button sound-toggle" id="soundToggle" type="button" aria-pressed="true" aria-label="关闭声音" title="声音开">
             <svg class="hud-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <path class="hud-icon-body" d="M4 9.4h3.4L12 5.3v13.4L7.4 14.6H4z" />
@@ -66,25 +44,33 @@
         <div class="timer" id="timerBox" role="timer" aria-live="off" aria-label="考核剩余时间">
           <span id="timerLabel">考核剩余</span>
           <b id="timer">100.0</b>
+          <small id="liveStars" class="live-stars" hidden></small>
+        </div>
+        <div class="hud-context">
+          <div class="brand" aria-label="当前关卡">
+            <span class="brand-kicker" id="difficultyBadge">小轿车 · 入库 · 简单</span>
+          </div>
+          <button id="detourHint" type="button" aria-pressed="true" hidden>教练提示</button>
+          <div class="hud-task">
+            <div class="mission" id="mission" aria-live="polite">
+              <span class="mission-dot" aria-hidden="true"></span>
+              <svg class="mission-bulb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 15c0-2-3-3-3-7a7 7 0 0 1 14 0c0 4-3 5-3 7M8 15h8M9 18h6M10 21h4" /></svg>
+              <span id="missionText">倒进黄色车位，再把车停稳</span>
+            </div>
+            <div class="mission alignment-feedback" id="hellAlignment" aria-live="off" hidden>
+              <strong id="hellAlignmentValue">车身偏角 0.0°</strong>
+              <span id="hellAlignmentGoal">需小于 2°</span>
+            </div>
+          </div>
         </div>
       </header>
 
       <span class="sr-only" id="countdownAnnouncement" role="status" aria-live="polite" aria-atomic="true"></span>
 
-      <div class="mission" id="mission" aria-live="polite">
-        <span class="mission-dot" aria-hidden="true"></span>
-        <svg class="mission-bulb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 15c0-2-3-3-3-7a7 7 0 0 1 14 0c0 4-3 5-3 7M8 15h8M9 18h6M10 21h4" /></svg>
-        <span id="missionText">倒进黄色车位，再把车停稳</span>
-      </div>
-      <div class="mission alignment-feedback" id="hellAlignment" aria-live="off" hidden>
-        <strong id="hellAlignmentValue">车身偏角 0.0°</strong>
-        <span id="hellAlignmentGoal">需小于 2°</span>
-      </div>
-
       <section class="controls" id="controls" aria-label="驾驶控制区">
         <div class="steer-zone">
           <span class="control-label">左手 · 方向</span>
-          <div class="wheel-pad" id="wheelPad" role="slider" aria-label="方向盘" aria-valuemin="-360" aria-valuemax="360" aria-valuenow="0" tabindex="0">
+          <div class="wheel-pad" id="wheelPad" role="slider" aria-label="方向盘" aria-describedby="turnWheelLabel" aria-valuemin="-360" aria-valuemax="360" aria-valuenow="0" tabindex="0">
             <div class="wheel" id="wheel">
               <i class="wheel-spoke wheel-spoke-a"></i>
               <i class="wheel-spoke wheel-spoke-b"></i>
@@ -92,10 +78,18 @@
               <span class="wheel-hub">●</span>
             </div>
             <output class="steer-readout" id="steerReadout" aria-live="polite">0°</output>
+            <div class="wheel-turn-cue" id="turnWheelCue" hidden aria-hidden="true">
+              <svg viewBox="0 0 100 100" focusable="false">
+                <path class="turn-track" d="M46 5.2a45 45 0 1 0 8 0"/>
+                <path id="turnWheelFill" d="M46 5.2a45 45 0 1 0 8 0" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+                <path class="turn-arrow" d="m25 8-5 9 10-2"/>
+              </svg>
+              <span class="wheel-turn-label" id="turnWheelLabel"></span>
+            </div>
             <div class="thumb-hint thumb-hint-left" id="leftThumbHint" hidden aria-hidden="true">
               <div class="gesture-orbit"><div class="gesture-touch">
                 <i class="gesture-ring"></i>
-                <img class="gesture-hand" src="./assets/ui/tutorial-hand.png" alt="" draggable="false" />
+                <img class="gesture-hand" data-src="./assets/ui/tutorial-hand.png" alt="" draggable="false" />
               </div></div>
               <span class="thumb-hint-label">左拇指 · 沿圆周转动</span>
             </div>
@@ -103,8 +97,8 @@
         </div>
 
         <div class="pedal-zone">
-          <span class="control-label">右手 · 速度</span>
-          <div class="speedometer" id="speedMeter" role="meter" aria-label="当前时速" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0">
+          <span class="control-label" id="pedalMotion">右手 · 速度</span>
+          <div class="speedometer" id="speedMeter" role="meter" aria-label="当前时速" aria-describedby="pedalMotion" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0">
             <strong id="speedValue">0</strong>
             <small>km/h</small>
           </div>
@@ -119,7 +113,7 @@
           <div class="thumb-hint thumb-hint-right" id="rightThumbHint" hidden aria-hidden="true">
             <div class="gesture-touch">
               <i class="gesture-ring"></i>
-              <img class="gesture-hand" src="./assets/ui/tutorial-hand.png" alt="" draggable="false" />
+              <img class="gesture-hand" data-src="./assets/ui/tutorial-hand.png" alt="" draggable="false" />
             </div>
             <span class="thumb-hint-label">右拇指 · 按住前进/后退</span>
           </div>
@@ -129,11 +123,17 @@
       <div class="toast" id="toast" aria-live="assertive"></div>
 
       <div class="failure-actions" id="failureActions" hidden>
-        <button class="primary-button" id="skipFailureButton" type="button"><span>跳过失败动画</span><b aria-hidden="true">→</b></button>
+        <button class="primary-button" id="skipFailureButton" type="button"><span>跳过失败动画</span><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h18m-6-6 6 6-6 6"/></svg></button>
+        <button class="primary-button" id="retryAssessmentButton" type="button" hidden><span>原场地再挑战</span><b aria-hidden="true">↻</b></button>
       </div>
 
       <div class="scene-return" id="sceneReturn" hidden>
-        <p id="sceneReturnCopy">查看场地中 · 尚未开始计时</p>
+        <p id="sceneReturnCopy" aria-live="polite">查看场地中 · 尚未开始计时</p>
+        <div class="contact-timeline" id="contactTimeline" role="group" aria-label="切换接触回看时刻" hidden>
+          <button type="button" id="contactEarlier"></button>
+          <button type="button" id="contactLater"></button>
+          <button type="button" id="contactInstant">接触瞬间</button>
+        </div>
         <button class="primary-button" id="sceneReturnButton" type="button">返回关卡选择</button>
       </div>
 
@@ -143,38 +143,145 @@
         <button class="guide-skip" id="guideSkip" type="button">跳过</button>
       </div>
 
-      <section class="overlay is-visible" id="startOverlay">
-        <div class="poster-card">
-          <button class="dialog-close" id="startCloseButton" type="button" aria-label="收起关卡选择，查看场地" title="查看场地">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg>
-          </button>
-          <div class="poster-stamp" id="startStamp">停车训练场 · 12 关主线</div>
-          <p class="poster-eyebrow">从训练场到生活街区 · 4 章课程 · 每章 3 关</p>
-          <h1 aria-label="会停车吗你？">会停<button class="skin-entry" id="openSkins" type="button" aria-label="我的小车，更换皮肤" title="更换小车皮肤" aria-haspopup="dialog" aria-controls="skinOverlay"><img id="currentSkinPreview" src="./assets/vehicles/mirror-car.png" alt="" /><span class="skin-first-hint" id="skinFirstHint" hidden aria-hidden="true"><svg viewBox="0 0 16 20" aria-hidden="true" focusable="false"><path d="M8 18V3M4 7l4-4 4 4" /></svg><span>点小车，换皮肤</span></span></button>吗<br /><em>你？</em></h1>
-          <p class="poster-copy" id="posterCopy">进入训练场，练倒库、侧方停车和大车装卸。左手打方向，右手控制前进后退。记得在倒计时结束前停好。</p>
-
-          <div class="journey-picker" role="tablist" aria-label="选择玩法">
-            <button class="journey-option is-selected" type="button" role="tab" aria-selected="true" data-journey="campaign">训练课程 <small>12 关</small></button>
-            <button class="journey-option" type="button" role="tab" aria-selected="false" data-journey="free">停车挑战 <small>冲分上榜</small></button>
-          </div>
+      <section class="overlay lobby-screen is-visible" id="startOverlay" aria-label="会停车吗你游戏大厅">
+        <div class="club-home" id="clubHome" aria-busy="true">
+          <header class="yard-header">
+            <h1 class="yard-brand" aria-label="会停车吗你"><span>会停车吗</span><b>你?</b></h1>
+            <button id="headerLeaderboard" type="button" disabled data-startup-control aria-haspopup="dialog" aria-controls="leaderboardOverlay" title="查看个人纪录">
+              <span class="sr-only">查看个人纪录，主线星数</span>
+              <span class="yard-stars"><i aria-hidden="true">★</i><b id="homeStars">0 / 36</b></span>
+            </button>
+            <button class="club-icon-button club-reward" id="clubRewardButton" type="button" aria-label="赞赏作者" title="赞赏作者" hidden>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 21 3.8 13C-1.7 7.6 6 0 12 6.1 18 0 25.7 7.6 20.2 13Z"/></svg>
+            </button>
+            <button class="club-icon-button club-sound" id="clubSound" disabled data-startup-control type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h4l5-5v14l-5-5H3z"/><path class="yard-waves" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="yard-mute" d="m16 9 5 6m0-6-5 6"/></svg><span id="clubSoundLabel" class="sr-only">音效开</span></button>
+          </header>
+          <nav class="yard-scene" aria-label="停车场">
+            <div class="yard-viewport">
+              <div class="yard-world">
+                <picture class="yard-backdrop">
+                  <source id="compactYardArt" media="(max-width: 380px) and (max-height: 720px), (max-height: 650px)" srcset="./assets/ui/parking-yard-compact.webp">
+                  <img class="yard-art" src="./assets/ui/parking-yard.jpg" width="960" height="1440" alt="" draggable="false">
+                </picture>
+                <svg class="yard-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                  <path id="yardRouteLine" fill="none" stroke="#ffdf73" stroke-width="3" stroke-dasharray="3 8" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+                </svg>
+                <svg class="yard-garage-ramp" viewBox="0 0 960 1440" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                  <defs>
+                    <linearGradient id="yardRampGrade" gradientUnits="userSpaceOnUse" x1="682" y1="536" x2="668" y2="585">
+                      <stop stop-color="#fbe6b4"/>
+                      <stop offset="1" stop-color="#ab9f81"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M616 516 748 555 756 601Q753 610 743 607L594 565Q587 562 592 554Z" fill="url(#yardRampGrade)"/>
+                  <path d="M610 529 592 554Q587 562 594 565L743 607Q753 610 756 601L751 573" fill="none" stroke="#423c32" stroke-opacity=".58" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+                <svg class="yard-details" viewBox="0 0 366 550" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                  <defs>
+                    <clipPath id="yardDoorOpening"><path d="M244 122 307 140 307 179 244 161Z"/></clipPath>
+                    <linearGradient id="yardShutterSteel" x2="0" y2="1" gradientUnits="objectBoundingBox">
+                      <stop stop-color="#338c91"/><stop offset=".62" stop-color="#68c4bf"/><stop offset="1" stop-color="#327679"/>
+                    </linearGradient>
+                  </defs>
+                  <g id="yardBayStamp" transform="translate(148 129) matrix(.94 -.28 .48 .83 0 0)">
+                    <ellipse rx="19" ry="18" fill="#757972"/>
+                    <ellipse rx="17" ry="16" fill="none" stroke="#f2c53b" stroke-width="2.2"/>
+                    <text id="yardBayNumber" y="5.5" text-anchor="middle" fill="#ffe06a" font-family="sans-serif" font-size="17" font-weight="900">01</text>
+                  </g>
+                  <path class="yard-bay-trace" d="M145 165 189 150 147 84 110 96" fill="none" stroke="#fff4a7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                  <g class="yard-door-frame" clip-path="url(#yardDoorOpening)">
+                    <g class="yard-shutter">
+                      <path d="M242 118 309 137 309 173 242 154Z" fill="url(#yardShutterSteel)" stroke="#28393a" stroke-width="2"/>
+                      <path d="m243 129 65 18m-65-11 65 18m-65-11 65 18m-65-11 65 18" fill="none" stroke="#2d696b" stroke-width="1.2"/>
+                      <path d="m270 157 9 2.5" fill="none" stroke="#e3dfbc" stroke-linecap="round" stroke-width="2"/>
+                    </g>
+                  </g>
+                  <g class="yard-gate-lamps">
+                    <circle class="yard-red" cx="262" cy="315" r="6.5"/>
+                    <circle class="yard-green" cx="282.5" cy="318" r="6.5"/>
+                    <path d="m260 312 2-.5m18 4 2-.5" stroke="#fff9df" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+                  </g>
+                  <g class="yard-runway" fill="none" stroke="#fff4bc" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m206 395 11-5 2 10"/><path d="m223 375 10-5 2 10"/><path d="m239 352 9-4 2 9"/>
+                  </g>
+                </svg>
+                <img class="yard-race-cone" src="./assets/ui/parking-yard-gate-cone.png" width="64" height="75" alt="" draggable="false">
+                <img class="yard-car" id="currentSkinPreview" src="./assets/vehicles/mirror-car.png" alt="" draggable="false">
+                <button class="yard-place yard-bays" type="button" data-journey="campaign" disabled data-startup-control><span class="yard-sign">主线选关 <i aria-hidden="true">↗</i></span></button>
+                <button class="yard-place yard-garage" id="openSkins" disabled data-startup-control type="button"><span class="yard-sign">我的车库 <i aria-hidden="true">↗</i><span id="garageGiftHint" class="garage-gift-hint" hidden>黑金冠军 · 关注礼</span></span><small id="skinFirstHint" hidden>点车库换装</small></button>
+                <button class="yard-place yard-race" type="button" data-journey="free" disabled data-startup-control><span class="yard-sign">停车挑战 <i aria-hidden="true">↗</i></span></button>
+              </div>
+            </div>
+            <button class="yard-place yard-start" id="quickPlay" disabled data-startup-control type="button">
+              <span class="start-marker"><strong><span id="quickPlayLabel">开始闯关</span> <span class="start-marker-arrow" aria-hidden="true">▸</span></strong><small id="quickMission">第 01 关 · 宽位倒库</small></span>
+              <span class="sr-only" id="quickCaption">当前关卡</span>
+            </button>
+          </nav>
+          <section class="yard-results" aria-label="我的停车成绩">
+            <div class="yard-score-actions">
+              <button class="yard-scoreboard" id="clubRanks" disabled data-startup-control type="button" aria-haspopup="dialog">
+                <span class="scoreboard-copy"><strong id="homeScoreTitle">我的成绩</strong><small id="startupStatus" role="status">正在准备停车场。若一直未就绪，请退出后重新打开。</small><small id="homeScoreCaption" class="sr-only" hidden>查看个人成绩</small></span>
+                <b id="homeBestScore">暂无成绩</b><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg>
+              </button>
+              <button class="yard-next-challenge" id="homeNextChallenge" disabled data-startup-control type="button" hidden>
+                <span><strong id="homeNextLabel">下一项计分挑战</strong><small id="homeNextCourse"></small></span>
+                <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg>
+              </button>
+            </div>
+            <div class="yard-ranking-actions">
+              <button class="yard-rank" id="homeRankBoard" type="button" aria-haspopup="dialog" disabled>
+                <span class="yard-position"><span>综合榜</span> <strong id="homeRankPlace"></strong></span>
+                <span id="homeRankGap" aria-live="polite">查询中…</span>
+              </button>
+              <button class="yard-chase" id="chaseRank" type="button" hidden>去追分</button>
+            </div>
+          </section>
+        </div>
+        <div class="poster-card setup-screen" id="setupScreen" hidden>
+          <header class="setup-bar yard-nav compact-nav">
+            <button class="page-back" id="backToClub" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12H5m6-6-6 6 6 6"/></svg><span>停车场</span></button>
+            <span class="nav-stat" id="campaignProgress">0 / 12 关 · 0 / 36 星</span>
+            <span class="nav-stat" id="challengeLimit" hidden></span>
+            <button id="startCloseButton" type="button"><span id="sceneActionLabel">查看场地</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6M8 6h10v10"/></svg></button>
+          </header>
+          <div class="setup-body">
+            <div class="setup-heading yard-location"><p id="startStamp"></p><h2 id="setupTitle" tabindex="-1">主线选关</h2><p id="posterCopy"></p></div>
           <section id="campaignPanel" aria-label="主线关卡">
-            <div class="campaign-progress" id="campaignProgress">0 / 12 关 · 0 / 36 星</div>
             <div class="chapter-picker" id="chapterPicker" aria-label="选择章节"></div>
             <div class="level-list" id="levelList" aria-label="选择关卡"></div>
-            <p class="level-detail" id="levelDetail"></p>
-            <p class="vehicle-note" id="vehicleNote"></p>
+            <div class="course-brief">
+              <div class="course-bay" aria-hidden="true"><img id="courseVehicle" src="./assets/vehicles/mirror-car.png" alt=""></div>
+              <div><p class="level-detail" id="levelDetail"></p><p class="vehicle-note" id="vehicleNote"></p><p id="courseStarGoal" class="course-star-goal"></p></div>
+            </div>
+            <section class="passport" aria-labelledby="passportTitle">
+              <div class="passport-head"><h3 id="passportTitle">停车护照</h3><span id="passportProgress">已集 0 / 4 枚</span></div>
+              <div class="passport-stamps" id="passportStamps"></div>
+            </section>
           </section>
           <section id="freePanel" aria-label="停车挑战" hidden>
+            <div id="recommendedRun" class="recommended-run" hidden>
+              <div class="recommended-bay"><img id="recommendedCar" alt=""></div>
+              <div class="recommended-config"><div><strong id="recommendedMode"></strong><span id="recommendedVehicle"></span></div>
+                <button id="editRecommendation" type="button" aria-expanded="false" aria-controls="challengeSetupBody">换配置</button>
+              </div>
+            </div>
             <div class="challenge-header">
               <p class="record-line challenge-best" id="startRecord" hidden></p>
-          <button class="leaderboard-entry" id="openLeaderboard" type="button"><svg class="leaderboard-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 3h10v6a5 5 0 0 1-10 0V3Z" /><path d="M7 5H4v3a4 4 0 0 0 4 4m9-7h3v3a4 4 0 0 1-4 4M12 14v4m-4 3h8m-7-3h6v3H9z" /></svg><span class="leaderboard-entry-label" id="openLeaderboardLabel">排行榜</span><b aria-hidden="true">↗</b></button>
+              <button class="leaderboard-entry" id="openLeaderboard" type="button" aria-haspopup="dialog" aria-controls="leaderboardOverlay" aria-labelledby="openLeaderboardLabel" aria-describedby="openLeaderboardCaption">
+                <img class="challenge-rank-trophy" data-src="./critical/leaderboard-gold-trophy.png" width="36" height="36" alt="">
+                <span class="challenge-rank-copy">
+                  <strong id="openLeaderboardLabel">个人纪录</strong>
+                  <small id="openLeaderboardCaption">查看你的挑战成绩</small>
+                </span>
+                <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg>
+              </button>
             </div>
             <div class="challenge-body" id="challengeSetupBody">
           <div class="picker-label">选辆车</div>
           <div class="vehicle-picker" role="radiogroup" aria-label="选择车辆">
-            <button class="vehicle-option is-selected" type="button" role="radio" aria-checked="true" data-vehicle="car"><b>小轿车</b><small>灵活好上手</small></button>
-            <button class="vehicle-option" type="button" role="radio" aria-checked="false" data-vehicle="van"><b>小货车</b><small>长车身慢慢挪</small></button>
-            <button class="vehicle-option" type="button" role="radio" aria-checked="false" data-vehicle="truck"><b>大卡车</b><small>大转弯有惯性</small></button>
+            <button class="vehicle-option is-selected" type="button" role="radio" aria-checked="true" data-vehicle="car"><img data-src="./assets/vehicles/mirror-car.png" alt=""><b>小轿车</b><small>灵活好上手</small></button>
+            <button class="vehicle-option" type="button" role="radio" aria-checked="false" data-vehicle="van"><img data-src="./critical/seam-van.png" alt=""><b>小货车</b><small>长车身慢慢挪</small></button>
+            <button class="vehicle-option" type="button" role="radio" aria-checked="false" data-vehicle="truck"><img data-src="./critical/mirror-truck.png" alt=""><b>大卡车</b><small>大转弯有惯性</small></button>
           </div>
 
           <div class="picker-label">挑战科目</div>
@@ -187,6 +294,12 @@
             </button>
           </div>
 
+              <p class="level-detail challenge-detail" id="challengeDetail"></p>
+            </div>
+          </section>
+          </div>
+          <div class="setup-footer">
+            <div id="difficultyDock" hidden>
           <div class="picker-label">难度</div>
           <div class="difficulty-picker" role="radiogroup" aria-label="选择游戏难度">
             <button class="difficulty-option is-selected" type="button" role="radio" aria-checked="true" data-difficulty="easy">
@@ -199,54 +312,59 @@
               <strong>地狱</strong><b>18 秒</b><small>一碰即败</small>
             </button>
           </div>
-              <p class="level-detail challenge-detail" id="challengeDetail"></p>
             </div>
-          </section>
-          <div class="setup-footer">
-          <div class="how-to" id="howTo">
-            <span><b>左拇指</b> 沿圆周转方向盘</span>
-            <span><b>右拇指</b> 按住前进 / 后退</span>
-          </div>
           <div class="setup-actions">
-            <button class="challenge-rules-button" id="setupRules" type="button" aria-haspopup="dialog" aria-controls="challengeRulesOverlay"><svg class="rules-button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V2h6v2M9 10h6M9 14h6M9 18h3" /></svg><span>停车规则</span></button>
+            <button class="challenge-rules-button" id="setupRules" type="button" aria-haspopup="dialog" aria-controls="courseRulesOverlay"><svg class="rules-button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V2h6v2M9 10h6M9 14h6M9 18h3" /></svg><span>停车规则</span></button>
             <button class="challenge-rules-button" id="challengeRulesButton" type="button" aria-haspopup="dialog" aria-controls="challengeRulesOverlay" hidden><svg class="rules-button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V2h6v2M9 10h6M9 14h6M9 18h3" /></svg><span>玩法与计分</span></button>
           <button class="primary-button" id="startButton" type="button">
-            <span id="startButtonLabel">开始简单模式</span><b aria-hidden="true">→</b>
+            <span class="start-button-copy"><span id="startButtonLabel">开始挑战</span><small id="challengeStartSummary"></small></span><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h18m-6-6 6 6-6 6"/></svg>
           </button>
           </div>
-          <small class="sound-note">建议打开声音 · 支持双指同时操作</small>
+
           </div>
         </div>
       </section>
 
       <section class="overlay skin-gift-overlay" id="skinGiftOverlay" aria-modal="true" role="dialog" aria-labelledby="skinGiftTitle" aria-describedby="skinGiftCopy" aria-hidden="true">
+        <span class="follow-menu-cue" id="giftFollowCue" aria-hidden="true" hidden>点「更多」关注</span>
         <div class="skin-gift-card">
-          <button class="dialog-close" id="closeSkinGift" type="button" aria-label="关闭皮肤福利" title="关闭"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
-          <p class="pause-kicker">见面小福利</p>
-          <h2 id="skinGiftTitle">送你一辆奶油熊猫</h2>
-          <p class="skin-gift-copy" id="skinGiftCopy">关注作者，领取纪念款小车皮肤。</p>
-          <div class="skin-gift-art"><span>纪念款</span><img src="./assets/vehicles/panda-car-cream.png" alt="奶油熊猫纪念款小轿车皮肤" /></div>
+          <button class="dialog-close" id="closeSkinGift" type="button" aria-label="关闭皮肤福利" title="关闭">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+          <p class="pause-kicker">车库福利</p>
+          <h2 id="skinGiftTitle">领取黑金冠军</h2>
+          <p class="skin-gift-copy" id="skinGiftCopy">点右上角「更多」，在作者旁点「关注」，再回到这里核验领取。</p>
+          <div class="skin-gift-art"><span>关注礼</span><img data-src="./assets/vehicles/champion-car-black-gold.webp" alt="黑色车身、金色双线和 1 号贴纸的黑金冠军小轿车" /></div>
           <p class="skin-gift-status" id="skinGiftStatus" role="status" aria-live="polite">只换外观，停车手感一样。</p>
-          <button class="primary-button skin-gift-claim" id="claimSkinGift" type="button"><span id="claimSkinGiftLabel">关注并领取</span><b aria-hidden="true">→</b></button>
+          <button class="primary-button skin-gift-claim" id="claimSkinGift" type="button"><span id="claimSkinGiftLabel">核验并领取</span><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h18m-6-6 6 6-6 6"/></svg></button>
         </div>
       </section>
 
-      <section class="overlay skin-overlay" id="skinOverlay" aria-modal="true" role="dialog" aria-labelledby="skinTitle" aria-describedby="skinDescription" aria-hidden="true">
+      <section class="overlay skin-overlay yard-destination" id="skinOverlay" role="region" aria-labelledby="skinTitle" aria-describedby="skinDescription" aria-hidden="true">
         <div class="skin-card">
-          <button class="dialog-close" id="closeSkins" type="button" aria-label="关闭我的小车" title="返回选关"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
-          <p class="pause-kicker">给小车换件新衣服</p>
-          <h2 id="skinTitle">我的小车</h2>
+          <header class="yard-nav compact-nav">
+            <button class="page-back" id="closeSkins" type="button" aria-label="返回停车场" title="停车场"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12H5m6-6-6 6 6 6"/></svg><span>停车场</span></button>
+            <span class="nav-stat" id="skinCollection"></span>
+            <span class="follow-menu-cue" id="garageFollowCue" aria-hidden="true" hidden>点「更多」关注</span>
+          </header>
+          <div class="yard-location garage-location"><p class="pause-kicker">小轿车换装</p>
+          <h2 id="skinTitle">我的车库</h2></div>
           <p class="skin-description" id="skinDescription">点击小车即可使用。只换外观，停车手感一样。</p>
           <div class="skin-options" aria-label="小轿车皮肤">
             <article class="skin-option is-equipped" id="classicSkinCard">
-              <div class="skin-art"><span>经典款</span><img src="./assets/vehicles/mirror-car.png" alt="橙红色经典小轿车" /></div>
+              <div class="skin-art"><span>经典款</span><img data-src="./assets/vehicles/mirror-car.png" alt="橙红色经典小轿车" /></div>
               <div class="skin-info"><h3>经典橙红</h3><p>熟悉的出发伙伴</p><button class="skin-action" id="useClassicSkin" type="button" aria-pressed="true">使用中</button></div>
             </article>
             <article class="skin-option" id="pandaSkinCard">
-              <div class="skin-art panda-skin-art"><span>纪念款</span><img src="./assets/vehicles/panda-car-cream.png" alt="奶油白车身、熊猫脸车顶的小轿车" /></div>
-              <div class="skin-info"><h3>奶油熊猫</h3><p id="pandaSkinNote">关注作者，领取皮肤</p><button class="skin-action" id="usePandaSkin" type="button" aria-pressed="false">关注领取</button></div>
+              <div class="skin-art"><span>赠送款</span><img data-src="./assets/vehicles/panda-car-cream.png" alt="奶油白车身、熊猫脸车顶的小轿车" /></div>
+              <div class="skin-info"><h3>奶油熊猫</h3><p>已拥有，随时换上</p><button class="skin-action" id="usePandaSkin" type="button" aria-pressed="false">使用</button></div>
+            </article>
+            <article class="skin-option champion-skin-option" id="championSkinCard">
+              <div class="skin-art"><span>关注礼</span><img data-src="./assets/vehicles/champion-car-black-gold.webp" alt="黑色车身、金色双线和 1 号贴纸的黑金冠军小轿车" /></div>
+              <div class="skin-info"><h3>黑金冠军</h3><p id="championSkinNote">点右上角「更多」关注作者，再回来核验领取。</p><button class="skin-action" id="useChampionSkin" type="button" aria-pressed="false" disabled>核验领取</button></div>
             </article>
           </div>
+          <button id="viewGift" class="garage-gift" type="button" hidden>查看黑金冠军福利 ↗</button>
           <p class="skin-status" id="skinStatus" role="status" aria-live="polite">选择喜欢的小车，出发吧。</p>
         </div>
       </section>
@@ -260,13 +378,44 @@
           <h2 id="pauseTitle">先停一下</h2>
           <p class="pause-summary" id="pauseSummary">简单模式 · 剩余 100.0 秒</p>
           <button class="primary-button pause-continue" id="continueButton" type="button">
-            <span>继续停车</span><b>→</b>
+            <span>继续停车</span><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h18m-6-6 6 6-6 6"/></svg>
           </button>
-          <button class="pause-secondary-button" id="pauseRestartButton" type="button">
-            <span id="pauseRestartLabel">换一张场地重开</span><b>↻</b>
-          </button>
+          <div class="pause-options">
+            <button class="pause-secondary-button" id="openDrivingHelp" type="button" aria-haspopup="dialog" aria-controls="drivingHelpOverlay">看操作</button>
+            <button class="pause-secondary-button" id="pauseRestartButton" type="button">
+              <span id="pauseRestartLabel">换一张场地重开</span><b aria-hidden="true">↻</b>
+            </button>
+          </div>
           <button class="pause-exit-button" id="relearnButton" type="button" title="重置本局位置和计时，在原场地重新练习操作">从头重练操作 · 本局重置</button>
           <button class="pause-exit-button" id="pauseExitButton" type="button">选择其他关卡</button>
+        </div>
+      </section>
+
+      <section class="overlay rules-modal" id="drivingHelpOverlay" aria-modal="true" role="dialog" aria-labelledby="drivingHelpTitle" aria-describedby="drivingHelpSummary">
+        <div class="rules-modal-card">
+          <header class="rules-modal-header">
+            <h2 id="drivingHelpTitle">操作速查</h2>
+            <p id="drivingHelpSummary"></p>
+          </header>
+          <div class="rules-modal-body">
+            <div class="help-switch" role="group" aria-label="操作方式">
+              <button type="button" id="touchHelpButton" aria-controls="touchHelp" aria-pressed="true">触屏</button>
+              <button type="button" id="keyboardHelpButton" aria-controls="keyboardHelp" aria-pressed="false">键盘</button>
+            </div>
+            <dl class="driving-help-list" id="touchHelp">
+              <div><dt>转向</dt><dd>左手沿轮缘转动。想保持角度，就按住方向盘。</dd></div>
+              <div><dt>行驶</dt><dd>右手按住「前进」或「后退」，同时用左手控制方向。</dd></div>
+              <div><dt>停稳</dt><dd>松开踏板，让车滑行到停稳。</dd></div>
+            </dl>
+            <dl class="driving-help-list" id="keyboardHelp" hidden>
+              <div><dt>转向</dt><dd>按住 ← 或 → 转向，松开后方向盘回正。</dd></div>
+              <div><dt>行驶</dt><dd>按住 ↑ 前进、↓ 后退，可以同时按方向键。</dd></div>
+              <div><dt>停稳</dt><dd>松开 ↑ 或 ↓，让车滑行到停稳。</dd></div>
+            </dl>
+          </div>
+          <footer class="rules-modal-footer">
+            <button class="primary-button" id="returnToPause" type="button">返回暂停</button>
+          </footer>
         </div>
       </section>
 
@@ -291,40 +440,50 @@
           <p class="pause-kicker">今日救场机会</p>
           <h2 id="rescueTitle">教练，再给几秒！</h2>
           <p class="pause-summary" id="rescueCopy"></p>
-          <button class="primary-button" id="rescueAction" type="button">分享笔记，续时 30 秒</button>
+          <button class="primary-button" id="rescueAction" type="button">使用续时 +30 秒</button>
           <p class="rescue-status" id="rescueStatus" aria-live="polite"></p>
           <button class="pause-exit-button" id="rescueDecline" type="button">不用了，接受挑战失败</button>
         </div>
       </section>
 
-      <section class="overlay result-overlay" id="resultOverlay" aria-live="assertive" aria-modal="true" role="dialog" aria-labelledby="resultTitle">
+      <section class="overlay result-overlay" id="resultOverlay" aria-live="polite" role="region" aria-labelledby="resultTitle">
         <div class="result-card" id="resultCard">
-          <button class="dialog-close" id="resultCloseButton" type="button" aria-label="收起结算，查看停车现场" title="查看停车现场">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg>
-          </button>
+          <button class="page-back" id="resultCloseButton" type="button" aria-label="收起结算，查看停车现场" title="查看停车现场"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12H5m6-6-6 6 6 6"/></svg><span>查看现场</span></button>
           <p class="result-kicker" id="resultKicker">挑战结束</p>
           <h2 id="resultTitle">停进去了！</h2>
-          <p id="resultCopy">这把有点东西。</p>
-          <p class="result-star-rule" id="resultAdvice"></p>
+          <div class="challenge-result" id="challengeResult" hidden>
+            <span>本局挑战分</span><strong id="challengeScore">0.00 <small>分</small></strong>
+            <section class="chase-outcome" id="chaseOutcome" aria-label="追分战报" hidden>
+              <div class="chase-standing"><span id="chaseStanding"></span><button id="refreshChaseStanding" type="button" hidden>刷新排名</button></div>
+              <strong id="chaseVerdict"></strong>
+              <div class="chase-again" id="chaseAgain" hidden><span id="chaseRemaining"></span><button id="continueChase" type="button" hidden>继续追分</button></div>
+              <div class="chase-again" id="nextRankRow" hidden><span id="nextRankGap"></span><button id="chaseNext" type="button" hidden>追下一名</button></div>
+            </section>
+            <div id="scoreNoteSlot"><p id="scoreComparison"></p></div>
+            <p id="challengeRankStatus" role="status" aria-live="polite"></p>
+            <button class="leaderboard-entry" id="resultLeaderboard" type="button" aria-haspopup="dialog"><svg class="leaderboard-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 3h10v6a5 5 0 0 1-10 0V3Z" /><path d="M7 5H4v3a4 4 0 0 0 4 4m9-7h3v3a4 4 0 0 1-4 4M12 14v4m-4 3h8m-7-3h6v3H9z" /></svg><span class="leaderboard-entry-label" id="resultLeaderboardLabel">查看排行榜</span><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></button>
+          </div>
+          <div id="coachingSlot">
+            <div id="drivingNotes">
+              <p class="result-star-rule" id="resultAdvice"></p>
+            </div>
+          </div>
           <p class="contact-summary" id="contactSummary" hidden></p>
           <button class="result-foot-link contact-review-button" id="reviewContactButton" type="button" hidden>查看接触现场</button>
           <p class="result-beat" id="resultBeat" hidden></p>
           <div class="result-stars" id="resultStars" aria-label="本局评价"></div>
-          <p class="result-star-rule" id="resultStarRule">三星：零碰撞且 42 秒内</p>
-          <div class="result-stat">
-            <span>净用时</span>
-            <b id="resultTime">00.0 秒</b>
+          <div id="stampReward" class="stamp-reward" hidden>
+            <b id="rewardSeal" class="reward-seal"></b>
+            <div><strong id="rewardTitle"></strong><small id="rewardProgress"></small></div>
+            <button class="author-reward-button" id="authorRewardButton" type="button" hidden>赞赏作者</button>
+            <p class="author-reward-status" id="authorRewardStatus" role="status"></p>
           </div>
-          <div class="result-meta">
-            <span>罚时 <b id="resultPenalty">0.0</b> 秒</span>
-            <span>撞击 <b id="resultHits">0</b> 次</span>
-            <span>剐蹭 <b id="resultScrapes">0</b> 次</span>
-          </div>
-          <p class="result-record" id="resultRecord"></p>
-          <div class="challenge-result" id="challengeResult" hidden>
-            <span>本局挑战分</span><strong id="challengeScore">0.00 <small>分</small></strong>
-            <p id="challengeRankStatus" role="status" aria-live="polite"></p>
-            <button class="leaderboard-entry" id="resultLeaderboard" type="button"><svg class="leaderboard-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 3h10v6a5 5 0 0 1-10 0V3Z" /><path d="M7 5H4v3a4 4 0 0 0 4 4m9-7h3v3a4 4 0 0 1-4 4M12 14v4m-4 3h8m-7-3h6v3H9z" /></svg><span class="leaderboard-entry-label" id="resultLeaderboardLabel">查看排行榜</span><b aria-hidden="true">↗</b></button>
+          <div id="timeSlot">
+            <div id="timeNotes">
+              <p class="result-star-rule" id="resultStarRule">三星：零碰撞且 42 秒内</p>
+              <div class="result-stat"><span>净用时</span><b id="resultTime">00.0 秒</b></div>
+              <p class="result-record" id="resultRecord"></p>
+            </div>
           </div>
           <div class="next-level is-graduation" id="graduation" hidden>
             <span id="graduationKicker">三种车型 · 考核通过</span>
@@ -336,17 +495,42 @@
             <strong id="nextLevelTitle">困难模式</strong>
             <small id="nextLevelCopy">60 秒 · 路障变多</small>
             <button class="primary-button next-level-button" id="nextDifficultyButton" type="button">
-              <span>直接挑战</span><b>→</b>
+              <span>直接挑战</span><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h18m-6-6 6 6-6 6"/></svg>
             </button>
           </div>
           <button class="primary-button" id="restartButton" type="button">
-            <span id="restartButtonLabel">再停一次</span><b>↻</b>
+            <span id="restartButtonLabel">再停一次</span><b aria-hidden="true">↻</b>
           </button>
-          <button class="share-action" id="shareXhsButton" type="button">
-            <b id="shareXhsLabel">分享战绩</b>
+          <button class="pause-secondary-button result-rescue" id="resultRescueButton" type="button" hidden>使用今日续时，返回现场</button>
+          <div class="result-comment" id="resultComment" hidden>
+            <button id="shareCommentButton" type="button" aria-describedby="shareCommentStatus">分享到评论区</button>
+            <small id="shareCommentStatus" role="status">将离开游戏并打开评论区</small>
+          </div>
+          <button class="result-gift-card" id="resultSkinGift" type="button" aria-haspopup="dialog" aria-controls="skinGiftOverlay" hidden>
+            <span class="result-gift-car" aria-hidden="true"></span>
+            <strong>关注作者，领黑金冠军</strong>
+            <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
           </button>
-          <p class="rescue-status share-status" id="shareStatus" role="status" aria-live="polite" hidden></p>
-          <button class="pause-secondary-button result-rescue" id="resultRescueButton" type="button" hidden>分享笔记，返回现场</button>
+          <div id="featuredShareSlot"></div>
+          <details class="run-details" id="runDetails">
+            <summary>本局明细</summary>
+            <p id="chaseBenchmark" hidden></p>
+            <p id="resultCopy"></p>
+            <div id="detailScore"></div><div id="detailCoaching"></div><div id="detailTime"></div>
+            <div class="result-meta">
+            <span>罚时 <b id="resultPenalty">0.0</b> 秒</span>
+            <span>撞击 <b id="resultHits">0</b> 次</span>
+            <span>剐蹭 <b id="resultScrapes">0</b> 次</span>
+            </div>
+          </details>
+          <div id="normalShareSlot">
+            <div class="result-share" id="resultShare">
+              <button class="share-action" id="shareXhsButton" type="button">
+                <b id="shareXhsLabel">分享战绩</b>
+              </button>
+              <p class="rescue-status share-status" id="shareStatus" role="status" hidden></p>
+            </div>
+          </div>
           <div class="result-foot">
             <button class="result-foot-link" id="hellNewMapButton" type="button" hidden>换一张新场地</button>
             <button class="result-foot-link" id="changeDifficultyButton" type="button">返回关卡选择</button>
@@ -354,86 +538,147 @@
         </div>
       </section>
 
-      <section class="overlay challenge-rules-overlay" id="challengeRulesOverlay" role="dialog" aria-modal="true" aria-labelledby="challengeRulesTitle" aria-hidden="true">
-        <div class="rules-card">
-          <button class="dialog-close" id="closeChallengeRules" type="button" aria-label="关闭玩法与计分">×</button>
-          <p class="pause-kicker" id="parkingRulesKicker">停车挑战</p>
-          <h2 id="challengeRulesTitle">玩法与计分</h2>
-          <p class="rules-context" id="challengeRulesContext"></p>
-          <div class="rules-body" id="challengeRulesContent" tabindex="0" role="region" aria-label="玩法与计分详情">
-            <div id="courseRulesPanel" hidden>
-              <section class="rules-section">
-                <h3>本关任务</h3>
-                <p id="courseRulesMission"></p>
-              </section>
-              <section class="rules-section">
-                <h3>停车要求与三星目标</h3>
-                <p class="course-rules-text" id="setupRule"></p>
-              </section>
-            </div>
-            <div id="challengeRulesPanel">
-            <section class="rules-section">
-              <h3>怎么停</h3>
-              <p id="challengeParkingRule"></p>
-              <p class="rules-muted">左手转向，右手按住前进 / 后退。</p>
+      <section class="overlay rules-modal" id="courseRulesOverlay" role="dialog" aria-modal="true" aria-labelledby="courseRulesTitle" aria-describedby="courseRulesContext" aria-hidden="true">
+        <div class="rules-modal-card">
+          <header class="rules-modal-header">
+            <h2 id="courseRulesTitle">停车规则</h2>
+            <button class="dialog-close" id="closeCourseRules" type="button" aria-label="关闭停车规则">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+            <p id="courseRulesContext"></p>
+          </header>
+          <div class="rules-modal-body" id="courseRulesContent" tabindex="0" role="region" aria-label="本关停车规则">
+            <section>
+              <h3>本关任务</h3>
+              <p id="courseRulesMission"></p>
             </section>
-            <section class="rules-section">
-              <h3>怎么得分</h3>
-              <div class="rules-caps" aria-label="各难度分数上限">
-                <div><span>简单</span><strong>60 <small>分</small></strong></div>
-                <div><span>困难</span><strong>80 <small>分</small></strong></div>
-                <div><span>地狱</span><strong>100 <small>分</small></strong></div>
+            <section>
+              <h3>停车判定</h3>
+              <div id="coursePoseSlot">
+                <figure class="parking-example" id="parkingExample">
+                  <div class="parking-example-lot" aria-hidden="true">
+                    <div class="parking-example-bay" id="exampleBay"><img id="exampleCar" alt=""><b>➜</b></div>
+                  </div>
+                  <figcaption><strong>停好时的样子</strong><span id="exampleHeading"></span></figcaption>
+                </figure>
               </div>
-              <p>越快、越少碰撞，得分越高。</p>
-              <p class="rules-context" id="challengeHardcoreRule" hidden>碰撞或剐蹭立即失败，不可续时。</p>
-              <dl class="rules-deductions" id="challengeDeductions">
-                <div><dt>用时</dt><dd>按耗时比例扣分，最多扣 20 分</dd></div>
-                <div><dt>撞击</dt><dd>每次扣 5 分，另罚 <span id="rulesImpactPenalty">1</span> 秒</dd></div>
-                <div><dt>剐蹭</dt><dd>每次扣 2 分</dd></div>
+              <p id="courseRulesParking"></p>
+              <p id="courseRulesExit" hidden></p>
+              <dl class="rules-modal-metrics">
+                <div><dt>朝向误差</dt><dd id="courseRulesAngle"></dd></div>
+                <div><dt>连续停稳</dt><dd id="courseRulesHold"></dd></div>
               </dl>
+              <p class="rules-modal-note" id="courseRulesPenalty"></p>
             </section>
-            <section class="rules-section">
-              <h3>怎么上榜</h3>
-              <p>通关且未续时，自动上榜。按车型分别排名，保留最高分。</p>
+            <section class="rules-modal-highlight course-rules-stars">
+              <h3><span aria-hidden="true">★★★</span> 三星条件</h3>
+              <p><strong id="courseRulesStarTime"></strong>通关，零撞击、零剐蹭。</p>
             </section>
-            </div>
+            <p class="rules-modal-note course-rules-keys">键盘 · ← → 转向 · ↑ 前进 · ↓ 后退 · Esc 暂停</p>
           </div>
-          <button class="primary-button rules-return" id="challengeRulesReturn" type="button">知道了，返回挑战</button>
+          <footer class="rules-modal-footer">
+            <button class="primary-button" id="courseRulesDone" type="button">知道了</button>
+          </footer>
         </div>
       </section>
 
-      <section class="overlay leaderboard-overlay" id="leaderboardOverlay" aria-modal="true" role="dialog" aria-labelledby="leaderboardTitle" aria-hidden="true">
+      <section class="overlay rules-modal" id="challengeRulesOverlay" role="dialog" aria-modal="true" aria-labelledby="challengeRulesTitle" aria-describedby="challengeRulesContext" aria-hidden="true">
+        <div class="rules-modal-card">
+          <header class="rules-modal-header">
+            <h2 id="challengeRulesTitle">玩法与计分</h2>
+            <button class="dialog-close" id="closeChallengeRules" type="button" aria-label="关闭玩法与计分">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+            <p id="challengeRulesContext"></p>
+          </header>
+          <div class="rules-modal-body" id="challengeRulesContent" tabindex="0" role="region" aria-label="玩法与计分详情">
+            <section>
+              <h3>停车要求</h3>
+              <div id="challengePoseSlot"></div>
+              <p id="challengeParkingRule"></p>
+              <dl class="rules-modal-metrics">
+                <div><dt>朝向误差</dt><dd id="challengeRulesAngle"></dd></div>
+                <div><dt>连续停稳</dt><dd id="challengeRulesHold"></dd></div>
+              </dl>
+              <p class="challenge-rules-warning" id="challengeHardcoreRule" hidden>碰撞或剐蹭立即失败。</p>
+              <p class="rules-modal-note">左手转向，右手按住前进 / 后退。</p>
+            </section>
+            <section>
+              <h3>扣分规则</h3>
+              <p class="rules-modal-note">分数上限</p>
+              <dl class="rules-modal-metrics challenge-rules-caps" aria-label="各难度分数上限">
+                <div><dt>简单</dt><dd>60 分</dd></div>
+                <div><dt>困难</dt><dd>80 分</dd></div>
+                <div><dt>地狱</dt><dd>100 分</dd></div>
+              </dl>
+              <dl class="rules-deductions">
+                <div><dt>用时</dt><dd>按耗时比例扣分，最多扣 20 分</dd></div>
+                <div id="challengeImpactDeduction"><dt>撞击</dt><dd>每次扣 5 分，另罚 <span id="rulesImpactPenalty">1</span> 秒</dd></div>
+                <div id="challengeScrapeDeduction"><dt>剐蹭</dt><dd>每次扣 2 分</dd></div>
+              </dl>
+            </section>
+            <section class="rules-modal-highlight">
+              <h3>上榜规则</h3>
+              <p>挑战通关后才计分。每种车型六项挑战各取最高分，三种车型的得分合计为综合榜成绩。</p>
+              <p class="rules-modal-note">挑战不可续时。</p>
+            </section>
+          </div>
+          <footer class="rules-modal-footer">
+            <button class="primary-button" id="challengeRulesReturn" type="button">知道了</button>
+          </footer>
+        </div>
+      </section>
+
+      <section class="overlay leaderboard-overlay" id="leaderboardOverlay" role="dialog" aria-modal="true" aria-labelledby="leaderboardTitle" aria-hidden="true" inert>
         <div class="leaderboard-card">
-          <button class="dialog-close" id="closeLeaderboard" type="button" aria-label="关闭排行榜">×</button>
-          <p class="pause-kicker">停得漂亮，榜上见</p>
-          <h2 id="leaderboardTitle">停车排行榜</h2>
-          <div class="rank-picker rank-views" id="rankViews" role="group" aria-label="查看榜单或个人纪录">
-            <button type="button" data-rank-view="public" aria-pressed="true">排行榜</button>
-            <button type="button" data-rank-view="personal" aria-pressed="false">个人纪录</button>
+          <header class="leaderboard-header">
+            <button class="dialog-close" id="closeLeaderboard" type="button" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+            <h2 id="leaderboardTitle">停车排行榜</h2>
+            <p class="rank-preview-label" hidden></p>
+          </header>
+          <div class="rank-filters">
+            <div class="rank-picker" id="rankViews" role="group" aria-label="查看榜单或个人纪录">
+              <button type="button" data-rank-view="public" aria-pressed="true">排行榜</button>
+              <button type="button" data-rank-view="personal" aria-pressed="false">个人纪录</button>
+            </div>
+            <div class="rank-picker" id="rankVehicles" role="group" aria-label="排行榜车型">
+              <button type="button" data-rank-vehicle="overall" aria-pressed="false">综合榜</button>
+              <button type="button" data-rank-vehicle="car" aria-pressed="true">小轿车</button>
+              <button type="button" data-rank-vehicle="van" aria-pressed="false">小货车</button>
+              <button type="button" data-rank-vehicle="truck" aria-pressed="false">大卡车</button>
+            </div>
+            <div class="rank-picker rank-periods" id="rankPeriods" role="group" aria-label="榜单周期">
+              <button type="button" data-rank-period="all" aria-pressed="true">总榜</button>
+              <button type="button" data-rank-period="month" aria-pressed="false">月榜</button>
+              <button type="button" data-rank-period="week" aria-pressed="false">周榜</button>
+              <button type="button" data-rank-period="day" aria-pressed="false">日榜</button>
+            </div>
           </div>
-          <div class="rank-picker" id="rankVehicles" role="group" aria-label="排行榜车型">
-            <button type="button" data-rank-vehicle="overall" aria-pressed="false">综合榜</button>
-            <button type="button" data-rank-vehicle="car" aria-pressed="true">小轿车</button>
-            <button type="button" data-rank-vehicle="van" aria-pressed="false">小货车</button>
-            <button type="button" data-rank-vehicle="truck" aria-pressed="false">大卡车</button>
+          <ol class="rank-podium" id="rankPodium" role="list" aria-label="前三名" hidden></ol>
+          <div class="rank-scroll" id="rankScroll" role="region" aria-label="榜单与挑战纪录" tabindex="0">
+            <div class="rank-toolbar">
+              <p class="rank-status" id="rankStatus" role="status" aria-live="polite"></p>
+              <button class="rank-details-toggle" id="rankDetailsToggle" type="button" aria-expanded="false" aria-controls="rankDetails">计分与挑战</button>
+            </div>
+            <div id="rankDetails" hidden>
+              <p class="rank-course-progress" id="rankCourseProgress" hidden></p>
+              <div class="rank-goal">
+                <div><strong id="rankGoalTitle"></strong><small id="rankGoalCourse"></small></div>
+                <button type="button" id="playRankGoal">去挑战 →</button>
+              </div>
+              <p class="rank-overall-rule" id="rankOverallRule" hidden>三种车型的六项最高分合计 · 满分 1440 分</p>
+              <div class="rank-breakdown" id="rankBreakdown" aria-label="我的三种车型最高分" hidden></div>
+              <p class="challenge-score-rule" id="rankRule"></p>
+            </div>
+            <div class="record-board" id="rankPersonalPanel" hidden>
+              <div class="record-grid" id="recordGrid" role="grid" aria-label="当前车型全科成绩"></div>
+            </div>
+            <ol class="rank-list" id="rankList" role="list" aria-label="排行榜成绩"></ol>
           </div>
-          <div class="rank-picker rank-periods" id="rankPeriods" role="group" aria-label="榜单周期">
-            <button type="button" data-rank-period="all" aria-pressed="true">总榜</button>
-            <button type="button" data-rank-period="month" aria-pressed="false">月榜</button>
-            <button type="button" data-rank-period="week" aria-pressed="false">周榜</button>
-            <button type="button" data-rank-period="day" aria-pressed="false">日榜</button>
-          </div>
-          <p class="rank-overall-rule" id="rankOverallRule" hidden>三种车历史最高分相加 · 满分 300 分</p>
-          <p class="rank-mine" id="rankMine">通关挑战，留下你的成绩</p>
-          <div class="rank-breakdown" id="rankBreakdown" aria-label="我的三种车型最高分" hidden></div>
-          <p class="rank-status" id="rankStatus" role="status" aria-live="polite"></p>
-          <div class="record-board" id="rankPersonalPanel" hidden>
-            <div class="record-grid" id="recordGrid" role="grid" aria-label="当前车型全科成绩"></div>
-          </div>
-          <ol class="rank-list" id="rankList" aria-label="排行榜成绩"></ol>
-          <button class="pause-secondary-button" id="rankMore" type="button" hidden>查看更多</button>
-          <button class="pause-secondary-button" id="rankRefresh" type="button">刷新榜单</button>
-          <p class="challenge-score-rule" id="rankRule">分数越高排名越前，同分先达成者优先。每个车型独立排名，展示前 100 名。周期按北京时间更新。</p>
+          <footer class="rank-footer">
+            <p class="rank-mine" id="rankMine">通关挑战，留下你的成绩</p>
+            <button class="primary-button rank-refresh" id="rankRefresh" type="button">刷新榜单</button>
+          </footer>
         </div>
       </section>
 
@@ -447,7 +692,7 @@
         </div>
       </section>
     </main>
-    <script src="./challenges.js?v=skins-1.3.0"></script>
-    <script src="./app.js?v=skins-1.3.0"></script>
+    <script src="./challenges.js?v=1.4.13" defer></script>
+    <script src="./app.js?v=1.4.13" defer></script>
   </body>
 </html>

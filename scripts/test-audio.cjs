@@ -28,7 +28,7 @@ function setup(state = 'suspended', muted = false) {
       close() { ctx.closed = true; ctx.state = 'closed'; return Promise.resolve(); },
       createOscillator: () => node('osc'), createGain: () => node('gain'),
       createBiquadFilter: () => node('filter'),
-      createBuffer: (channels, length, rate) => ({ channels, length, rate }),
+      createBuffer: (channels, length, rate) => ({ channels, length, rate, getChannelData: () => new Float32Array(length) }),
       createBufferSource: () => node('buffer') });
     contexts.push(ctx);
   };
@@ -69,6 +69,63 @@ async function run() {
   reverse.dispatch('window', 'keydown', { key: 'ArrowDown' });
   reverse.updatePlaying(1 / 60);
   assert.equal(reverse.nodes.filter(n => n.kind === 'osc').length, 2, 'reverse pedal, keyboard and driving add no beeps');
+
+  const cues = setup('running');
+  cues.markIntroSeen();
+  Object.assign(cues.game, { journey: 'free', vehicle: 'car', difficulty: 'hell' });
+  cues.resetGame(true);
+  cues.initAudio();
+  const { game, input } = cues;
+  const layout = game.layout;
+  Object.assign(layout, { parkedCars: [], obstacles: [], bounds: { left: -10000, right: 10000, top: -10000, bottom: 10000 } });
+  const noiseCount = () => cues.nodes.filter(n => n.kind === 'buffer' && n.buffer.length > 1).length;
+  const frames = n => { for (let i = 0; i < n; i++) cues.updatePlaying(1 / 60); };
+  for (const direction of [1, -1]) {
+    const limit = cues.vehicles.car[direction > 0 ? 'forward' : 'reverse'] * layout.scale;
+    Object.assign(game.car, { x: 0, y: 0, angle: 0, speed: direction * limit * .65 });
+    Object.assign(input, { brake: direction > 0, gas: direction < 0 });
+    const before = noiseCount();
+    frames(1);
+    assert.equal(noiseCount(), before, 'low-speed braking stays quiet');
+    game.car.speed = direction * limit;
+    frames(3);
+    assert.equal(noiseCount(), before + 1, 'one friction sound per hard brake in either direction');
+    input.brake = input.gas = false;
+    frames(24);
+  }
+  game.car.speed = 0;
+  function placeInBay() {
+    Object.assign(game.car, { x: layout.target.cx, y: layout.target.cy, angle: layout.target.angle });
+    game.lastParkingOverlap = game.reverseEntered = true;
+  }
+  const noteCount = () => cues.nodes.filter(n => n.kind === 'osc').length;
+  const notesBefore = noteCount();
+  placeInBay();
+  frames(1);
+  assert.equal(noteCount(), notesBefore, 'hell ring is still below its display threshold');
+  frames(6);
+  assert.equal(noteCount(), notesBefore + 1, 'one soft note as the ring appears');
+  game.car.x = 0;
+  frames(1);
+  placeInBay();
+  frames(4);
+  assert.equal(noteCount(), notesBefore + 1, 'brief instability does not chatter');
+  game.car.x = 0;
+  frames(24);
+  placeInBay();
+  frames(4);
+  assert.equal(noteCount(), notesBefore + 2, 'an independent parking attempt gets its cue');
+  cues.dispatch('#soundToggle', 'click');
+  game.car.x = 0;
+  frames(24);
+  placeInBay();
+  frames(4);
+  assert.equal(noteCount(), notesBefore + 2, 'muted ring stays silent');
+  const beforeMutedBrake = noiseCount();
+  Object.assign(game.car, { x: 0, y: 0, speed: cues.vehicles.car.forward * layout.scale });
+  input.brake = true;
+  frames(4);
+  assert.equal(noiseCount(), beforeMutedBrake, 'muted hard brake stays silent');
 
   for (const state of ['suspended', 'interrupted']) {
     const t = setup(state);

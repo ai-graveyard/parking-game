@@ -18,11 +18,37 @@ for(const [first,second,expected] of [['ArrowLeft','ArrowRight',1],['ArrowRight'
  assert.equal(t.input.steerTarget,0,'pause clears held-key ownership');
 }
 console.log('PASS player review: alternating steering keys preserve the held direction and clear on pause');
+{
+ const drive = harness();
+ drive.markIntroSeen();
+ drive.applyLevel(2);
+ drive.resetGame(true);
+ const label = drive.elements.get('#pedalMotion');
+ for (const [speed, gas, brake, expected, braking] of [
+   [24, false, false, '正在前进', false],
+   [24, false, true, '向前减速', true],
+   [-24, false, true, '正在倒车', false],
+   [-24, true, false, '向后减速', true],
+   [-24, true, true, '正在倒车', false],
+   [0, false, false, '已停稳', false],
+ ]) {
+   drive.game.car.speed = speed * drive.game.layout.scale;
+   Object.assign(drive.input, { gas, brake });
+   drive.update(0, 0);
+   assert.equal(label.textContent, expected);
+   assert.equal(label.classList.contains('is-braking'), braking);
+ }
+}
+console.log('PASS pedal motion: travel direction, opposite pedal, coasting, both pedals and standstill');
 for(const id of [1,3,6,7,12]){
- t.applyLevel(id);t.resetGame(false);const copy=t.elements.get('#setupRule').textContent;
- assert(copy.includes(String(t.levels[id-1].starTime)+' 秒内'));assert.match(copy,/零撞击、零剐蹭/);
- assert.match(copy,/车头应朝/);assert.match(copy,/罚 2 秒/);
- if(id===12)assert.match(copy,/先倒入黄框.*绿色出口/);
+ t.applyLevel(id);t.resetGame(false);
+ assert.equal(t.elements.get('#courseRulesStarTime').textContent,t.levels[id-1].starTime+' 秒内');
+ assert.match(t.elements.get('#courseRulesParking').textContent,/车尾先倒入.*整车进黄框.*车头应朝/);
+ assert.equal(t.elements.get('#courseRulesAngle').textContent,'小于 10°');
+ assert.equal(t.elements.get('#courseRulesHold').textContent,'0.65 秒');
+ assert.match(t.elements.get('#courseRulesPenalty').textContent,/罚 2 秒/);
+ assert.equal(t.elements.get('#courseRulesExit').hidden,id!==6 && id!==12);
+ if(id===6 || id===12)assert.match(t.elements.get('#courseRulesExit').textContent,/绿色出口.*车头应朝右方.*停稳/);
 }
 console.log('PASS player review: pre-start rules follow the selected mission and disclose stars, heading and penalties');
 t.applyLevel(1);t.resetGame(true);t.game.elapsed=15;const map=t.game.map;
@@ -63,7 +89,9 @@ assert.match(advice({inside:true}),/0.65 秒停稳/);
 assert.match(advice({hits:1}),/障碍前/);
 assert.match(advice({stage:'exit'}),/绿色出口/);
 assert.match(advice({success:true,hits:1}),/零撞击、零剐蹭/);
-assert.match(advice({success:true,elapsed:60}),/42 秒内/);
+assert.match(advice({success:true,elapsed:60}),/再快 18\.0 秒/);
+assert.match(advice({success:true,scrapes:1}),/用时已达标。.*剐蹭 1 次/);
+assert.match(advice({success:true,hits:1,scrapes:1,elapsed:45.2}),/撞击 1 次、剐蹭 1 次.*缩短 3\.2 秒/);
 assert.match(advice({success:true}),/已达三星/);
 console.log('PASS player review: next-attempt advice explains checkpoint, heading, entry, alignment, stopping, contact and star goals');
 assert.match(html,/id="timerBox" role="timer" aria-live="off"/);

@@ -5,24 +5,23 @@ const hintKey = 'parking-game.skin-hint.v1';
 const watchdog = setTimeout(() => { console.error('Skin tests stalled on an unresolved callback'); process.exit(1); }, 10000);
 function fixture({ status = 0, initial = {}, version = 9510000, holdQuery = false, storageError = false, holdHintRead = false } = {}) {
   const native = { ...initial }, calls = [], queries = [], hintReads = [];
-  let pending;
   const api = {
     getStorage: o => storageError ? o.fail(new Error('storage')) : holdHintRead && o.key === hintKey ? hintReads.push(o) : o.success({ data: native[o.key] || null }),
-    setStorage: o => { if (storageError) o.fail(new Error('storage')); else { native[o.key] = o.data; o.success({}); } },
+    setStorage: o => { if (storageError) o.fail(new Error('storage')); else { native[o.key] = o.data; o.success({errMsg:"setStorage:ok"}); } },
     getFollowStatus: o => { calls.push('query'); if (holdQuery) queries.push(o); else o.success({ follow_status: status }); },
-    followAuthor: o => { calls.push('follow'); pending = o; },
+    followAuthor: () => { calls.push('follow'); throw Error('unexpected follow dialog'); },
   };
   const t = harness({}, '', 'https:', null, { xhs: { launchOptions: { miniToolEnv: { buildVersion: version } }, miniTool: api } });
-  t.dismissSkinGift(); // This suite exercises the manual collection; entry gifts have their own suite.
   t.elements.get('#startOverlay').classList.add('is-visible');
-  return { ...t, native, calls, queries, hintReads, api, get pending() { return pending; }, setStatus: value => { status = value; } };
+  return { ...t, native, calls, queries, hintReads, api, setStatus: value => { status = value; } };
 }
 (async () => {
   const t = fixture(); await t.initializeStorage();
+  t.dismissSkinGift();
   t.resetGame(false);
-  assert.equal(t.elements.get('#skinFirstHint').hidden, false, 'first visit explains that the car can be tapped');
+  assert.equal(t.elements.get('#garageGiftHint').hidden, false, 'first visit shows the garage gift');
   t.game.state = 'playing'; await t.openSkins();
-  assert.equal(t.elements.get('#skinFirstHint').hidden, false, 'a blocked open does not dismiss the hint');
+  assert.equal(t.elements.get('#garageGiftHint').hidden, false, 'a blocked open preserves the garage gift');
   t.game.state = 'ready';
   assert.equal(t.calls.length, 0, 'courses do not query or require following');
   await t.openSkins(); assert.equal(t.calls.length, 1);
@@ -32,25 +31,24 @@ function fixture({ status = 0, initial = {}, version = 9510000, holdQuery = fals
   t.closeSkins();
   assert.equal(t.elements.get('#skinFirstHint').hidden, true, 'closing the collection does not restore the hint');
   await t.openSkins();
-  assert.equal(t.elements.get('#usePandaSkin').textContent, '关注领取');
+  assert.equal(t.elements.get('#useChampionSkin').textContent, '核验领取');
+  assert.equal(t.elements.get('#skinCollection').textContent, '已收集 2 / 3 款');
+  t.dispatch('#pandaSkinCard', 'click');
+  assert.equal(t.playerVehicleArt(), 'carPanda', 'panda is free to equip');
+  await t.openSkins();
   const neighbors = JSON.stringify(t.game.layout.parkedCars);
   const car = JSON.stringify(t.game.car), vehicle = JSON.stringify(t.vehicles.car);
-  const claim = t.claimPandaSkin(); await t.claimPandaSkin();
-  assert.equal(t.calls.filter(x => x === 'follow').length, 1, 'duplicate clicks open one native flow');
-  assert.equal(t.getSkins().pandaUnlocked, false, 'opening a follow dialog grants nothing');
-  t.pending.fail({ errCode: 20002 }); await claim;
-  assert(t.elements.get('#skinOverlay').classList.contains('is-visible'), 'cancel keeps the collection open');
-  assert.equal(t.getSkins().pandaUnlocked, false, 'cancel never grants a skin');
-  assert.match(t.elements.get('#skinStatus').textContent, /取消/);
-  const fail = t.claimPandaSkin(); t.pending.success({ follow_status: -1 }); await fail;
-  assert(t.elements.get('#skinOverlay').classList.contains('is-visible'), 'failed claims keep the collection open');
-  assert.equal(t.getSkins().pandaUnlocked, false, 'resolved -1 never grants');
-  t.setStatus(0); await t.refreshFollowStatus(true);
-  const success = t.claimPandaSkin(); t.pending.success({ follow_status: 1 }); await success;
+  await t.claimChampionSkin();
+  assert(!t.getSkins().championUnlocked);
+  assert.match(t.elements.get('#skinStatus').textContent, /更多/);
+  t.setStatus(-1); await t.claimChampionSkin();
+  assert(!t.getSkins().championUnlocked);
+  t.setStatus(1); await t.claimChampionSkin();
+  assert(!t.calls.includes('follow'));
   assert(!t.elements.get('#skinOverlay').classList.contains('is-visible'), 'successful claim closes the collection');
   assert(t.elements.get('#startOverlay').classList.contains('is-visible'), 'successful claim returns to setup');
-  assert.equal(t.getSkins().selected, 'panda'); assert.equal(t.playerVehicleArt(), 'carPanda');
-  assert.deepEqual(JSON.parse(t.native[key]), { pandaUnlocked: true, selected: 'panda' });
+  assert.equal(t.getSkins().selected, 'champion'); assert.equal(t.playerVehicleArt(), 'carChampion');
+  assert.deepEqual(JSON.parse(t.native[key]), { championUnlocked: true, selected: 'champion' });
   assert.equal(JSON.stringify(t.game.layout.parkedCars), neighbors, 'neighbor appearances do not change');
   assert.equal(JSON.stringify(t.game.car), car, 'equipping does not reset pose or physics');
   assert.equal(JSON.stringify(t.vehicles.car), vehicle, 'vehicle geometry and control values stay fixed');
@@ -60,12 +58,12 @@ function fixture({ status = 0, initial = {}, version = 9510000, holdQuery = fals
   assert.equal(t.playerVehicleArt(), 'car');
   const reload = fixture({ initial: t.native, version: 9500000 }); await reload.initializeStorage();
   assert.equal(reload.elements.get('#skinFirstHint').hidden, true, 'native reload keeps the first hint dismissed');
-  assert.equal(reload.getSkins().pandaUnlocked, true, 'ownership survives reload and older SDK');
+  assert.equal(reload.getSkins().championUnlocked, true, 'ownership survives reload and older SDK');
   assert.equal(reload.getSkins().selected, 'classic', 'switching back survives reload');
-  reload.equipSkin('panda'); await reload.persistGrowth();
-  assert.equal(reload.playerVehicleArt(), 'carPanda', 'owned skins can be equipped without follow API');
+  reload.equipSkin('champion'); await reload.persistGrowth();
+  assert.equal(reload.playerVehicleArt(), 'carChampion', 'owned skins can be equipped without follow API');
   const equippedReload = fixture({ initial: reload.native }); await equippedReload.initializeStorage();
-  assert.equal(equippedReload.playerVehicleArt(), 'carPanda', 'selected panda survives reload');
+  assert.equal(equippedReload.playerVehicleArt(), 'carChampion', 'selected champion survives reload');
   await equippedReload.openSkins();
   equippedReload.dispatch('#classicSkinCard', 'click');
   assert.equal(equippedReload.getSkins().selected, 'classic', 'clicking the car card equips it');
@@ -79,26 +77,24 @@ function fixture({ status = 0, initial = {}, version = 9510000, holdQuery = fals
   assert.equal(equippedReload.getSkins().selected, 'panda');
   assert(!equippedReload.elements.get('#skinOverlay').classList.contains('is-visible'), 'owned panda switches and closes immediately');
   for (const status of [1, 2]) {
-    const followed = fixture({ status }); await followed.initializeStorage(); await followed.openSkins(); await followed.claimPandaSkin();
-    assert.equal(followed.getSkins().selected, 'panda'); assert(!followed.calls.includes('follow'), 'followers / author claim directly');
+    const followed = fixture({ status }); await followed.initializeStorage(); followed.dismissSkinGift(); await followed.openSkins(); await followed.claimChampionSkin();
+    assert.equal(followed.getSkins().selected, 'champion'); assert(!followed.calls.includes('follow'), 'followers / author claim directly');
   }
   const delayed = fixture({ holdQuery: true }); await delayed.initializeStorage();
-  const opening = delayed.openSkins(); await delayed.claimPandaSkin();
+  delayed.dismissSkinGift();
+  const opening = delayed.openSkins(); await delayed.claimChampionSkin();
   assert(!delayed.calls.includes('follow'), 'query in progress blocks follow calls');
   delayed.queries[0].success({ follow_status: -1 }); await opening;
-  assert.equal(delayed.elements.get('#usePandaSkin').textContent, '重新确认');
-  const retry = delayed.claimPandaSkin(); delayed.queries[1].success({ follow_status: 1 }); await retry;
-  await delayed.claimPandaSkin(); assert(delayed.getSkins().pandaUnlocked);
-  const rate = fixture(); await rate.initializeStorage(); await rate.openSkins();
-  const limited = rate.claimPandaSkin(); rate.pending.fail({ errCode: 15404 }); await limited;
-  assert.match(rate.elements.get('#skinStatus').textContent, /明天/); assert(!rate.getSkins().pandaUnlocked);
-  const old = fixture({ version: 9500000 }); await old.initializeStorage(); await old.openSkins(); await old.claimPandaSkin();
-  assert.equal(old.calls.length, 0); assert(old.elements.get('#usePandaSkin').disabled);
-  const malformed = fixture({ initial: { [key]: JSON.stringify({ selected: 'panda', pandaUnlocked: false }) } });
-  await malformed.initializeStorage(); malformed.equipSkin('panda'); assert.equal(malformed.playerVehicleArt(), 'car');
+  assert.equal(delayed.elements.get('#useChampionSkin').textContent, '重新确认');
+  const retry = delayed.claimChampionSkin(); delayed.queries[1].success({ follow_status: 1 }); await retry;
+  assert(delayed.getSkins().championUnlocked);
+  const old = fixture({ version: 9500000 }); await old.initializeStorage(); await old.openSkins(); await old.claimChampionSkin();
+  assert.equal(old.calls.length, 0); assert(old.elements.get('#useChampionSkin').disabled);
+  const malformed = fixture({ initial: { [key]: JSON.stringify({ selected: 'champion', championUnlocked: false }) } });
+  await malformed.initializeStorage(); malformed.equipSkin('champion'); assert.equal(malformed.playerVehicleArt(), 'car');
   const broken = fixture({ storageError: true }); await broken.initializeStorage(); await broken.openSkins();
-  const sessionClaim = broken.claimPandaSkin(); broken.pending.success({ follow_status: 1 }); await sessionClaim;
-  assert.equal(broken.playerVehicleArt(), 'carPanda'); assert.equal(broken.native[key], undefined, 'failed storage never pretends to write');
+  broken.setStatus(1); await broken.claimChampionSkin();
+  assert.equal(broken.playerVehicleArt(), 'carChampion'); assert.equal(broken.native[key], undefined, 'failed storage never pretends to write');
   const early = fixture({ holdHintRead: true, initial: { [key]: JSON.stringify({ pandaUnlocked: true, selected: 'panda' }), [hintKey]: 'false' } });
   const initializing = early.initializeStorage();
   for (let tick = 0; tick < 100 && !early.hintReads.length; tick++) await Promise.resolve();
@@ -115,6 +111,6 @@ function fixture({ status = 0, initial = {}, version = 9510000, holdQuery = fals
   const browserReload = harness(browser.data); await browserReload.initializeStorage();
   assert.equal(browserReload.elements.get('#skinFirstHint').hidden, true);
   console.log('PASS first skin hint: first visit, blocked tap, dismiss on open, native/browser reload and early tap during native read');
-  console.log('PASS direct skin selection: whole-card click, current skin, owned panda, claim success auto-return and cancel/failure stay open');
-  console.log('PASS skins: verified claim, cancel/failure/rate limit/query retry, duplicate clicks, follower/author, native reload, older clients, invalid save, storage failure, unchanged neighbors and driving geometry');
+  console.log('PASS direct skin selection: whole-card click, current skin, owned panda, claim success auto-return and unverified claims stay open');
+  console.log('PASS skins: verified claim, manual verification/query retry, duplicate clicks, follower/author, native reload, older clients, invalid save, storage failure, unchanged neighbors and driving geometry');
 })().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => clearTimeout(watchdog));

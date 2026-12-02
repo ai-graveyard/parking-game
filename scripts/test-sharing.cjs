@@ -49,13 +49,12 @@ for(const [width,height] of [[320,568],[375,667],[360,800],[390,844],[412,915],[
    assert(!texts.some(args=>args.length>3&&args[0]!=='考核不通过'),'card text uses fitted font sizes instead of horizontal squeezing');
    if(success){scales.length=0;t.draw();assert(scales.some(s=>Math.abs(s[0]-1.18)<1e-10),'live success camera is preserved');}
   }
-  draws.length=0;t.buildRescueImage();checkFit(exportedField(draws,canvas),[36,158,648,420]);
   t.game.car.destroyed=true;t.game.failureFx={age:6,impacted:true};
   t.game.car.x=t.game.layout.bounds.right;t.game.car.y=t.game.layout.bounds.bottom;
   const capture=t.shareSceneFrame(664,596),footprint=t.assessmentFootprint();
   assert(capture.right>=t.game.car.x+footprint.extentX/2&&capture.bottom>=t.game.car.y+footprint.extentY/2,'a flattened vehicle at the boundary also remains fully visible');
   const cards=Array.from(t.elements.values()).filter(el=>el.width===720&&el.height===960);
-  assert(cards.length>=3,'success, failure and rescue stay 720x960');
+  assert(cards.length>=2,'success and failure stay 720x960');
   draws.length=0;assert.equal(t.blitPlayfield(ctx,0,0,0,100),false);assert.equal(draws.length,0);
  }
 }

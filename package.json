@@ -1,6 +1,6 @@
 {
   "name": "parking-game",
-  "version": "1.3.0",
+  "version": "1.4.13",
   "private": true,
   "description": "12 关停车课程（4 章 × 3 关）、随机停车挑战",
   "scripts": {
@@ -10,7 +10,7 @@
     "test:street": "node scripts/test-street.cjs",
     "test:street:browser": "node scripts/test-street-browser.cjs",
     "test:dialogs": "node scripts/test-dialogs.cjs",
-    "test:browser": "node scripts/test-hell-feedback-browser.cjs && node scripts/test-difficulty-browser.cjs && node scripts/test-curriculum-browser.cjs && node scripts/test-leaderboard-browser.cjs && node scripts/test-street-browser.cjs && node scripts/test-audio-browser.cjs && node scripts/test-input-browser.cjs && node scripts/test-skids-browser.cjs && node scripts/test-growth-browser.cjs && node scripts/test-share-timeout-browser.cjs && node scripts/test-assessment-browser.cjs && node scripts/test-local-preview.cjs && node scripts/test-parking-help-browser.cjs && node scripts/test-compat-browser.cjs && node scripts/test-device-preview.cjs && node scripts/test-player-review-browser.cjs",
+    "test:browser": "node scripts/test-hell-feedback-browser.cjs && node scripts/test-difficulty-browser.cjs && node scripts/test-curriculum-browser.cjs && node scripts/test-leaderboard-browser.cjs && node scripts/test-home-rank-browser.cjs && node scripts/test-street-browser.cjs && node scripts/test-audio-browser.cjs && node scripts/test-input-browser.cjs && node scripts/test-skids-browser.cjs && node scripts/test-growth-browser.cjs && node scripts/test-share-timeout-browser.cjs && node scripts/test-assessment-browser.cjs && node scripts/test-local-preview.cjs && node scripts/test-parking-help-browser.cjs && node scripts/test-compat-browser.cjs && node scripts/test-device-preview.cjs && node scripts/test-player-review-browser.cjs",
     "package": "sh scripts/package.sh",
     "test": "node scripts/test-skin-gift.cjs && node scripts/test-skins.cjs && node scripts/test-hell-feedback.cjs && node scripts/test-hell-tuning.cjs && node scripts/test-hell.cjs && node scripts/test-difficulty.cjs && node scripts/test-leaderboard.cjs && node scripts/test-audio.cjs && node scripts/test-street.cjs && node scripts/test-game.cjs && node scripts/test-lessons.cjs && node scripts/test-curriculum.cjs && node scripts/test-layout.cjs && node scripts/test-walls.cjs && node scripts/test-collisions.cjs && node scripts/test-skids.cjs && node scripts/test-tank.cjs && node scripts/test-assessment.cjs && node scripts/test-sharing.cjs && node scripts/test-growth.cjs && node scripts/test-share-timeout.cjs && node scripts/test-storage.cjs && node scripts/test-dialogs.cjs && node scripts/test-input.cjs && node scripts/test-player-review.cjs && node scripts/solve-missions.cjs && node scripts/test-street-routes.cjs",
     "test:players": "node scripts/test-player-review.cjs",

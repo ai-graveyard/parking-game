@@ -51,3 +51,38 @@ for(const vehicle of ['car','van','truck']) {
  assert.equal(g.map.seed,Math.floor(.25*0xffffffff));assert.notEqual(g.map.seed,seed,'a separate action still offers a fresh scene');
 }
 console.log('PASS contact/retry feedback: real low-speed collisions, named contact/body part, frozen pre-impact review, remaining clock, resize, intact review rendering, no duplicated results, exact retries, pause retry and explicit new map');
+
+// Drive into a wall at different distances. Match each selectable frame against
+// a pose from the actual run, including runs too short for one earlier frame.
+for (const gap of [.02, 5, 65]) {
+ const t=setup(),g=t.game,l=g.layout,s=l.scale,x=l.ox+160*s,y=l.oy+260*s;
+ l.parkedCars=[];
+ l.obstacles=[{x:x+(gap+5)*s+l.carLength*.48,y,w:10*s,h:100*s,angle:0,type:'wall',label:'隔离带'}];
+ Object.assign(g.car,{x,y,angle:0,speed:12*s});
+ t.input.gas=true;
+ const trace=[];
+ for(let i=0;i<180 && g.state==='playing';i++){
+  trace.push({at:g.elapsed,carX:(g.car.x-l.ox)/s,carY:(g.car.y-l.oy)/s,angle:g.car.angle});
+  t.updatePlaying(1/60);
+ }
+ assert.equal(g.state,'assessment');
+ const frames=g.failureFx.contact.before;
+ assert.equal(frames.length,gap===.02?0:2);
+ for(const frame of frames) {
+  assert(trace.some(p=>p.at===frame.at && p.carX===frame.carX && p.carY===frame.carY && p.angle===frame.angle));
+  assert.equal(frame.seconds,(g.elapsed-frame.at).toFixed(1));
+ }
+ if(gap===65) assert.equal(frames.map(f=>f.seconds).join(','),'0.8,0.4');
+ for(let i=0;i<420;i++)t.update(1/60,i*1000/60);
+ t.closeResultDialog();
+ assert.equal(t.elements.get('#contactTimeline').hidden,!frames.length);
+ if(frames.length){
+  for(const id of ['#contactEarlier','#contactLater']){
+   t.dispatch(id,'click');text.length=0;t.draw();
+   assert(!text.some(value=>value.includes('接触隔离带')),'contact marker is absent before impact');
+  }
+  t.dispatch('#contactInstant','click');text.length=0;t.draw();assert(text.includes('车头接触隔离带'));
+ }
+ t.dispatch('#sceneReturnButton','click');t.dispatch('#restartButton','click');
+ assert.equal(g.contactHistory.length,0);
+}

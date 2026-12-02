@@ -12,8 +12,44 @@ BOOT_MARKER = '  progress = cleanProgress(progress);'
 # Inserted only into the simulated HTTP response, never the shipping app.js.
 SIMULATION_HOOK = r'''
   if (window.ParkingLocalPreview) window.ParkingLocalPreview.attach({
+    shareResult: function (scene) {
+      if (!this.screenScene(3, "play")) return false;
+      if (scene === "share-crash") {
+        game.elapsed = game.timeLimit;
+        game.timeLeft = 0;
+        handleTimeout();
+        if (game.state === "rescue") rescueDecline.click();
+        finishAssessment();
+        draw();
+        return true;
+      }
+      if (scene === "share-record") {
+        progress[game.levelId] = { bestTime: 24.7, bestStars: 3, clears: 1, plays: 1 };
+        game.elapsed = 18.4;
+      } else {
+        const difficulty = scene === "share-stars" ? "hard" : "easy";
+        game.journey = "free";
+        game.vehicle = "car";
+        game.mode = "reverse";
+        game.difficulty = difficulty;
+        freeRecords["car:reverse:" + difficulty] = { bestTime: 8, bestStars: scene === "share-stars" ? 2 : 3,
+          bestScore: CHALLENGE_CAP[difficulty], clears: 1, plays: 1 };
+        resetGame(true);
+        game.elapsed = 12;
+      }
+      const target = game.layout.parkingTarget;
+      Object.assign(game.car, { x: target.cx, y: target.cy, angle: target.angle, speed: 0 });
+      game.stage = "park";
+      game.timeLeft = Math.max(0, game.timeLimit - game.elapsed);
+      completeSuccess();
+      return true;
+    },
     screenShare: function (levelId, success) {
       if (!this.screenScene(levelId, "play")) return null;
+      if (!success) loadSprite(ASSESSMENT_ART[game.vehicle]);
+      // The workbench retries while the scene's on-demand sprites are loading.
+      const sceneArt = Object.values(VEHICLE_ART).concat(ASSESSMENT_ART[game.vehicle]);
+      if (sceneArt.some(function (art) { return art.image && !art.image.complete; })) return null;
       const rules = currentRules();
       game.elapsed = success ? 42 : rules.time;
       game.timeLeft = success ? Math.max(0, rules.time - 42) : 0;
@@ -38,17 +74,17 @@ SIMULATION_HOOK = r'''
         sourceHeight:frame.sourceHeight, drawWidth:frame.drawWidth, drawHeight:frame.drawHeight};
     },
     screenScene: function (levelId, scene) {
-      if (!growthReady || shareBusy || rescueBusy || followBusy) return false;
+      if (!growthReady || shareBusy || followBusy) return false;
       dismissSkinGift();
+      closeSkins();
       if (scene === "leaderboard") {
         closeLeaderboard();
         startOverlay.classList.add("is-visible");
-        document.querySelector('[data-journey="free"]').click();
+        selectJourney("free");
         document.querySelector('#openLeaderboard').click();
         return true;
       }
       if (leaderboardOverlay.classList.contains("is-visible")) closeLeaderboard();
-      growth.unlocked = true;
       soundEnabled = false; syncSoundToggle();
       game.journey = "campaign"; applyLevel(levelId);
       selectedChapter = currentLevel().chapter;
@@ -57,23 +93,23 @@ SIMULATION_HOOK = r'''
       resetGame(scene !== "select" && scene !== "gift");
       if (game.guide.active) finishGuide();
       startOverlay.classList.toggle("is-visible", scene === "select" || scene === "gift");
+      if (scene === "select") showSetupScreen(true);
       if (scene === "gift") {
         window.ParkingLocalPreview.setFollowing(false);
         followStatus = 0;
-        entryGiftDismissed = false; entryGiftPending = true;
-        maybeShowSkinGift();
+        renderSkins();
+        showSetupScreen(false);
+        openSkinGift(startOverlay);
       }
       if (scene === "pause") pauseGame();
       updateHud(); draw(); return true;
     },
-    state: function () { return { state: game.state, seconds: game.timeLeft, bonus: game.bonusTime, ready: growthReady, following: followStatus, used: dailyGrowth().used, earned: dailyGrowth().earned }; },
+    state: function () { return { state: game.state, seconds: game.timeLeft, bonus: game.bonusTime, ready: growthReady, used: dailyGrowth().used }; },
     setFollowing: async function (value) {
-      if (shareBusy || rescueBusy || followBusy || followChecking || !growthReady || game.state === "resuming" || (game.state === "success" && !game.resultRecorded)) return false;
+      if (shareBusy || followBusy || followChecking || !growthReady || game.state === "resuming" || (game.state === "success" && !game.resultRecorded)) return false;
       await storageQueue;
       window.ParkingLocalPreview.setFollowing(value);
       growth.unlocked = value;
-      if (!value) BONUS_LEVELS.forEach(function (id) { delete progress[id]; });
-      saveData(PROGRESS_KEY, progress);
       await persistGrowth();
       await refreshFollowStatus();
       game.journey = "campaign"; applyLevel(1); selectedChapter = currentLevel().chapter;
@@ -81,7 +117,7 @@ SIMULATION_HOOK = r'''
       return true;
     },
     resetDay: async function () {
-      if (shareBusy || rescueBusy || followBusy || !growthReady || game.state === "resuming" || (game.state === "success" && !game.resultRecorded)) return false;
+      if (shareBusy || followBusy || !growthReady || game.state === "resuming" || (game.state === "success" && !game.resultRecorded)) return false;
       await storageQueue;
       growth = cleanGrowth({ unlocked: growth.unlocked });
       await persistGrowth();
@@ -89,7 +125,7 @@ SIMULATION_HOOK = r'''
       renderGrowthActions(); return true;
     },
     crushPreview: async function (age) {
-      if (shareBusy || rescueBusy || followBusy || !growthReady) return false;
+      if (shareBusy || followBusy || !growthReady) return false;
       if (currentLevel() && !canPlayLevel(game.levelId)) { game.journey = "campaign"; applyLevel(1); }
       startOverlay.classList.remove("is-visible");
       resetGame(true, true);
@@ -104,7 +140,7 @@ SIMULATION_HOOK = r'''
       updateHud(); draw(); return true;
     },
     timeout: async function () {
-      if (shareBusy || rescueBusy || followBusy || followChecking || !growthReady || game.state === "resuming" || (game.state === "success" && !game.resultRecorded)) return false;
+      if (shareBusy || followBusy || !growthReady || game.state === "resuming" || (game.state === "success" && !game.resultRecorded)) return false;
       if (currentLevel() && !canPlayLevel(game.levelId)) { game.journey = "campaign"; applyLevel(1); selectedChapter = 0; }
       if (game.state !== "playing" && game.state !== "paused") {
         startOverlay.classList.remove("is-visible"); resetGame(true, true);

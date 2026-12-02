@@ -5,8 +5,10 @@ function setup(vehicle='car',mode='reverse',difficulty='hell') {
 }
 for(const [vehicle,time] of [['car',18],['van',24],['truck',32]])for(const mode of ['reverse','parallel']) {
  const t=setup(vehicle,mode);assert.equal(t.game.timeLimit,time);
- t.syncSetupUi();assert(!t.elements.get('#challengeHardcoreRule').hidden);assert(t.elements.get('#challengeDeductions').hidden);
- assert.match(t.elements.get('#challengeHardcoreRule').textContent,/< 2° · 停稳 1.5 秒/);
+ t.syncSetupUi();assert(!t.elements.get('#challengeHardcoreRule').hidden);
+ assert(t.elements.get('#challengeImpactDeduction').hidden && t.elements.get('#challengeScrapeDeduction').hidden);
+ assert.equal(t.elements.get('#challengeRulesAngle').textContent,'小于 2°');
+ assert.equal(t.elements.get('#challengeRulesHold').textContent,'1.5 秒');
  t.game.elapsed=time*.7;t.game.timeLeft=time*.3;t.update(0,0);
  assert.equal(t.game.parkingHelp.timeLeft,0,'hell never gets a late route hint');
  for(const direction of [-1,1]) {
@@ -34,12 +36,12 @@ for(const [vehicle,time] of [['car',18],['van',24],['truck',32]])for(const mode 
 }
 // The native share API is available; hell still must not consume the daily rescue.
 (async()=>{
- const data={},api={postNote(){},getStorage:o=>o.success({data:data[o.key]||null}),setStorage:o=>{data[o.key]=o.data;o.success({});}};
+ const data={},api={postNote(){},getStorage:o=>o.success({data:data[o.key]||null}),setStorage:o=>{data[o.key]=o.data;o.success({errMsg:'setStorage:ok'});}};
  const t=harness({},'', 'https:',null,{xhs:{launchOptions:{miniToolEnv:{buildVersion:9510000}},miniTool:api}});
  await t.initializeStorage();t.markIntroSeen();t.game.journey='free';t.game.difficulty='hard';t.resetGame(true);
- assert(t.canRescue(),'ordinary challenge can use the available daily rescue');
+ assert(!t.canRescue(),'ordinary challenge cannot use the daily rescue');
  t.game.difficulty='hell';t.resetGame(true);assert(!t.canRescue());
  t.game.elapsed=t.game.timeLimit;t.updatePlaying(1/60);assert.equal(t.game.state,'assessment');assert.equal(t.dailyGrowth().used,false);
- t.game.difficulty='hard';t.resetGame(true);assert(t.canRescue(),'hell failure leaves the daily rescue for ordinary play');
+ t.game.journey='campaign';t.applyLevel(1);t.resetGame(true);assert(t.canRescue(),'challenge failure leaves the daily rescue for courses');
  console.log('PASS hell: six setups, short limits, low-speed impact/scrape immediate failure, accurate result, retry reset, no route hints/rescue, ordinary rescue preserved');
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,127 +1,81 @@
 const assert = require('node:assert/strict');
 const harness = require('./game-harness.cjs');
-const tick = async () => { for (let i = 0; i < 30; i++) await Promise.resolve(); };
-const validRun = (extra = {}) => ({ levelId: null, vehicle: 'car', mode: 'reverse', difficulty: 'hell', success: true, netTime: 15, timeLimit: 30, hits: 0, scrapes: 0, bonusTime: 0, score: 90, rank: {state: 'idle'}, ...extra });
-function fixture(extra = {}, options = {}) {
-  const calls = [];
-  const api = {
-    submitScore: o => { calls.push(['submit', o.board, o.score]); o.success({score: o.score}); },
-    getRankList: o => { calls.push(['list', o.board, o.period]); o.success({data: [{rank: 1, score: 95.25, nickname: null, avatar: null}]}); },
-    getMyRank: o => { calls.push(['mine', o.board, o.period]); o.success({status: 'EXACT', rank: 10, score: 90}); },
-    ...extra,
-  };
-  const t = harness({}, '', 'https:', null, {...options, xhs: {miniTool: api}});
-  return {...t, calls, api};
+const validRun = (extra = {}) => Object.assign({levelId:null,vehicle:'car',mode:'reverse',difficulty:'hell',success:true,netTime:15,timeLimit:30,hits:0,scrapes:0,bonusTime:0,score:90,rank:{state:'idle'}},extra);
+
+for (const levelId of [null, 4]) {
+ const t = harness();
+ const recommended = () => {
+  t.syncSetupUi();
+  return !t.elements.get('#homeNextChallenge').hidden;
+ };
+ assert(!recommended(), 'fresh lobby emphasizes the campaign');
+ t.commitRun(validRun({levelId, success:false, score:null}));
+ assert(!recommended(), 'an unsuccessful attempt does not enable the suggestion');
+ t.commitRun(validRun({levelId, stars:2}));
+ assert(recommended(), 'a clear in either journey enables challenge suggestions');
 }
-(async () => {
-  const t = fixture();
-  for (const [difficulty, max] of [['easy',60],['hard',80],['hell',100]]) {
-    const run = validRun({difficulty, netTime: 0});
-    assert.equal(t.challengeScore(run), max);
-    assert.equal(t.challengeScore({...run, netTime: 15}), max - 10);
-    assert.equal(t.challengeScore({...run, netTime: 15, hits: 2, scrapes: 3}), max - 26);
-    assert.equal(t.challengeScore({...run, netTime: 1000}), max - 20);
-    assert.equal(t.challengeScore({...run, hits: 100}), 0);
-  }
-  for (const extra of [{success:false},{levelId:1},{netTime:NaN},{netTime:-1},{timeLimit:0},{timeLimit:Infinity},{difficulty:'invalid'},{hits:NaN},{scrapes:NaN}]) assert.equal(t.challengeScore(validRun(extra)), null);
-  assert.equal(t.challengeScore(validRun({netTime: 1, timeLimit: 30})), 99.33, 'absolute decimal score, no scaling');
-  console.log('PASS score: difficulty caps, elapsed ratio, collisions/scrapes, 0–100 bounds, decimals and invalid/failed/campaign exclusion');
-
-  for (const [vehicle,board] of [['car',1],['van',2],['truck',3]]) {
-    const run = validRun({vehicle});
-    await t.submitChallengeScore(run); await t.submitChallengeScore(run);
-    assert.equal(run.rank.state, 'submitted');
-    assert.equal(t.calls.filter(c=>c[0]==='submit' && c[1]===board).length, 1);
-    assert.equal(t.calls.find(c=>c[0]==='submit' && c[1]===board)[2], 90);
-  }
-  for (const run of [validRun({success:false}), validRun({levelId:1}), validRun({bonusTime:30})]) await t.submitChallengeScore(run);
-  assert.equal(t.calls.filter(c=>c[0]==='submit' && c[1]!==4).length, 3, 'only unassisted challenge clears submit');
-  assert.equal(t.calls.filter(c=>c[0]==='submit' && c[1]===4).length, 3, 'each confirmed clear updates its overall score once');
-  assert(t.calls.filter(c=>c[0]==='submit' && c[1]===4).every(c=>c[2]===270));
-  const local = harness(); const localRun = validRun(); await local.submitChallengeScore(localRun); assert.equal(localRun.rank.state,'local');
-  const promised = fixture({submitScore: o => Promise.resolve({score:o.score})}); const promisedRun = validRun(); await promised.submitChallengeScore(promisedRun); assert.equal(promisedRun.rank.state,'submitted');
-  console.log('PASS submissions: three board mappings, original decimals, callbacks/Promises, once per run, no failure/campaign/rescue submissions and unsupported fallback');
-
-  const combined = fixture({getMyRank:o=>o.success({status:'EXACT',rank:2,score:{1:98.76,2:85.12,3:73.45,4:257.33}[o.board]})});
-  const combinedRun = validRun(); await combined.submitChallengeScore(combinedRun);
-  assert.equal(combined.calls.find(c=>c[0]==='submit'&&c[1]===4)[2],257.33,'sum server historical bests, not current lower run or local rescue records');
-  assert.equal(combinedRun.rank.overall,'submitted');
-  combined.ranking.vehicle='overall'; combined.ranking.period='day'; await combined.loadLeaderboard();
-  assert(combined.calls.some(c=>c[0]==='list'&&c[1]===4&&c[2]==='all'));
-  assert(combined.elements.get('#rankPeriods').hidden);
-  assert(!combined.elements.get('#rankBreakdown').hidden);
-  assert.equal(combined.elements.get('#rankOverallRule').hidden,false);
-  const partial=fixture({getMyRank:o=>o.success({status:'NO_SCORE'})});
-  await partial.submitChallengeScore(validRun());
-  assert.equal(partial.calls.find(c=>c[0]==='submit'&&c[1]===4)[2],90,'missing vehicles are zero; confirmed current best handles read lag');
-  for (const bad of [{status:'EXACT',rank:1,score:101},{status:'EXACT',rank:1,score:-1},{status:'EXACT',rank:1,score:NaN}]) {
-    const invalid=fixture({getMyRank:o=>o.success(bad)});const run=validRun();await invalid.submitChallengeScore(run);
-    assert.equal(run.rank.state,'submitted');assert.equal(run.rank.overall,'failed');
-    assert(!invalid.calls.some(c=>c[0]==='submit'&&c[1]===4));
-  }
-  const readFailure=fixture({getMyRank:o=>o.fail({errCode:2001})});const readRun=validRun();await readFailure.submitChallengeScore(readRun);
-  assert.equal(readRun.rank.overall,'failed');assert(!readFailure.calls.some(c=>c[0]==='submit'&&c[1]===4),'read failure must never manufacture zero');
-  let totalWrites=0;
-  const totalUnknown=fixture({submitScore:o=>{if(o.board===4){totalWrites++;o.fail({errCode:2004});}else o.success({score:o.score});}});
-  const totalRun=validRun();await totalUnknown.submitChallengeScore(totalRun);await totalUnknown.submitChallengeScore(totalRun);
-  assert.equal(totalRun.rank.state,'submitted');assert.equal(totalRun.rank.overall,'unknown');assert.equal(totalWrites,1);
-  totalUnknown.ranking.vehicle='overall';await totalUnknown.loadLeaderboard();assert.equal(totalRun.rank.overall,'unknown');
-  totalUnknown.api.getMyRank=o=>o.success({status:'EXACT',rank:2,score:o.board===4?270:90});
-  await totalUnknown.loadLeaderboard();assert.equal(totalRun.rank.overall,'confirmed');assert.equal(totalWrites,1,'reconcile without repeating an unknown write');
-  const totalDenied=fixture({getRankList:o=>o.board===4?o.fail({errCode:1005}):o.success({data:[]})});
-  totalDenied.ranking.vehicle='overall';await totalDenied.loadLeaderboard();assert(!totalDenied.ranking.denied);
-  assert.match(totalDenied.elements.get('#rankStatus').textContent,/综合榜暂未开放/);
-  totalDenied.ranking.vehicle='car';await totalDenied.loadLeaderboard();assert.match(totalDenied.elements.get('#rankStatus').textContent,/还没有成绩/);
-  console.log('PASS overall: decimal sum, historical server bests, absent scores, read lag, invalid/failed reads, unknown write deduplication and independent availability');
-
-  for (const period of ['all','month','week','day']) {
-    t.ranking.period = period; t.ranking.vehicle = 'van'; await t.loadLeaderboard();
-    assert.equal(t.ranking.rows.length,1); assert.match(t.elements.get('#rankMine').textContent,/#10/);
-    assert(t.calls.some(c=>c[0]==='list'&&c[1]===2&&c[2]===period));
-  }
-  assert.match(t.renderMyRank({status:'OVER_LIMIT',rank:null,score:55}), /10000\+/);
-  assert.match(t.renderMyRank({status:'NO_SCORE',rank:null,score:null}), /尚未上榜/);
-  for (const mine of [{status:'BAD'},{status:'EXACT',rank:null,score:10},{status:'EXACT',rank:0,score:10},{status:'EXACT',rank:10001,score:10},{status:'OVER_LIMIT',score:NaN}]) assert.throws(()=>t.renderMyRank(mine));
-  const empty = fixture({getRankList:o=>o.success({data:[]}),getMyRank:o=>o.success({status:'NO_SCORE'})});
-  await empty.loadLeaderboard(); assert.match(empty.elements.get('#rankStatus').textContent,/还没有成绩/);
-  for (const response of [{}, {data:null}, {data:[{rank:1,score:'90'}]}]) {
-    const broken = fixture({getRankList:o=>o.success(response)}); await broken.loadLeaderboard(); assert.match(broken.elements.get('#rankStatus').textContent,/加载失败/);
-  }
-  console.log('PASS reads: every period/board, nullable profile, exact/over-limit/no-score states, actual empty list and malformed response failure');
-
-  let retries=0; const delays=[];
-  const ready = fixture({getRankList:o=>{retries++; if(retries<3)o.fail({errCode:2002});else o.success({data:[]});}}, {setTimeout:(fn,ms)=>{if(ms<6000){delays.push(ms);return setTimeout(fn,0);}return setTimeout(fn,ms);}});
-  await ready.loadLeaderboard(); assert.equal(retries,3); assert.deepEqual(delays,[500,1000]); assert.match(ready.elements.get('#rankStatus').textContent,/还没有成绩/);
-  let neverReadyCalls=0;
-  const neverReady = fixture({getRankList:o=>{neverReadyCalls++;o.fail({errCode:2002});}}, {setTimeout:(fn,ms)=>setTimeout(fn,ms<6000?0:ms)});
-  await neverReady.loadLeaderboard(); assert.equal(neverReadyCalls,5); assert.match(neverReady.elements.get('#rankStatus').textContent,/仍在生成/); assert(!neverReady.elements.get('#rankRefresh').disabled);
-  const failed = fixture({getRankList:o=>o.fail({errCode:2001})}); await failed.loadLeaderboard(); assert.match(failed.elements.get('#rankStatus').textContent,/加载失败/); assert.doesNotMatch(failed.elements.get('#rankStatus').textContent,/还没有成绩/);
-  const forbidden = fixture({getRankList:o=>o.fail({errCode:1005})}); await forbidden.loadLeaderboard(); assert(forbidden.ranking.denied); assert(forbidden.elements.get('#rankPeriods').hidden); assert.match(forbidden.elements.get('#leaderboardTitle').textContent,/个人/);
-  console.log('PASS failures: bounded 2002 backoff, not-ready/error distinct from empty, refresh re-enabled, unauthorized local downgrade');
-
-  const held=[];
-  const race=fixture({getRankList:o=>held.push(o)});
-  race.ranking.vehicle='car'; const old=race.loadLeaderboard();
-  race.ranking.vehicle='truck'; race.ranking.period='day'; const current=race.loadLeaderboard();
-  held[1].success({data:[{rank:1,score:97,nickname:'当前榜'}]}); await current;
-  held[0].success({data:[{rank:1,score:12,nickname:'过期榜'}]}); await old;
-  assert.equal(race.ranking.rows[0].nickname,'当前榜');
-  race.ranking.vehicle='car'; const closing=race.loadLeaderboard(); race.closeLeaderboard(); held[2].success({data:[]}); await closing; assert(!race.elements.get('#leaderboardOverlay').classList.contains('is-visible'));
-  console.log('PASS lifecycle: stale reads cannot overwrite switched vehicle/period, close invalidates requests');
-
-  let writes=0;
-  const unknown=fixture({submitScore:o=>{writes++;o.fail({errCode:2004});}});
-  const uncertain=validRun(); await unknown.submitChallengeScore(uncertain); await unknown.submitChallengeScore(uncertain);
-  assert.equal(writes,1); assert.equal(uncertain.rank.state,'unknown');
-  await unknown.loadLeaderboard(); assert.equal(writes,1); assert.equal(uncertain.rank.state,'confirmed');
-  const notSeen=fixture({submitScore:o=>o.fail({errCode:2004}),getMyRank:o=>o.success({status:'NO_SCORE'})});
-  const notSeenRun=validRun(); await notSeen.submitChallengeScore(notSeenRun); await notSeen.loadLeaderboard(); assert.equal(notSeenRun.rank.state,'unknown'); assert.match(notSeen.elements.get('#rankStatus').textContent,/仍待确认/);
-  const late=fixture({submitScore:()=>{}},{setTimeout:(fn,ms)=>setTimeout(fn,ms===6000?0:ms)}); const lateRun=validRun(); await late.submitChallengeScore(lateRun); assert.equal(lateRun.rank.state,'unknown');
-  console.log('PASS unknown writes: 2004/timeout pending, no re-submit, reconciliation queries and confirmed/unconfirmed outcomes');
-
-  const records=fixture(); records.game.journey='free'; Object.assign(records.game,{vehicle:'car',mode:'reverse',difficulty:'hell'}); records.resetGame(true); records.game.elapsed=10; records.game.state='success'; records.showResult(true); await tick();
-  const saved=records.recordFor('reverse','hell'); assert.equal(saved.bestScore,88.89); assert.match(records.shareSummaryText(),/88.89 分/);
-  const oldScore=saved.bestScore; records.resetGame(true); records.game.elapsed=20; records.game.hits=2; records.game.state='success'; records.showResult(true); await tick(); assert.equal(records.recordFor('reverse','hell').bestScore,oldScore);
-  const restored=harness(records.data); restored.game.journey='free'; Object.assign(restored.game,{vehicle:'car',mode:'reverse',difficulty:'hell'}); assert.equal(restored.recordFor('reverse','hell').bestScore,oldScore);
-  console.log('PASS integration: result score, local best kept across lower run/reload, share text contains score');
-})().catch(error=>{console.error(error);process.exitCode=1;});
+const oldScore = harness({'parking-game.free.v2': JSON.stringify({
+ 'car:reverse:easy': {bestTime:23, plays:1, clears:1, bestStars:2}
+})});
+oldScore.syncSetupUi();
+assert(!oldScore.elements.get('#homeNextChallenge').hidden, 'legacy timed finish also qualifies');
+function fixture(initial = [], overrides = {}) {
+  const items = initial.map((content,i)=>({id:String(i),collection:'challenge_bests_v2',content})); const calls=[]; const boards={};
+  const api={
+    queryCloudStorage:o=>{
+      calls.push(['query',o.cursor]);
+      const start=Number(o.cursor||0), end=start+2;
+      o.success({items:items.slice(start,end),...(end<items.length?{nextCursor:String(end)}:{})});
+    },
+    addCloudStorage:o=>{calls.push(['add',o.items[0].content]);items.push({id:String(items.length),collection:o.collection,content:o.items[0].content});o.success({data:[{id:String(items.length-1),status:'SUCCESS'}]});},
+    submitScore:o=>{calls.push(['submit',o.board,o.score]);boards[o.board]=Math.max(boards[o.board]||0,o.score);o.success({score:boards[o.board]});},
+    getRankList:o=>{calls.push(['list',o.board,o.period]);o.success({data:[]});},
+    getMyRank:o=>o.success(Object.prototype.hasOwnProperty.call(boards,o.board)?{status:'EXACT',rank:1,score:boards[o.board]}:{status:'NO_SCORE'}),
+    ...overrides
+  };
+  const t=harness({},'', 'https:',null,{xhs:{launchOptions:{miniToolEnv:{buildVersion:9510000}},miniTool:api}}); return {...t,api,items,calls,boards};
+}
+(async()=>{
+ const t=fixture();
+ assert.match(t.renderMyRank({status:'EXACT',rank:500,score:0}), /#500/);
+ assert.throws(()=>t.renderMyRank({status:'EXACT',rank:501,score:0}));
+ assert.match(t.renderMyRank({status:'OVER_LIMIT',rank:null,score:null}), /500 名以外$/);
+ assert.match(t.renderMyRank({status:'NOT_PARTICIPATING',rank:null,score:null}), /尚未参与/);
+ for(const [difficulty,max] of [['easy',60],['hard',80],['hell',100]]) {
+  assert.equal(t.challengeScore(validRun({difficulty,netTime:0})),max);
+  assert.equal(t.challengeScore(validRun({difficulty,netTime:15,hits:2,scrapes:3})),max-26);
+ }
+ assert.equal(t.challengeScore(validRun({success:false})),null);
+ const rounds=[
+  ['car','reverse','easy',50.12],['car','reverse','hard',70.25],['car','reverse','hell',90.33],
+  ['car','parallel','easy',55.42],['car','parallel','hard',75.11],['car','parallel','hell',95.66],
+  ['van','reverse','easy',40.10],['truck','parallel','hard',60.15]
+ ];
+ for(const [vehicle,mode,difficulty,score] of rounds) {const run=validRun({vehicle,mode,difficulty,score});await t.submitChallengeScore(run);assert.equal(run.rank.state,'submitted');}
+ assert.equal(t.boards[1],436.89);assert.equal(t.boards[2],40.1);assert.equal(t.boards[3],60.15);assert.equal(t.boards[4],537.14);
+ assert(t.calls.some(c=>c[0]==='query'&&c[1]==='2'),'reads all cloud pages');
+ const before=t.items.length;await t.submitChallengeScore(validRun({difficulty:'easy',score:20}));assert.equal(t.items.length,before,'lower score does not create another record');assert.equal(t.boards[1],436.89);
+ const improved=validRun({difficulty:'easy',score:56});await t.submitChallengeScore(improved);assert.equal(t.boards[1],442.77);assert.equal(t.boards[4],543.02);
+ for(const r of [validRun({success:false}),validRun({levelId:1}),validRun({bonusTime:30})]) await t.submitChallengeScore(r);
+ assert.equal(t.items.length,before+1,'excluded results do not enter cloud');
+ const restored=fixture(t.items.map(i=>i.content));const another=validRun({vehicle:'van',mode:'parallel',difficulty:'hell',score:98});await restored.submitChallengeScore(another);assert.equal(restored.boards[4],641.02,'cloud records restore across devices');
+ const bad=fixture([],{queryCloudStorage:o=>o.fail({errCode:2001})});const badRun=validRun();await bad.submitChallengeScore(badRun);assert.equal(badRun.rank.state,'failed');assert(!bad.calls.some(c=>c[0]==='submit'),'failed cloud read never becomes zero');
+ let adds=0;const unknown=fixture([],{addCloudStorage:o=>{adds++;o.fail({errCode:2004});}});const unknownRun=validRun();await unknown.submitChallengeScore(unknownRun);await unknown.submitChallengeScore(unknownRun);assert.equal(adds,1);assert.equal(unknownRun.rank.state,'unknown');assert(!unknown.calls.some(c=>c[0]==='submit'));
+ const partial=fixture([],{addCloudStorage:o=>o.success({data:[{status:'FAILED'}]})});const partialRun=validRun();await partial.submitChallengeScore(partialRun);assert.equal(partialRun.rank.state,'failed');
+ const malformed=fixture([{vehicle:'car',mode:'reverse',difficulty:'easy',score:61}]);const malformedRun=validRun();await malformed.submitChallengeScore(malformedRun);assert.equal(malformedRun.rank.state,'failed');assert(!malformed.calls.some(c=>c[0]==='submit'));
+ const cursor=fixture([],{queryCloudStorage:o=>o.success({items:[],hasMore:true,nextCursor:'same'})});const cursorRun=validRun();await cursor.submitChallengeScore(cursorRun);assert.equal(cursorRun.rank.state,'failed');assert(!cursor.calls.some(c=>c[0]==='submit'),'invalid pagination never produces partial totals');
+ const unconfirmed=fixture([],{addCloudStorage:o=>o.success({data:[{status:'SUCCESS'}]})});const unconfirmedRun=validRun();await unconfirmed.submitChallengeScore(unconfirmedRun);assert.equal(unconfirmedRun.rank.state,'unknown');
+ const serial=fixture();const first=validRun({difficulty:'easy',score:55}),second=validRun({difficulty:'hard',score:75});await Promise.all([serial.submitChallengeScore(first),serial.submitChallengeScore(second)]);assert.equal(serial.boards[1],130);assert.equal(serial.boards[4],130,'simultaneous same-device finishes serialize');
+ let reads=0;const lag=fixture([],{queryCloudStorage:o=>{reads++;o.success({items:reads===1?[{content:{vehicle:'van',mode:'reverse',difficulty:'easy',score:55}}]:[],hasMore:false});}});await lag.submitChallengeScore(validRun());assert.equal(lag.boards[2],55);assert.equal(lag.boards[4],145,'post-write read lag does not erase previously observed scores');
+ const noCloud=fixture();delete noCloud.api.addCloudStorage;const local=validRun();await noCloud.submitChallengeScore(local);assert.equal(local.rank.state,'local');
+ t.ranking.vehicle='car';t.ranking.period='day';await t.loadLeaderboard();assert(t.elements.get('#rankPeriods').hidden);assert(t.calls.some(c=>c[0]==='list'&&c[1]===1&&c[2]==='all'));assert.match(t.elements.get('#rankRule').textContent,/480/);
+ t.ranking.vehicle='overall';await t.loadLeaderboard();assert.match(t.elements.get('#rankRule').textContent,/1440/);
+ const readCount=t.calls.filter(c=>c[0]==='list').length;await t.loadLeaderboard();assert.equal(t.calls.filter(c=>c[0]==='list').length,readCount,'reopening reuses fresh public ranks');
+ const limited=fixture([],{getMyRank:o=>o.success(o.board===2?{status:'OVER_LIMIT',rank:null,score:null}:{status:'EXACT',rank:1,score:20})});
+ limited.ranking.vehicle='overall';await limited.loadLeaderboard();assert(!limited.elements.get('#rankBreakdown').hidden);assert.doesNotMatch(limited.elements.get('#rankStatus').textContent,/三车合计/,'withheld scores never become zero in totals');
+ const brokenBoard=fixture([],{getRankList:o=>o.fail({errCode:2001})});await brokenBoard.loadLeaderboard();assert.match(brokenBoard.elements.get('#rankStatus').textContent,/加载失败/);assert(!brokenBoard.elements.get('#rankRefresh').disabled);
+ const denied=fixture([],{getRankList:o=>o.fail({errCode:1005})});await denied.loadLeaderboard();assert(denied.ranking.denied);assert.match(denied.elements.get('#leaderboardTitle').textContent,/个人/);
+ const deniedOverall=fixture([],{getMyRank:o=>o.fail({errCode:1005})});deniedOverall.ranking.vehicle='overall';await deniedOverall.loadLeaderboard();assert(deniedOverall.ranking.denied);assert.equal(deniedOverall.ranking.vehicle,'car');assert(deniedOverall.elements.get('#rankViews').hidden);
+ const pending=[];const switched=fixture([],{getRankList:o=>pending.push(o)});switched.ranking.vehicle='car';const old=switched.loadLeaderboard();switched.ranking.vehicle='truck';const current=switched.loadLeaderboard();pending[1].success({data:[{rank:1,score:320,nickname:'当前'}]});await current;pending[0].success({data:[{rank:1,score:20,nickname:'旧数据'}]});await old;assert.equal(switched.ranking.rows[0].nickname,'当前');
+ console.log('PASS leaderboard: six bests, replacement, decimal totals, three vehicles, cloud pagination and cross-device restore, excluded rounds, read/write failures and total-only display');
+})().catch(e=>{console.error(e);process.exitCode=1;});

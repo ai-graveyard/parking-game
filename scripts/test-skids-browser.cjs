@@ -15,6 +15,7 @@ const base = process.env.GAME_URL || 'http://127.0.0.1:4173';
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
       await page.addInitScript(() => {
+        window.xhs = {launchOptions:{miniToolEnv:{buildVersion:9450000}},miniTool:{}};
         localStorage.setItem('parking-game.intro.v1', 'true');
         localStorage.setItem('parking-game.sound.v1', '0');
       });
@@ -22,15 +23,23 @@ const base = process.env.GAME_URL || 'http://127.0.0.1:4173';
         body: fs.readFileSync(path.join(root, 'src/app.js'), 'utf8').replace('  progress = cleanProgress(progress);',
           '  window.__skidQA = { game, input, resetGame, updatePlaying, updateHud, draw, drawSkids, VEHICLES, VEHICLE_ART };\n  progress = cleanProgress(progress);') }));
       await page.goto(base);
-      await page.waitForFunction(() => Object.values(window.__skidQA.VEHICLE_ART).every(art => art.image && art.image.complete && art.image.naturalWidth));
+      await page.locator('[data-journey="campaign"]').click();
       await page.locator('#startButton').click();
       await page.waitForFunction(() => window.__skidQA.game.state === 'playing' && getComputedStyle(document.querySelector('#startOverlay')).visibility === 'hidden');
       for (const vehicle of ['car', 'van', 'truck']) {
-        const result = await page.evaluate(vehicle => {
+        await page.evaluate(vehicle => {
           const q = window.__skidQA;
           Object.assign(q.game, { journey: 'free', vehicle });
           q.resetGame(true);
           q.game.state = 'paused'; // Drive deterministic frames while keeping the visible game UI.
+          q.draw();
+        }, vehicle);
+        await page.waitForFunction(vehicle => {
+          const image = window.__skidQA.VEHICLE_ART[vehicle].image;
+          return image && image.complete && image.naturalWidth;
+        }, vehicle);
+        const result = await page.evaluate(vehicle => {
+          const q = window.__skidQA;
           const l = q.game.layout, v = q.VEHICLES[vehicle], s = l.scale;
           l.parkedCars = []; l.obstacles = [];
           Object.assign(q.game.car, { x: (l.bounds.left + l.bounds.right) / 2,

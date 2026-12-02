@@ -1,6 +1,6 @@
 # 当前车辆素材
 
-游戏当前使用14张车辆PNG（小轿车6款、小货车4款、大卡车4款）。入口为 `src/app.js`；首页预加载与入口一致。新增奶油熊猫为可领取的小轿车皮肤，见 [皮肤说明](skins/README.md)。
+游戏使用 15 张正俯视轻 2.5D 车辆贴图，包括 7 款小轿车、4 款小货车和 4 款大卡车。关卡停放车辆与街道来车共用各车型的配色贴图。奶油熊猫和黑金冠军的车库预览与实车使用同一张图，见[皮肤说明](skins/README.md)。
 
 ## 运行素材
 
@@ -9,15 +9,16 @@
 - [mirror-car-lavender.png](../../src/assets/vehicles/mirror-car-lavender.png)
 - [mirror-car-sage.png](../../src/assets/vehicles/mirror-car-sage.png)
 - [mirror-car.png](../../src/assets/vehicles/mirror-car.png)
+- [champion-car-black-gold.webp](../../src/assets/vehicles/champion-car-black-gold.webp)
 - [panda-car-cream.png](../../src/assets/vehicles/panda-car-cream.png)
 - [mirror-truck-coral.png](../../src/assets/vehicles/mirror-truck-coral.png)
 - [mirror-truck-ochre.png](../../src/assets/vehicles/mirror-truck-ochre.png)
 - [mirror-truck-sage.png](../../src/assets/vehicles/mirror-truck-sage.png)
-- [mirror-truck.png](../../src/assets/vehicles/mirror-truck.png)
+- [mirror-truck.png](../../src/critical/mirror-truck.png)
 - [seam-van-blue.png](../../src/assets/vehicles/seam-van-blue.png)
 - [seam-van-lavender.png](../../src/assets/vehicles/seam-van-lavender.png)
 - [seam-van-sage.png](../../src/assets/vehicles/seam-van-sage.png)
-- [seam-van.png](../../src/assets/vehicles/seam-van.png)
+- [seam-van.png](../../src/critical/seam-van.png)
 
 ## 当前素材预览与验收截图
 
